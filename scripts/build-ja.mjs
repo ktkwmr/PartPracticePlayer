@@ -32,11 +32,11 @@ const BASE_URL = "https://ktkwmr.com/partpracticeplayer/";
 const JA_URL = BASE_URL + "ja/";
 
 // Japanese text for search results and social media shares
-const TITLE = "Part Practice Player – 楽譜の写真・PDFを読み取って再生する無料アプリ";
-const DESCRIPTION = "楽譜を写真に撮るか画像・PDFを開くと、音符を読み取って再生する無料のWebアプリ。再生中は五線譜の上をカーソルが進み、テンポも途中で変えられます。読み取り（楽譜認識）はブラウザの中で行うので、楽譜はアップロードされません。登録不要。";
-const OG_DESCRIPTION = "楽譜の写真や画像・PDFを読み取って、五線譜の上をカーソルが進みながら再生。テンポも自由に変えられます。無料・登録不要、楽譜は端末の外に出ません。";
-const OG_IMAGE_ALT = "Part Practice Player：楽譜の写真を読み取り、五線譜の上のカーソルとともに再生";
-const LD_DESCRIPTION = "楽譜の写真・画像・PDFを光学楽譜認識で読み取り、五線譜上のカーソルとともに再生するWebアプリ。";
+const TITLE = "パート練習プレイヤー ― 合唱の楽譜を撮るだけで音取り音源に（無料・スマホ対応）";
+const DESCRIPTION = "合唱のパート練習（音取り）用の無料Webアプリ。楽譜を写真に撮る（PDF・MusicXMLも可）とパートに分け、自分のパートを大きく、ほかを小さく再生します。自分のパートのみ・自分以外（マイナスワン）、テンポ50〜150%、区間ループ、ドレミ表示、MP3保存。スマホ・PC対応、登録不要、楽譜はアップロードされません。";
+const OG_DESCRIPTION = "合唱の楽譜を撮って自分のパートを選ぶと、そのパートを大きく鳴らす音取り音源に。テンポ変更・ループ・ドレミ表示も。無料・登録不要・スマホ／PC対応。";
+const OG_IMAGE_ALT = "パート練習プレイヤー：合唱譜の自分のパートを強調し、パートごとのミキサーで再生";
+const LD_DESCRIPTION = "合唱などの楽譜の写真・画像・PDF・MusicXMLを読み取ってパートに分け、自分のパートを強調して再生する、音取り（パート練習）用のWebアプリ。";
 
 const escapeAttr = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 const escapeText = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
