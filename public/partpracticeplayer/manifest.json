@@ -1,7 +1,7 @@
 {
   "name": "Part Practice Player",
-  "short_name": "Sheet Music",
-  "description": "Read sheet music from a photo, image, or PDF and play it back in your browser. 楽譜の写真・画像・PDFを読み取って再生するWebアプリ",
+  "short_name": "Part Practice",
+  "description": "Choir part practice: photograph a score, choose your part, and hear it louder than the others. 合唱の楽譜を撮るだけで、自分のパートの音取り音源に",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

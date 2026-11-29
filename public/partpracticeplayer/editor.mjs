@@ -30,7 +30,8 @@ function css(name) { return getComputedStyle(document.documentElement).getProper
 export function createEditor(host, opts) {
   const { t } = opts;
   let model = opts.model;
-  let track = Math.max(0, model.tracks.findIndex((_, i) => model.notes.some((n) => n.track === i)));
+  // opts.track: the track to start on (Part Practice Player: the singer's part)
+  let track = opts.track != null && model.tracks[opts.track] ? opts.track : Math.max(0, model.tracks.findIndex((_, i) => model.notes.some((n) => n.track === i)));
   let grid = 6, ppt = 1.5;
   let off = opts.transpose || 0; // semitones the notes are shown and heard moved by
   let lastDur = 24;

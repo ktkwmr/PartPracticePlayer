@@ -383,7 +383,7 @@
   <header class="topbar">
     <div class="toolbar">
       <h1 class="brand">
-        <svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="#000"></rect><path d="M5 9.5h18M5 12.5h18M5 15.5h18M5 18.5h18" stroke="#fff" stroke-width="1" stroke-linecap="round"></path><rect x="9.4" y="6.5" width="2.8" height="15" rx="1.4" fill="#fff" fill-opacity=".45"></rect><path d="M18.6 6.8v10.4" stroke="#fff" stroke-width="1.5" stroke-linecap="round"></path><ellipse cx="16.7" cy="17.6" rx="2.3" ry="1.7" transform="rotate(-20 16.7 17.6)" fill="#fff"></ellipse></svg>
+        <svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="#000"></rect><path d="M6 8.5h16M6 19.5h16" stroke="#fff" stroke-opacity=".45" stroke-width="1.6" stroke-linecap="round"/><path d="M6 14h16" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="10.5" cy="8.5" r="2" fill="#fff" fill-opacity=".45"/><circle cx="17" cy="14" r="2.9" fill="#fff"/><circle cx="13" cy="19.5" r="2" fill="#fff" fill-opacity=".45"/></svg>
         <span>Part Practice Player</span>
       </h1>
       <div class="end">
@@ -411,7 +411,7 @@
           </div>
 
           <div class="queue" id="queue" hidden>
-            <div class="q-head"><span id="queueCount"></span><button type="button" class="linkish" id="queueClear" data-i18n="q.clear">Remove all</button></div>
+            <div class="q-head"><span id="queueCount"></span><button type="button" class="linkish" id="queueClear" data-i18n="q.clear">Delete all</button></div>
             <div class="q-rows"><div class="q-nums" id="queueNums" aria-hidden="true"></div><ol class="q-list" id="queueList" aria-labelledby="queueCount"></ol></div>
             <p class="hint" id="queueHint" data-i18n="q.hint">Tap a picture to see it larger. Drag the handle to change the order.</p>
             <p class="q-warn" id="queueWarn" role="note" hidden></p>
@@ -435,11 +435,9 @@
           </div>
 
           <p class="note" id="firstNote" data-i18n-html="first">The first time, the app downloads its reading engine (about 130 MB). After that it starts right away, even offline.</p>
-          <ul class="steps" data-i18n-html="tips">
-            <li>Photograph the page straight on, in good light, with the whole page in the frame.</li>
+          <ul class="steps" data-i18n-html="tips"><li>Photograph the page straight on, in good light, with the whole page in the frame. Add each page in order.</li>
             <li>Printed music works best. Handwriting is not supported.</li>
-            <li>The result may contain mistakes. Check it while you listen.</li>
-          </ul>
+            <li>The result may contain mistakes. Check your part while you listen, and fix it in “Fix notes”.</li></ul>
         </div>
       </aside>
 
@@ -452,7 +450,7 @@
           </div>
           <div class="transport">
             <button type="button" class="play" id="playBtn" aria-label="Play" disabled></button>
-            <button type="button" class="chip stop-btn" id="stopBtn" aria-label="Stop" data-i18n-attr="aria-label:stop" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="1.5" fill="currentColor"></rect></svg></button>
+            <button type="button" class="chip stop-btn" id="stopBtn" aria-label="Stop (back to the beginning)" data-i18n-attr="aria-label:stop" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="1.5" fill="currentColor"></rect></svg></button>
           </div>
           <button type="button" class="chip clear-btn" id="clearBtn" disabled data-i18n="clear">Clear</button>
         </div>
@@ -474,7 +472,7 @@
           </div>
           <div class="grp"><span class="loop-info" id="loopInfo"></span></div>
           <div class="mix" id="mixGrp" hidden>
-            <button type="button" class="chip mine-btn" id="mineBtn"><span class="lbl" data-i18n="mine">My part</span><b id="mineName"></b></button>
+            <button type="button" class="chip mine-btn" id="mineBtn"><span class="lbl" data-i18n="mine">My part:</span><b id="mineName"></b></button>
             <div class="seg" role="group" id="presets" aria-label="How the parts are heard" data-i18n-attr="aria-label:preset.label">
               <button type="button" class="chip" data-preset="emph" aria-pressed="true" data-i18n="preset.emph">Mine louder</button>
               <button type="button" class="chip" data-preset="only" aria-pressed="false" data-i18n="preset.only">Mine only</button>
@@ -522,7 +520,7 @@
             <a class="linkish ext-link" id="actNames" href="https://ktkwmr.com/notenamer/" target="_blank" rel="noopener" data-i18n-attr="href:names.url"><span data-i18n="ex.names">Write note names on the score (Note Namer)</span><svg class="ext" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2.5h4v4M13.5 2.5 7.5 8.5"></path><path d="M12 9.5v3a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3"></path></svg></a>
           </div>
         </div>
-        <p class="keys" id="keys" data-i18n-html="keys"><kbd>Space</kbd> play / pause　<kbd>Home</kbd> stop (back to the beginning)　<kbd>↑</kbd><kbd>↓</kbd> tempo ±1 (<kbd>Shift</kbd> ±5)　click a note to move the cursor there</p>
+        <p class="keys" id="keys" data-i18n-html="keys"><kbd>Space</kbd> play / pause　<kbd>Home</kbd> stop (back to the beginning)　<kbd>↑</kbd><kbd>↓</kbd> speed ±5%　click a note to move the cursor there</p>
       </section>
     </div>
     <div class="foot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg><span id="saveState" data-i18n="foot">Your score is read on this device and is never uploaded. Recent scores are kept in this browser.</span></div>
@@ -538,21 +536,17 @@
     <div class="inner">
       <nav aria-labelledby="footGuides">
         <h2 id="footGuides" data-i18n="foot.guidesTitle">Guides</h2>
-        <ul data-i18n-html="foot.guides">
-          <li><a href="/partpracticeplayer/guide/" target="_blank" rel="noopener">How to use Part Practice Player</a></li>
-          <li><a href="/partpracticeplayer/learn-your-part/" target="_blank" rel="noopener">How to learn your choir part</a></li>
-          <li><a href="/partpracticeplayer/faq/" target="_blank" rel="noopener">FAQ</a></li>
-        </ul>
+        <ul data-i18n-html="foot.guides"><li><a href="/partpracticeplayer/guide/" target="_blank" rel="noopener">How to use Part Practice Player</a></li>
+<li><a href="/partpracticeplayer/learn-your-part/" target="_blank" rel="noopener">How to learn your choir part</a></li>
+<li><a href="/partpracticeplayer/faq/" target="_blank" rel="noopener">FAQ</a></li></ul>
       </nav>
-      <p class="meta" data-i18n-html="foot.meta">
-        <span>Part Practice Player · © 2026 ktkwmr</span>
-        <a href="/partpracticeplayer/privacy/" target="_blank" rel="noopener">Privacy policy</a>
-        <a href="/partpracticeplayer/about/" target="_blank" rel="noopener">About this site</a>
-        <a href="#" class="cookie-settings">Cookie settings</a>
-        <a href="https://github.com/ktkwmr/PartPracticePlayer" target="_blank" rel="noopener">Source code on GitHub</a>
-        <a href="https://github.com/ktkwmr/PartPracticePlayer/issues" target="_blank" rel="noopener">Feedback</a>
-        <a href="https://ktkwmr.com/" target="_blank" rel="noopener">More apps by ktkwmr</a>
-      </p>
+      <p class="meta" data-i18n-html="foot.meta"><span>Part Practice Player · © 2026 ktkwmr</span>
+<a href="/partpracticeplayer/privacy/" target="_blank" rel="noopener">Privacy policy</a>
+<a href="/partpracticeplayer/about/" target="_blank" rel="noopener">About this site</a>
+<a href="#" class="cookie-settings">Cookie settings</a>
+<a href="https://github.com/ktkwmr/PartPracticePlayer" target="_blank" rel="noopener">Source code on GitHub</a>
+<a href="https://github.com/ktkwmr/PartPracticePlayer/issues" target="_blank" rel="noopener">Feedback</a>
+<a href="https://ktkwmr.com/" target="_blank" rel="noopener">More apps by ktkwmr</a></p>
     </div>
   </footer>
 
@@ -575,15 +569,13 @@
   <dialog class="msg help" id="helpDlg" tabindex="-1" aria-labelledby="helpTitle">
     <h2 id="helpTitle" data-i18n="menu.help">How to use</h2>
     <div class="help-body">
-      <ol class="help-list" data-i18n-html="help.body">
-        <li><b>Open a score</b> – Choose images or PDFs, take photos, or drop files on the left panel, then press “Read the score”. Up to 12 files can be added; they are read in the listed order as one score (drag the handle to change the order). A MusicXML file (for example one saved from this app) opens right away, as it is.</li>
-        <li><b>Wait for the reading</b> – The first time, the reading engine is downloaded (about 130 MB). Works on phones and computers. Reading takes from about ten seconds to a minute per page, depending on your device.</li>
-        <li><b>Play</b> – Press ▶. A blue cursor moves along the staff with the music; ❚❚ pauses, and ■ stops and goes back to the beginning. Click a note to move the cursor there; playing starts from it.</li>
-        <li><b>Tempo</b> – The tempo starts at the marking found on the page (♩ = 120 when there is none). Change it with −5 / +5, the number, or the slider, even while playing.</li>
-        <li><b>Fix mistakes</b> – Switch to “Edit”. Each note is a box: drag it up or down to change the pitch, sideways to move it, drag its right edge to change the length, click an empty spot to add a note, and right-click to delete. Click a measure number to add or delete measures, or to set repeat signs and 1st / 2nd endings. Back in “Score”, the staff is redrawn with your changes.</li>
-        <li><b>Loop, metronome, parts, transpose</b> – The buttons under the tempo: loop the measures you tap on the score, add a metronome or a count-in, make a part louder or mute it, and transpose by semitones.</li>
-        <li><b>Save / share</b> – Under the score: Share (the app's link with the MusicXML file), Save MP3 (what you hear), and Save MIDI. You can also save the score as MusicXML (for MuseScore and most notation apps). The last 10 scores are kept under “Recent scores”.</li>
-      </ol>
+      <ol class="help-list" data-i18n-html="help.body"><li><b>Open a score</b> – Take photos of the pages (or choose images, PDFs, or drop files), then press “Read the score”. Add the pages in order; up to 12 files are read as one score. A MusicXML file opens right away. The first time, the reading engine is downloaded (about 130 MB); reading takes from about ten seconds to a minute per page, depending on your device. Phones and computers both work.</li>
+        <li><b>Choose your part</b> – The app sorts the score into parts (soprano, alto, tenor, bass, accompaniment …), including two voices that share a staff. Tap the part you sing; tap ✎ to rename one. Change it later with “My part”.</li>
+        <li><b>Play</b> – ▶ plays and ❚❚ pauses; ■ stops and goes back to the beginning. The cursor follows the music and your part is colored. Click a note to start from there.</li>
+        <li><b>How the parts are heard</b> – “Mine louder”, “Mine only”, “All but mine” (sing your part against the others), or “All”. “Accompaniment” turns the piano on or off. “Mixer” sets the volume, sound (piano, organ, flute, soft voice), mute and solo of each part.</li>
+        <li><b>Speed, loop, note names</b> – Slow down or speed up from 50 to 150% (the tempo of the score is the number after ♩=). “Loop” repeats the measures you tap. “Note names” shows Do Re Mi (fixed or movable Do) under your part. Metronome, count-in, and transposition are there too.</li>
+        <li><b>Fix notes</b> – Reading can make mistakes. In “Fix notes”, each note is a box: drag it to change the pitch or timing, drag its right edge for the length, click to add, right-click to delete. Select notes and use “Move selected notes to…” when a note was put in the wrong part.</li>
+        <li><b>Save / share</b> – Save an MP3 of what you hear (for example your part louder, to send to your choir), a MIDI file, or the score as MusicXML. The last 10 scores, with your part and mix, are kept under “Recent scores”.</li></ol>
       <p class="help-more" data-i18n-html="help.more">More: <a href="/partpracticeplayer/guide/" target="_blank" rel="noopener">guide</a> · <a href="/partpracticeplayer/learn-your-part/" target="_blank" rel="noopener">how to learn your part</a> · <a href="/partpracticeplayer/faq/" target="_blank" rel="noopener">FAQ</a></p>
     </div>
     <div class="dlg-actions">
@@ -594,15 +586,13 @@
   <dialog class="msg help" id="privacyDlg" tabindex="-1" aria-labelledby="privacyTitle">
     <h2 id="privacyTitle" data-i18n="menu.privacy">Privacy</h2>
     <div class="help-body">
-      <ul class="help-list" data-i18n-html="privacy.body">
-        <li><b>Your music stays on your device</b> – The photo, image, or PDF you open is read only in your browser and is never sent to a server. The photo you take with the camera is not saved. This app has no accounts.</li>
-        <li><b>Data saved in your browser</b> – Up to the last 10 scores you opened (the notes the app read, as MusicXML), with their titles, file names, tempo, and transposition, are saved in your browser's storage so you can open them again. “Clear history” removes them. The app and its reading engine are saved there too, so they work offline. You can delete them by clearing this site's data in your browser settings.</li>
+      <ul class="help-list" data-i18n-html="privacy.body"><li><b>Your music stays on your device</b> – The photo, image, or PDF you open is read only in your browser and is never sent to a server. The photo you take with the camera is not saved. This app has no accounts.</li>
+        <li><b>Data saved in your browser</b> – Up to the last 10 scores you opened (the notes the app read, as MusicXML), with their titles, file names, tempo, transposition, and part settings (your part, names, and mix), are saved in your browser's storage so you can open them again. “Clear history” removes them. The app and its reading engine are saved there too, so they work offline. You can delete them by clearing this site's data in your browser settings.</li>
         <li><b>Server logs and page views</b> – This site is hosted on Cloudflare. Standard access logs (such as IP address, time, and the requested page or file) are kept for operation and security. Cloudflare Web Analytics counts page views without cookies (the page URL, referrer, browser information, and page load time).</li>
-        <li><b>Usage analytics (only if you agree)</b> – If you choose “Accept all” in the cookie banner, Google Analytics (through Cloudflare Zaraz) records how the app is used: the pages viewed and for how long, the buttons tapped, how long music is played, and the kind, number, and result of the files read (such as “PDF, 2 files, read in 40 seconds”). Titles, file names, and the content of your music are never sent. Your choice and an ID to count returning visits are kept in cookies. You can change your choice at any time from “Cookie settings” at the bottom of the page.</li>
+        <li><b>Usage analytics (only if you agree)</b> – If you choose “Accept all” in the cookie banner, Google Analytics (through Cloudflare Zaraz) records how the app is used: the pages viewed and for how long, the buttons tapped, how long music is played, and the kind, number, and result of the files read (such as “PDF, 2 files, read in 40 seconds, 5 parts”), and the kind of part you choose (such as “voice”). Titles, file names, and the content of your music are never sent. Your choice and an ID to count returning visits are kept in cookies. You can change your choice at any time from “Cookie settings” at the bottom of the page.</li>
         <li><b>Ads</b> – The app shows ads from Google AdSense. Google and its partners use cookies to show ads, which may be based on your visits to this and other sites. You can turn off personalized ads in <a href="https://adssettings.google.com/" target="_blank" rel="noopener">Google's Ads Settings</a> (or at <a href="https://www.aboutads.info/" target="_blank" rel="noopener">aboutads.info</a>). Your music is never sent to them.</li>
         <li><b>Contact</b> – Questions and feedback: <a href="mailto:ktkwmrdev@gmail.com">ktkwmrdev@gmail.com</a> or <a href="https://github.com/ktkwmr/PartPracticePlayer/issues" target="_blank" rel="noopener">GitHub Issues</a>.</li>
-        <li><b>Full policy</b> – See the <a href="/partpracticeplayer/privacy/" target="_blank" rel="noopener">privacy policy</a> and <a href="/partpracticeplayer/about/" target="_blank" rel="noopener">about this site</a>.</li>
-      </ul>
+        <li><b>Full policy</b> – See the <a href="/partpracticeplayer/privacy/" target="_blank" rel="noopener">privacy policy</a> and <a href="/partpracticeplayer/about/" target="_blank" rel="noopener">about this site</a>.</li></ul>
     </div>
     <div class="dlg-actions">
       <button class="primary" id="privacyClose" type="button" data-i18n="close">Close</button>
@@ -747,7 +737,7 @@
           "track.lower": "lower",
           "track.only": "Notes",
           "empty": "The score appears here, with your part in color. Click a note to move the cursor there.",
-          "keys": "<kbd>Space</kbd> play / pause　<kbd>Home</kbd> stop (back to the beginning)　<kbd>↑</kbd><kbd>↓</kbd> tempo ±1 (<kbd>Shift</kbd> ±5)　click a note to move the cursor there",
+          "keys": "<kbd>Space</kbd> play / pause　<kbd>Home</kbd> stop (back to the beginning)　<kbd>↑</kbd><kbd>↓</kbd> speed ±5%　click a note to move the cursor there",
           "foot": "Your score is read on this device and is never uploaded. Recent scores are kept in this browser.",
           "foot.fail": "This browser cannot keep your score (check private browsing or blocked site data).",
           "file.pages": "PDF · {n} pages",
@@ -815,7 +805,7 @@
           "foot.guides": "<li><a href=\"/partpracticeplayer/guide/\" target=\"_blank\" rel=\"noopener\">How to use Part Practice Player</a></li>\n<li><a href=\"/partpracticeplayer/learn-your-part/\" target=\"_blank\" rel=\"noopener\">How to learn your choir part</a></li>\n<li><a href=\"/partpracticeplayer/faq/\" target=\"_blank\" rel=\"noopener\">FAQ</a></li>",
           "help.body": "<li><b>Open a score</b> – Take photos of the pages (or choose images, PDFs, or drop files), then press “Read the score”. Add the pages in order; up to 12 files are read as one score. A MusicXML file opens right away. The first time, the reading engine is downloaded (about 130 MB); reading takes from about ten seconds to a minute per page, depending on your device. Phones and computers both work.</li>\n        <li><b>Choose your part</b> – The app sorts the score into parts (soprano, alto, tenor, bass, accompaniment …), including two voices that share a staff. Tap the part you sing; tap ✎ to rename one. Change it later with “My part”.</li>\n        <li><b>Play</b> – ▶ plays and ❚❚ pauses; ■ stops and goes back to the beginning. The cursor follows the music and your part is colored. Click a note to start from there.</li>\n        <li><b>How the parts are heard</b> – “Mine louder”, “Mine only”, “All but mine” (sing your part against the others), or “All”. “Accompaniment” turns the piano on or off. “Mixer” sets the volume, sound (piano, organ, flute, soft voice), mute and solo of each part.</li>\n        <li><b>Speed, loop, note names</b> – Slow down or speed up from 50 to 150% (the tempo of the score is the number after ♩=). “Loop” repeats the measures you tap. “Note names” shows Do Re Mi (fixed or movable Do) under your part. Metronome, count-in, and transposition are there too.</li>\n        <li><b>Fix notes</b> – Reading can make mistakes. In “Fix notes”, each note is a box: drag it to change the pitch or timing, drag its right edge for the length, click to add, right-click to delete. Select notes and use “Move selected notes to…” when a note was put in the wrong part.</li>\n        <li><b>Save / share</b> – Save an MP3 of what you hear (for example your part louder, to send to your choir), a MIDI file, or the score as MusicXML. The last 10 scores, with your part and mix, are kept under “Recent scores”.</li>",
           "help.more": "More: <a href=\"/partpracticeplayer/guide/\" target=\"_blank\" rel=\"noopener\">guide</a> · <a href=\"/partpracticeplayer/learn-your-part/\" target=\"_blank\" rel=\"noopener\">how to learn your part</a> · <a href=\"/partpracticeplayer/faq/\" target=\"_blank\" rel=\"noopener\">FAQ</a>",
-          "privacy.body": "<li><b>Your music stays on your device</b> – The photo, image, or PDF you open is read only in your browser and is never sent to a server. The photo you take with the camera is not saved. This app has no accounts.</li>\n        <li><b>Data saved in your browser</b> – Up to the last 10 scores you opened (the notes the app read, as MusicXML), with their titles, file names, tempo, transposition, and part settings (your part, names, and mix), are saved in your browser's storage so you can open them again. “Clear history” removes them. The app and its reading engine are saved there too, so they work offline. You can delete them by clearing this site's data in your browser settings.</li>\n        <li><b>Server logs and page views</b> – This site is hosted on Cloudflare. Standard access logs (such as IP address, time, and the requested page or file) are kept for operation and security. Cloudflare Web Analytics counts page views without cookies (the page URL, referrer, browser information, and page load time).</li>\n        <li><b>Usage analytics (only if you agree)</b> – If you choose “Accept all” in the cookie banner, Google Analytics (through Cloudflare Zaraz) records how the app is used: the pages viewed and for how long, the buttons tapped, how long music is played, and the kind, number, and result of the files read (such as “PDF, 2 files, read in 40 seconds”). Titles, file names, and the content of your music are never sent. Your choice and an ID to count returning visits are kept in cookies. You can change your choice at any time from “Cookie settings” at the bottom of the page.</li>\n        <li><b>Ads</b> – The app shows ads from Google AdSense. Google and its partners use cookies to show ads, which may be based on your visits to this and other sites. You can turn off personalized ads in <a href=\"https://adssettings.google.com/\" target=\"_blank\" rel=\"noopener\">Google's Ads Settings</a> (or at <a href=\"https://www.aboutads.info/\" target=\"_blank\" rel=\"noopener\">aboutads.info</a>). Your music is never sent to them.</li>\n        <li><b>Contact</b> – Questions and feedback: <a href=\"mailto:ktkwmrdev@gmail.com\">ktkwmrdev@gmail.com</a> or <a href=\"https://github.com/ktkwmr/PartPracticePlayer/issues\" target=\"_blank\" rel=\"noopener\">GitHub Issues</a>.</li>\n        <li><b>Full policy</b> – See the <a href=\"/partpracticeplayer/privacy/\" target=\"_blank\" rel=\"noopener\">privacy policy</a> and <a href=\"/partpracticeplayer/about/\" target=\"_blank\" rel=\"noopener\">about this site</a>.</li>",
+          "privacy.body": "<li><b>Your music stays on your device</b> – The photo, image, or PDF you open is read only in your browser and is never sent to a server. The photo you take with the camera is not saved. This app has no accounts.</li>\n        <li><b>Data saved in your browser</b> – Up to the last 10 scores you opened (the notes the app read, as MusicXML), with their titles, file names, tempo, transposition, and part settings (your part, names, and mix), are saved in your browser's storage so you can open them again. “Clear history” removes them. The app and its reading engine are saved there too, so they work offline. You can delete them by clearing this site's data in your browser settings.</li>\n        <li><b>Server logs and page views</b> – This site is hosted on Cloudflare. Standard access logs (such as IP address, time, and the requested page or file) are kept for operation and security. Cloudflare Web Analytics counts page views without cookies (the page URL, referrer, browser information, and page load time).</li>\n        <li><b>Usage analytics (only if you agree)</b> – If you choose “Accept all” in the cookie banner, Google Analytics (through Cloudflare Zaraz) records how the app is used: the pages viewed and for how long, the buttons tapped, how long music is played, and the kind, number, and result of the files read (such as “PDF, 2 files, read in 40 seconds, 5 parts”), and the kind of part you choose (such as “voice”). Titles, file names, and the content of your music are never sent. Your choice and an ID to count returning visits are kept in cookies. You can change your choice at any time from “Cookie settings” at the bottom of the page.</li>\n        <li><b>Ads</b> – The app shows ads from Google AdSense. Google and its partners use cookies to show ads, which may be based on your visits to this and other sites. You can turn off personalized ads in <a href=\"https://adssettings.google.com/\" target=\"_blank\" rel=\"noopener\">Google's Ads Settings</a> (or at <a href=\"https://www.aboutads.info/\" target=\"_blank\" rel=\"noopener\">aboutads.info</a>). Your music is never sent to them.</li>\n        <li><b>Contact</b> – Questions and feedback: <a href=\"mailto:ktkwmrdev@gmail.com\">ktkwmrdev@gmail.com</a> or <a href=\"https://github.com/ktkwmr/PartPracticePlayer/issues\" target=\"_blank\" rel=\"noopener\">GitHub Issues</a>.</li>\n        <li><b>Full policy</b> – See the <a href=\"/partpracticeplayer/privacy/\" target=\"_blank\" rel=\"noopener\">privacy policy</a> and <a href=\"/partpracticeplayer/about/\" target=\"_blank\" rel=\"noopener\">about this site</a>.</li>",
           "about.license": "© 2026 ktkwmr · Licensed under the <a href=\"https://github.com/ktkwmr/PartPracticePlayer/blob/main/LICENSE\" target=\"_blank\" rel=\"noopener\">GNU AGPL v3</a> (the same as homr, the music recognition it uses) · <a href=\"/partpracticeplayer/about/\" target=\"_blank\" rel=\"noopener\">About this site</a>",
           "close": "Close",
           "loading": "Loading…"
@@ -937,7 +927,7 @@
           "track.lower": "下段",
           "track.only": "音符",
           "empty": "読み込んだ楽譜がここに表示され、自分のパートに色が付きます。音符をクリックすると、そこにカーソルを移動します。",
-          "keys": "<kbd>Space</kbd> 再生/一時停止　<kbd>Home</kbd> 停止（最初に戻る）　<kbd>↑</kbd><kbd>↓</kbd> テンポ ±1（<kbd>Shift</kbd>で±5）　音符をクリックでカーソルを移動",
+          "keys": "<kbd>Space</kbd> 再生/一時停止　<kbd>Home</kbd> 停止（最初に戻る）　<kbd>↑</kbd><kbd>↓</kbd> 速さ ±5%　音符をクリックでカーソルを移動",
           "foot": "楽譜はこの端末の中で読み取り、アップロードはしません。最近開いた楽譜はこのブラウザに保存されます。",
           "foot.fail": "このブラウザでは楽譜を保存できません（プライベートモードやサイトデータのブロックを確認してください）。",
           "file.pages": "PDF・{n}ページ",
@@ -1005,7 +995,7 @@
           "foot.guides": "<li><a href=\"/partpracticeplayer/ja/guide/\" target=\"_blank\" rel=\"noopener\">使い方ガイド</a></li>\n<li><a href=\"/partpracticeplayer/ja/learn-your-part/\" target=\"_blank\" rel=\"noopener\">合唱の音取りのやり方</a></li>\n<li><a href=\"/partpracticeplayer/ja/faq/\" target=\"_blank\" rel=\"noopener\">よくある質問</a></li>",
           "help.body": "<li><b>楽譜を読み込む</b> – 「写真を撮る」でページを撮る（画像・PDFを選ぶ、ドロップでも可）と一覧に並ぶので、「楽譜を読み取る」を押します。ページは順番に追加してください。12ファイルまで1つの楽譜として読み取ります。MusicXML はすぐに開きます。初回は読み取りエンジン（約130MB）をダウンロードします。読み取りには、端末の性能によって1ページ10秒〜1分ほどかかります。スマホ・PCのどちらでも使えます。</li>\n        <li><b>自分のパートを選ぶ</b> – 楽譜をパート（ソプラノ・アルト・テノール・バス・伴奏など）に分けます。1段に2声部が書かれた楽譜も上下に分けます。自分のパートをタップしてください。✎ で名前を変えられます。あとから「自分のパート」で選び直せます。</li>\n        <li><b>再生</b> – ▶ で再生、❚❚ で一時停止、■ で止めて最初に戻ります。カーソルが楽譜の上を進み、自分のパートに色が付きます。音符をクリックすると、そこから再生します。</li>\n        <li><b>パートの聞こえ方</b> – 「自分を強調」「自分のみ」「自分以外」（ほかのパートに合わせて自分のパートを歌う）「全体」を切り替えます。「伴奏」でピアノ伴奏のあり・なし、「ミキサー」でパートごとの音量・音色（ピアノ・オルガン・フルート・やわらかい声）・消音・ソロを設定できます。</li>\n        <li><b>速さ・ループ・階名</b> – 速さは50〜150%で変えられます（♩= の数字は楽譜のテンポ）。「ループ」は楽譜でタップした小節をくり返します。「階名」で自分のパートにドレミ（固定ド・移動ド）を表示します。メトロノーム・カウントイン・移調もあります。</li>\n        <li><b>読み取りを直す</b> – 読み取りには間違いが出ることがあります。「読み取りを直す」では音符が四角で表示され、ドラッグで音の高さ・タイミング、右端で長さを変え、クリックで追加、右クリックで削除できます。違うパートに入った音符は、選んでから「選んだ音符を移す先…」で移します。</li>\n        <li><b>保存・共有</b> – 聞こえているとおりの MP3（自分のパートを強調した音源を合唱団の仲間に送るなど）、MIDI、MusicXML で保存できます。最近開いた10曲は、選んだパートやミキサーの設定と一緒に「最近の楽譜」に残ります。</li>",
           "help.more": "詳しくは：<a href=\"/partpracticeplayer/ja/guide/\" target=\"_blank\" rel=\"noopener\">使い方ガイド</a>・<a href=\"/partpracticeplayer/ja/learn-your-part/\" target=\"_blank\" rel=\"noopener\">合唱の音取りのやり方</a>・<a href=\"/partpracticeplayer/ja/faq/\" target=\"_blank\" rel=\"noopener\">よくある質問</a>",
-          "privacy.body": "<li><b>楽譜は端末の外に出ません</b> – 開いた写真・画像・PDFは、ブラウザの中だけで読み取り、サーバーに送ることはありません。カメラで撮った写真も保存しません。アカウント登録はありません。</li>\n        <li><b>ブラウザに保存するデータ</b> – もう一度開けるよう、最近開いた楽譜（読み取った音符のMusicXML）を最大10曲まで、タイトル・ファイル名・テンポ・移調・パートの設定（自分のパート・パート名・ミキサー）と一緒にブラウザ内に保存します。「履歴を消去」で消せます。オフラインで使えるよう、アプリ本体と読み取りエンジンも保存します。ブラウザの設定でこのサイトのデータを削除すると消えます。</li>\n        <li><b>サーバーのログと閲覧数</b> – 本サイトは Cloudflare で配信しています。運用とセキュリティのため、一般的なアクセスログ（IP アドレス・日時・アクセスしたページやファイルなど）が記録されます。Cloudflare Web Analytics で、Cookie を使わずにページの閲覧数（ページの URL・参照元・ブラウザの情報・表示速度）を集計しています。</li>\n        <li><b>アクセス解析（同意した場合のみ）</b> – Cookie のバナーで「すべて同意」を選んだ場合に限り、Google アナリティクス（Cloudflare Zaraz 経由）でアプリの使われ方を記録します。見たページと時間、押したボタン、再生した時間、読み取ったファイルの種類・数・結果（「PDF 2 個を 40 秒で読み取り」など）です。楽譜のタイトル・ファイル名・内容は送りません。選択の内容と、再訪を数えるための ID を Cookie に保存します。選択はページ下の「Cookie の設定」からいつでも変えられます。</li>\n        <li><b>広告</b> – アプリの画面に Google AdSense の広告を表示します。Google などの広告配信事業者は Cookie を使い、本サイトやほかのサイトへのアクセス情報に基づいて広告を表示することがあります。パーソナライズ広告は <a href=\"https://adssettings.google.com/\" target=\"_blank\" rel=\"noopener\">Google の広告設定</a>（または <a href=\"https://www.aboutads.info/\" target=\"_blank\" rel=\"noopener\">aboutads.info</a>）で無効にできます。楽譜の内容が広告配信事業者に送られることはありません。</li>\n        <li><b>お問い合わせ</b> – ご質問・ご意見は <a href=\"mailto:ktkwmrdev@gmail.com\">ktkwmrdev@gmail.com</a> か <a href=\"https://github.com/ktkwmr/PartPracticePlayer/issues\" target=\"_blank\" rel=\"noopener\">GitHub の Issues</a> へ。</li>\n        <li><b>詳しくは</b> – <a href=\"/partpracticeplayer/ja/privacy/\" target=\"_blank\" rel=\"noopener\">プライバシーポリシー</a>と<a href=\"/partpracticeplayer/ja/about/\" target=\"_blank\" rel=\"noopener\">運営者情報</a>をご覧ください。</li>",
+          "privacy.body": "<li><b>楽譜は端末の外に出ません</b> – 開いた写真・画像・PDFは、ブラウザの中だけで読み取り、サーバーに送ることはありません。カメラで撮った写真も保存しません。アカウント登録はありません。</li>\n        <li><b>ブラウザに保存するデータ</b> – もう一度開けるよう、最近開いた楽譜（読み取った音符のMusicXML）を最大10曲まで、タイトル・ファイル名・テンポ・移調・パートの設定（自分のパート・パート名・ミキサー）と一緒にブラウザ内に保存します。「履歴を消去」で消せます。オフラインで使えるよう、アプリ本体と読み取りエンジンも保存します。ブラウザの設定でこのサイトのデータを削除すると消えます。</li>\n        <li><b>サーバーのログと閲覧数</b> – 本サイトは Cloudflare で配信しています。運用とセキュリティのため、一般的なアクセスログ（IP アドレス・日時・アクセスしたページやファイルなど）が記録されます。Cloudflare Web Analytics で、Cookie を使わずにページの閲覧数（ページの URL・参照元・ブラウザの情報・表示速度）を集計しています。</li>\n        <li><b>アクセス解析（同意した場合のみ）</b> – Cookie のバナーで「すべて同意」を選んだ場合に限り、Google アナリティクス（Cloudflare Zaraz 経由）でアプリの使われ方を記録します。見たページと時間、押したボタン、再生した時間、読み取ったファイルの種類・数・結果（「PDF 2 個を 40 秒で読み取り・5 パート」など）、選んだパートの種類（「歌」など）です。楽譜のタイトル・ファイル名・内容は送りません。選択の内容と、再訪を数えるための ID を Cookie に保存します。選択はページ下の「Cookie の設定」からいつでも変えられます。</li>\n        <li><b>広告</b> – アプリの画面に Google AdSense の広告を表示します。Google などの広告配信事業者は Cookie を使い、本サイトやほかのサイトへのアクセス情報に基づいて広告を表示することがあります。パーソナライズ広告は <a href=\"https://adssettings.google.com/\" target=\"_blank\" rel=\"noopener\">Google の広告設定</a>（または <a href=\"https://www.aboutads.info/\" target=\"_blank\" rel=\"noopener\">aboutads.info</a>）で無効にできます。楽譜の内容が広告配信事業者に送られることはありません。</li>\n        <li><b>お問い合わせ</b> – ご質問・ご意見は <a href=\"mailto:ktkwmrdev@gmail.com\">ktkwmrdev@gmail.com</a> か <a href=\"https://github.com/ktkwmr/PartPracticePlayer/issues\" target=\"_blank\" rel=\"noopener\">GitHub の Issues</a> へ。</li>\n        <li><b>詳しくは</b> – <a href=\"/partpracticeplayer/ja/privacy/\" target=\"_blank\" rel=\"noopener\">プライバシーポリシー</a>と<a href=\"/partpracticeplayer/ja/about/\" target=\"_blank\" rel=\"noopener\">運営者情報</a>をご覧ください。</li>",
           "about.license": "© 2026 ktkwmr · <a href=\"https://github.com/ktkwmr/PartPracticePlayer/blob/main/LICENSE\" target=\"_blank\" rel=\"noopener\">GNU AGPL v3</a>（使用している楽譜認識 homr と同じライセンス）· <a href=\"/partpracticeplayer/ja/about/\" target=\"_blank\" rel=\"noopener\">運営者情報</a>",
           "close": "閉じる",
           "loading": "読み込み中…"
@@ -1198,6 +1188,8 @@
       function showError(msg, html) { const e = $("error"); if (html) e.innerHTML = msg; else e.textContent = msg; e.hidden = !msg; }
       // Usage events (usage-events.js; nothing is sent without Zaraz and the visitor's consent). Never pass score content.
       const track = (name, params) => { if (window.smpTrack) window.smpTrack(name, params); };
+      // What kind of score it was (numbers only): parts, sung parts, accompaniment, whether a staff was split
+      const partCounts = (split) => ({ parts: split.parts.length, voices: split.parts.filter((x) => x.role === "voice").length, acc: split.parts.some((x) => x.role === "accompaniment") ? 1 : 0, split: split.kept ? 0 : 1 });
       const mb = (b) => (b / 1e6).toFixed(b < 1e7 ? 1 : 0) + " MB";
 
       // ---------- Opening files ----------
@@ -1656,7 +1648,7 @@
           if (state.parts.length === 1) { $("pageWarn").innerHTML = t("warn.onepart"); $("pageWarn").hidden = false; }
           else if (!split.kept) { $("pageWarn").innerHTML = t("warn.split"); $("pageWarn").hidden = false; }
           showStatus(t("st.xml.done"), { bar: false });
-          track("ppp_read", { result: "ok", kind: kind, files: 1 });
+          track("ppp_read", Object.assign({ result: "ok", kind: kind, files: 1 }, partCounts(split)));
           scrollToPlayer();
         } catch (e) {
           hideStatus();
@@ -1813,7 +1805,7 @@
           if (state.parts.length === 1) warns.push(t("warn.onepart"));
           else if (!split.kept) warns.push(t("warn.split"));
           if (warns.length) { $("pageWarn").innerHTML = warns.join(" "); $("pageWarn").hidden = false; }
-          track("ppp_read", { result: "ok", kind: Array.from(new Set(items.map((q) => q.kind))).sort().join("+"), files: items.length, pages: xmls.length, seconds: secs, tempo: tempo ? tempo.source : "none" });
+          track("ppp_read", Object.assign({ result: "ok", kind: Array.from(new Set(items.map((q) => q.kind))).sort().join("+"), files: items.length, pages: xmls.length, seconds: secs, tempo: tempo ? tempo.source : "none" }, partCounts(split)));
           // Read: the next files chosen make a new score
           done = true;
           clearQueue();
@@ -2441,6 +2433,7 @@
       }
       async function pickPart(p) {
         const changed = state.mine !== p;
+        track("ppp_pick", { role: p >= 0 && state.parts[p] ? state.parts[p].role : "none", parts: (timeline.parts || []).length });
         state.mine = p; state.picked = true;
         if (p >= 0 && state.preset === "all") state.preset = "emph";
         if (p < 0) state.preset = "all";
@@ -2519,7 +2512,7 @@
             const E = await importApp("editor.mjs");
             // The editor shows and plays the notes transposed (the model keeps them as written).
             // Taps on the player keep a selected measure (Play starts from it)
-            editor = E.createEditor($("editWrap"), { model: model, t: t, trackName: trackName, preview: preview, onChange: onModelChange, transpose: state.transpose || 0, keepSelectionIn: "#playerBar" });
+            editor = E.createEditor($("editWrap"), { model: model, t: t, track: state.mine >= 0 ? Math.max(0, model.tracks.findIndex((tr) => tr.part === state.mine)) : null, trackName: trackName, preview: preview, onChange: onModelChange, transpose: state.transpose || 0, keepSelectionIn: "#playerBar" });
           } else editor.setTranspose(state.transpose || 0);
           editor.focus();
         } else {

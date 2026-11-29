@@ -24,7 +24,7 @@ export const RATE_RANGE = (() => {
   return [+m[1], +m[2]];
 })();
 
-// ---------- Pictures (made by scripts/render-guide-images.mjs) ----------
+// ---------- Pictures in public/partpracticeplayer/guide/img/ (none yet: the articles have no screenshots) ----------
 const IMG = "/partpracticeplayer/guide/img/";
 const SIZES = { app: [1280, 800], menu: [600, 450], sample: [900, 1273], photo: [360, 0] };
 

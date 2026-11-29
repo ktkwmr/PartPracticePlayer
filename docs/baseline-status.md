@@ -9,8 +9,8 @@
 |---|---|
 | アプリ名 | Part Practice Player |
 | スラッグ | `partpracticeplayer` |
-| ドメイン | `ktkwmr.com`（4 つ目のアプリ。§0 の **A**: 別 Worker + Route `ktkwmr.com/partpracticeplayer*`） |
-| リポジトリ | `ktkwmr/PartPracticePlayer`（公開・**未作成**） |
+| ドメイン | `ktkwmr.com`（12 本目のアプリ。§0 の **A**: 別 Worker + Route `ktkwmr.com/partpracticeplayer*`） |
+| リポジトリ | `ktkwmr/PartPracticePlayer`（作成済み。2026-11-29 に Sheet Music Player からコピー） |
 | 運営者・問い合わせ | ktkwmr / GitHub Issues |
 | 言語 | en（既定）+ ja（`/ja/`） |
 | Web Analytics token | ほかのアプリと同じ |
@@ -132,11 +132,11 @@
 | # | 項目 | 状態 | メモ |
 |---|---|---|---|
 | 10-1 | 生成の仕組み | ✅ | `scripts/pages/<slug>.mjs`（英日を別々に書く）、共通部品は `parts.mjs` |
-| 10-2 | 最初の記事 | ✅ | 使い方ガイド・FAQ・撮り方のコツ・読み取りミスの直し方・速度記号と BPM・MusicXML とは・OMR の仕組み（7 本） |
+| 10-2 | 最初の記事 | ✅ | 使い方ガイド・合唱の音取りのやり方・FAQ（3 本）。人の内容確認は PR のプレビューで（👤） |
 | 10-3 | 表は計算で | ✅ | 速度記号の表はアプリの `TEMPO_TERMS` から（範囲外ならビルドが止まる）。撮り方の比較表は実測（`photo-results.json`） |
-| 10-4 | 画面写真 | ⚠️ | `scripts/render-guide-images.mjs`（PC・日英）。スマホはアプリの動作が未確認のため撮らない |
+| 10-4 | 画面写真 | ❌ | まだない（Sheet Music Player の `render-guide-images.mjs` は持ってきていない） |
 | 10-5 | 導線 | ✅ | 記事末尾の「アプリを開く」、フッターに全記事、日英切り替え。アプリ側は設定メニューと「使い方」の 2 か所 |
-| 10-6 | 公開前の UX レビュー | ✅ | 390px で全記事を確認（PR 本文に記録） |
+| 10-6 | 公開前の UX レビュー | ⚠️ | アプリは 390px（Playwright の Chromium）で確認。記事は未確認 |
 | 10-7 | 人間の内容確認 | 👤 待ち | PR のプレビューで確認（`docs/article-review.md`） |
 | 11-1〜11-3 | Web Analytics | ✅ | 同じ token |
 | 11-4 | 本番での beacon 確認 | 👤 待ち | COEP（credentialless）の下で beacon が読み込めるかも確認する |

@@ -81,7 +81,7 @@ export default {
   <li>the pages viewed, how long they were open, and where you came from (referrer);</li>
   <li>the buttons and links tapped (by name, such as “Play” or “Save MIDI”);</li>
   <li>how long music was played;</li>
-  <li>the kind, number, and result of the files read (such as “PDF, 2 files, 3 pages, read in 40 seconds”, or the kind of error), and which files were saved or shared (MusicXML, MIDI, MP3).</li>
+  <li>the kind, number, and result of the files read (such as “PDF, 2 files, 3 pages, read in 40 seconds, 5 parts, 4 of them sung”, or the kind of error), the kind of part chosen (sung part, accompaniment …; not its name), and which files were saved or shared (MusicXML, MIDI, MP3).</li>
 </ul>
 <p>Titles, file names, the photos, images, and PDFs you open, and the notes read from them are never sent. The data is sent to Google from Cloudflare's servers (your browser does not connect to Google), with the end of your IP address removed. Google signals and advertising features are turned off, and the data is kept for 14 months. See <a href="${GOOGLE_PARTNERS}" rel="noopener">how Google uses information from sites that use its services</a>.</p>
 <p>If you choose “Reject all”, or do not choose, nothing is sent to Google Analytics.</p>
@@ -165,7 +165,7 @@ export default {
   <li>見たページ、開いていた時間、どこから来たか（参照元）</li>
   <li>押したボタンやリンク（「再生」「MIDI を保存」などの名前）</li>
   <li>再生した時間</li>
-  <li>読み取ったファイルの種類・数・結果（「PDF 2 個・3 ページを 40 秒で読み取り」、エラーの種類など）と、保存・共有したファイルの種類（MusicXML・MIDI・MP3）</li>
+  <li>読み取ったファイルの種類・数・結果（「PDF 2 個・3 ページを 40 秒で読み取り・5 パート（うち歌 4）」、エラーの種類など）、選んだパートの種類（歌・伴奏など。名前は送りません）と、保存・共有したファイルの種類（MusicXML・MIDI・MP3）</li>
 </ul>
 <p>楽譜のタイトル・ファイル名、開いた写真・画像・PDF、読み取った音符は送りません。データは Cloudflare のサーバーから IP アドレスの末尾を削って Google に送り、お使いのブラウザが Google に直接つながることはありません。Google シグナルと広告の機能は使わず、データの保持期間は 14 か月です。Google によるデータの使われ方は<a href="${GOOGLE_PARTNERS}" rel="noopener">Google のサービスを使用するサイトやアプリから収集した情報の Google による使用</a>をご覧ください。</p>
 <p>「すべて拒否」を選んだ場合や、選ばなかった場合は、Google アナリティクスには何も送られません。</p>
