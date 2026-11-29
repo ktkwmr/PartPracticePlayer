@@ -30,6 +30,7 @@ Requirements: Python 3.10+, pip, npm, curl, tar (bzip2), and in the Python used:
 Usage:
   python3 scripts/build-engine.py            # build (downloads ~400 MB into .engine-cache/)
   python3 scripts/build-engine.py --check    # only verify that the built files are complete
+  python3 scripts/build-engine.py --homr-only  # only engine/python/ changed: rebuild homr.zip and the manifest
 """
 import hashlib
 import json
@@ -295,6 +296,13 @@ def check():
 
 if __name__ == "__main__":
     if CHECK:
+        check()
+        sys.exit(0)
+    if "--homr-only" in sys.argv:
+        # Only the Python side changed (engine/python/): rebuild homr.zip and the manifest
+        build_homr_zip()
+        files = write_manifest()
+        print(f"Wrote {OUT.relative_to(ROOT)}/homr.zip")
         check()
         sys.exit(0)
     for d in ["pyodide", "ort", "models", "tesseract/lang"]:

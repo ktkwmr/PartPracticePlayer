@@ -1,7 +1,8 @@
-"""Sheet Music Player: runs homr (https://github.com/liebharc/homr) in the browser.
+"""Part Practice Player (from Sheet Music Player): runs homr (https://github.com/liebharc/homr) in the browser.
 
-Called from public/sheetmusicplayer/omr-worker.mjs inside Pyodide. Takes the pixels of
-one page and returns MusicXML. Compared with homr's command line (homr/main.py), this
+Called from public/partpracticeplayer/omr-worker.mjs inside Pyodide. Takes the pixels of
+one page and returns MusicXML (several, joined with FRAGMENT_MARK, when its systems have different
+numbers of staves). Compared with homr's command line (homr/main.py), this
 skips file output, the title OCR (rapidocr is not available in Pyodide), the model
 download, and the GPU options. homr's own files are not changed.
 
@@ -171,13 +172,44 @@ def recognize(rgba, width: int, height: int, tempo=None) -> str:
     transformer = Config()
     transformer.use_gpu_inference = False
     transformer.use_coreml_encoder = False
-    staffs = staff_parsing.parse_staffs(debug, multi_staffs, page, selected_staff=-1, config=transformer)
-
-    _report("xml")
-    xml = generate_xml(XmlGeneratorArguments(None, None, int(tempo) if tempo else None), staffs, "")
-    out = "/tmp/page.musicxml"
-    xml.write(out)
-    with open(out, encoding="utf-8") as f:
-        text = f.read()
+    texts = []
+    for group in system_groups(multi_staffs, page):
+        staffs = staff_parsing.parse_staffs(debug, group, page, selected_staff=-1, config=transformer)
+        if not any(staffs):
+            continue
+        _report("xml")
+        xml = generate_xml(XmlGeneratorArguments(None, None, int(tempo) if tempo else None), staffs, "")
+        out = "/tmp/page.musicxml"
+        xml.write(out)
+        with open(out, encoding="utf-8") as f:
+            texts.append(f.read())
+    if not texts:
+        raise ValueError("no-staff")
     _report("page-done", round((time.time() - t0) * 1000))
-    return text
+    # Part Practice Player: several groups of systems are joined in the page (parts.mjs, mergeFragments)
+    return FRAGMENT_MARK.join(texts)
+
+
+# Part Practice Player: the parts must stay apart. When the systems of a page do not all have the same
+# number of staves (a choral score whose first system is the piano introduction, or a system where
+# two parts share a staff), homr's parse_staffs drops the first or last system when it is at the edge of
+# the page, and otherwise breaks every system into single staves, which turns the page into one part.
+# Instead, each run of systems with the same number of staves is read on its own; the page then gives
+# one MusicXML per run, and parts.mjs matches their parts up (a grand staff to a grand staff).
+FRAGMENT_MARK = "\n<!--ppp-fragment-->\n"
+
+
+def system_groups(multi_staffs, page):
+    if len(multi_staffs) <= 1 or staff_parsing._have_all_the_same_number_of_staffs(multi_staffs):
+        return [multi_staffs]
+    # A cut-off system at the top or bottom edge of a photo: drop it as homr does
+    kept = staff_parsing._ensure_same_number_of_staffs(multi_staffs, page)
+    if len(kept) < len(multi_staffs) and staff_parsing._have_all_the_same_number_of_staffs(kept):
+        return [kept]
+    groups = []
+    for system in multi_staffs:
+        if groups and len(groups[-1][0].staffs) == len(system.staffs):
+            groups[-1].append(system)
+        else:
+            groups.append([system])
+    return groups
