@@ -17,10 +17,10 @@ export const TEMPO_TERMS = (() => {
   if (!m) throw new Error("index.html: TEMPO_TERMS not found");
   return Object.fromEntries([...m[1].matchAll(/(\w+):\s*(\d+)/g)].map(([, k, v]) => [k, +v]));
 })();
-// The tempo range of the app's tempo field and slider
-export const BPM_RANGE = (() => {
-  const m = APP.match(/id="bpmSlider" type="range" min="(\d+)" max="(\d+)"/);
-  if (!m) throw new Error("index.html: bpmSlider not found");
+// The speed range of the app's speed slider, in % of the score's tempo
+export const RATE_RANGE = (() => {
+  const m = APP.match(/id="rateSlider" type="range" min="(\d+)" max="(\d+)"/);
+  if (!m) throw new Error("index.html: rateSlider not found");
   return [+m[1], +m[2]];
 })();
 

@@ -3,7 +3,7 @@
 
 export const ORIGIN = "https://ktkwmr.com";
 export const APP_PATH = { en: "/partpracticeplayer/", ja: "/partpracticeplayer/ja/" };
-export const PUBLISHED = "2026-10-21";
+export const PUBLISHED = "2026-11-29";
 
 export const pagePath = (lang, slug) => APP_PATH[lang] + slug + "/";
 
@@ -23,8 +23,8 @@ const UI = {
     openApp: "Open the app",
     other: { lang: "ja", label: "日本語" },
     guides: "Guides",
-    cta: "Hear your sheet music",
-    ctaBody: "Take a photo of a score or open an image or PDF, and play it with a cursor that follows the staff. Free, no sign-up, and your music stays on your device.",
+    cta: "Practice your part",
+    ctaBody: "Take a photo of a choral score, choose your part, and hear it louder than the others. Free, no sign-up, phones and computers, and your music stays on your device.",
     footer: "Part Practice Player · © 2026 ktkwmr",
     source: "Source code on GitHub",
     cookies: "Cookie settings",
@@ -37,8 +37,8 @@ const UI = {
     openApp: "アプリを開く",
     other: { lang: "en", label: "English" },
     guides: "ガイド",
-    cta: "楽譜を音で確かめる",
-    ctaBody: "楽譜の写真や画像・PDFを読み取って、五線譜の上をカーソルが進みながら再生します。無料・登録不要、楽譜は端末の外に出ません。",
+    cta: "自分のパートを練習する",
+    ctaBody: "合唱の楽譜を撮って自分のパートを選ぶと、そのパートを大きく鳴らします。無料・登録不要・スマホ／PC対応、楽譜は端末の外に出ません。",
     footer: "Part Practice Player · © 2026 ktkwmr",
     source: "GitHub のソースコード",
     cookies: "Cookie の設定",

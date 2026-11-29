@@ -47,7 +47,10 @@ export function createEditor(host, opts) {
   const histBox = el("div", "ed-group");
   const measBox = el("div", "ed-group");
   const trBox = el("div", "ed-group ed-tr");
-  bar.append(tracksBox, gridBox, histBox, measBox, trBox);
+  // Part Practice Player: move the selected notes to another part (a note read into the wrong voice)
+  const moveBox = el("div", "ed-group");
+  const moveSel = el("select", "ed-move");
+  bar.append(tracksBox, moveBox, gridBox, histBox, measBox, trBox);
   const scroller = el("div", "ed-scroll");
   scroller.tabIndex = 0;
   scroller.setAttribute("role", "application");
@@ -72,6 +75,21 @@ export function createEditor(host, opts) {
     if (model.tracks.length > 1) {
       tracksBox.append(Object.assign(el("span", "ed-label"), { textContent: t("ed.track") }));
       model.tracks.forEach((_, i) => tracksBox.append(chip(opts.trackName(i), () => { track = i; selected.clear(); renderBar(); centerOnTrack(); draw(); }, { "aria-pressed": String(i === track) })));
+    }
+    moveBox.innerHTML = "";
+    if (model.tracks.length > 1) {
+      moveSel.innerHTML = "";
+      moveSel.append(Object.assign(el("option"), { value: "", textContent: t("ed.move") }));
+      model.tracks.forEach((_, i) => { if (i !== track) moveSel.append(Object.assign(el("option"), { value: String(i), textContent: opts.trackName(i) })); });
+      moveSel.setAttribute("aria-label", t("ed.move"));
+      moveSel.onchange = () => {
+        const to = moveSel.value === "" ? -1 : +moveSel.value;
+        if (to < 0 || !selected.size) { moveSel.value = ""; return; }
+        change(() => { for (const n of model.notes) if (selected.has(n.id)) n.track = to; track = to; });
+        centerOnTrack();
+      };
+      moveBox.append(moveSel);
+      syncMove();
     }
     gridBox.innerHTML = "";
     gridBox.append(Object.assign(el("span", "ed-label"), { textContent: t("ed.grid") }));
@@ -146,7 +164,8 @@ export function createEditor(host, opts) {
 
   // ---------- drawing ----------
   let raf = 0;
-  function draw() { if (!raf) raf = requestAnimationFrame(paint); }
+  function draw() { if (!raf) raf = requestAnimationFrame(paint); syncMove(); }
+  function syncMove() { moveSel.disabled = !selected.size; if (!selected.size) moveSel.value = ""; }
   function paint() {
     raf = 0;
     const dpr = window.devicePixelRatio || 1, w = canvas.width / dpr, h = canvas.height / dpr;

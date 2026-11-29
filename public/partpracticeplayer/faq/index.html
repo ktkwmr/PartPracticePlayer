@@ -7,16 +7,16 @@
   <meta name="theme-color" content="#ffffff" />
   <link rel="icon" type="image/svg+xml" href="/partpracticeplayer/icons/icon.svg" />
   <link rel="apple-touch-icon" href="/partpracticeplayer/icons/apple-touch-icon.png" />
-  <title>Part Practice Player FAQ: Browsers, Accuracy, Practice, Saving | Part Practice Player</title>
-  <meta name="description" content="Answers about Part Practice Player: which browsers work, whether your music is uploaded, how long reading takes, what it can read, fixing wrong notes and tempo, looping and part practice, transposing, and saving as MusicXML, MIDI, or MP3." />
+  <title>FAQ: Choir Part Practice from a Photo of the Score | Part Practice Player</title>
+  <meta name="description" content="Answers about Part Practice Player: phones and iPhone, offline use, privacy, how the parts are found (two voices on one staff, divisi), fixing wrong notes, slowing down, Do Re Mi on your part, sound in silent mode, and sharing an MP3 with your choir." />
   <link rel="canonical" href="https://ktkwmr.com/partpracticeplayer/faq/" />
   <link rel="alternate" hreflang="en" href="https://ktkwmr.com/partpracticeplayer/faq/" />
   <link rel="alternate" hreflang="ja" href="https://ktkwmr.com/partpracticeplayer/ja/faq/" />
   <link rel="alternate" hreflang="x-default" href="https://ktkwmr.com/partpracticeplayer/faq/" />
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Part Practice Player" />
-  <meta property="og:title" content="Part Practice Player FAQ: Browsers, Accuracy, Practice, Saving" />
-  <meta property="og:description" content="Answers about Part Practice Player: which browsers work, whether your music is uploaded, how long reading takes, what it can read, fixing wrong notes and tempo, looping and part practice, transposing, and saving as MusicXML, MIDI, or MP3." />
+  <meta property="og:title" content="FAQ: Choir Part Practice from a Photo of the Score" />
+  <meta property="og:description" content="Answers about Part Practice Player: phones and iPhone, offline use, privacy, how the parts are found (two voices on one staff, divisi), fixing wrong notes, slowing down, Do Re Mi on your part, sound in silent mode, and sharing an MP3 with your choir." />
   <meta property="og:locale" content="en_US" />
   <meta property="og:locale:alternate" content="ja_JP" />
   <meta property="og:url" content="https://ktkwmr.com/partpracticeplayer/faq/" />
@@ -33,10 +33,10 @@
     "mainEntity": [
       {
         "@type": "Question",
-        "name": "Can I use it on a phone, an iPad, Safari, or Firefox?",
+        "name": "Does it work on a phone? On an iPhone?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "The app is tested on Chrome and Edge 137 or later on a computer, Safari on iPhone (iOS 27.2), and Chrome on Android (137 or later). The reading engine needs a browser feature called JavaScript Promise Integration (JSPI). Browsers without it show a message instead. On an iPhone, update to iOS 27.2 or later. Firefox (153 or later) and Safari on a Mac or iPad (27 or later) have it too, but the app has not been tested on them yet, and older phones and tablets may not have enough memory for reading (about 2 GB). If it does not work, take the photo with your phone and open it on a computer."
+          "text": "Yes — it is made for phones first. It is tested on Safari on iPhone (iOS 27.2 or later), Chrome on Android, and Chrome or Edge (137 or later) on a computer. The reading engine needs a browser feature called JavaScript Promise Integration (JSPI); browsers without it show a message. Firefox (153 or later) and Safari on a Mac or iPad (27 or later) have it too, but have not been tested yet. Reading needs about 2 GB of free memory, so an old phone may run out; then read fewer pages at a time."
         }
       },
       {
@@ -49,10 +49,18 @@
       },
       {
         "@type": "Question",
-        "name": "Is my sheet music uploaded anywhere?",
+        "name": "Is my score uploaded anywhere?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "No. The photo, image, or PDF is read inside your browser and is never sent to a server. Photos taken with the camera are not saved. Only the notes of the last 10 scores you opened (as MusicXML), with their titles, tempo, and transposition, are kept in the browser so you can open them again. See the privacy policy."
+          "text": "No. The photo, image, or PDF is read inside your browser and is never sent to a server. The last 10 scores (the notes as MusicXML, with the title, tempo, your part, and mix) are kept in your browser so you can open them again. See the privacy policy."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does it work offline?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes, after the first visit. The first time, the app downloads its reading engine (about 130 MB) and keeps it. After that it starts, reads, and plays without a connection — in airplane mode too. Add it to your home screen to open it like an app."
         }
       },
       {
@@ -60,23 +68,31 @@
         "name": "How long does reading take?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Roughly 10 to 60 seconds per page, depending on the device and the number of staves. The first time, the app also downloads its reading engine (about 130 MB) once; after that it starts right away and works offline."
+          "text": "Roughly 10 to 60 seconds per page, depending on the device and the number of staves. A choral score with piano has many staves, so it is at the slow end. The screen stays on while it reads."
         }
       },
       {
         "@type": "Question",
-        "name": "What kind of sheet music can it read?",
+        "name": "How does it find the parts?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Printed music in standard notation: a single melody or a piano score on two staves (grand staff) works best. Images (JPEG, PNG, WebP, …) and PDFs can be read, up to 12 files at a time as one score. Handwritten music, tablature, and chord charts without notes cannot be read. Scores with many staves take longer and contain more mistakes."
+          "text": "Each staff becomes a part. When two voices share a staff (soprano and alto, tenor and bass, or a hymn written on two staves), they are split: where the voices are written separately, by voice; in a chord on one stem, the top note goes to the upper part and the lower note to the lower part; a single note goes to both, because both voices sing it. A piano part on two staves stays together as the accompaniment. Names come from the score (Soprano, S., Alto, Women, Men …) or are guessed from the range; tap ✎ to rename. Splitting two voices on one staff is where most mistakes happen, so check your part and use “Move selected notes to…” in Fix notes."
         }
       },
       {
         "@type": "Question",
-        "name": "How do I read a piece with several pages?",
+        "name": "My part splits into two notes (divisi). What happens?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Add the photos (or PDFs) to the list one after another, up to 12 files, check the order (drag the handle to change it), and press “Read the score”: the pages are read in order and joined into one score. The pages of a PDF are read in order, and a photo of two facing pages is split and read left page first. Reading takes about a minute per page; with many pages the browser may run out of memory, especially on a phone. Then read fewer pages at a time."
+          "text": "When a part's own staff has an occasional chord (divisi), both notes stay in the part and are played. When a staff is shared by two voices throughout, it is split into two parts. If you want only the upper or lower note of a divisi, delete the other one in Fix notes."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Which scores can it read?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Printed music in standard notation: choral scores with or without piano, hymns, piano music (split into right and left hand), and band or ensemble parts. Images (JPEG, PNG, HEIC on iPhone, …), PDFs, and MusicXML files can be opened, up to 12 files at a time as one piece. Handwritten music, tablature, and chord charts cannot be read; for chord charts try Chord Transposer. Transposing instruments (B♭ clarinet …) are played as written."
         }
       },
       {
@@ -84,71 +100,55 @@
         "name": "Some notes are wrong. How do I fix them?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Switch to Edit and drag the notes to the right pitch and length, add missing ones, or delete extra ones. Measures marked “!” did not add up when they were read, so check those first. Many mistakes go away with a sharper, straighter photo. See how to fix reading mistakes and photo tips."
+          "text": "Switch to Fix notes and drag the notes to the right pitch and length, add missing ones, or delete extra ones. Measures marked “!” did not add up when they were read, so check those first. A sharper, straighter photo, taken in good light with the whole page in the frame, avoids many mistakes. See the guide."
         }
       },
       {
         "@type": "Question",
-        "name": "The tempo is wrong.",
+        "name": "How do I slow it down? The tempo is wrong.",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "The app reads the metronome mark at the top of the first page, or a tempo word such as Allegro; if it finds neither it uses ♩ = 120. The number is used as quarter notes per minute, so a marking like ♩. = 60 in 6/8 plays too slow (enter 90 instead). Set the tempo by hand with −5 / +5, the number, or the slider. See tempo markings and BPM."
+          "text": "Use − and + (or the slider) to play from 50 to 150% of the score's tempo. The score's tempo (the number after ♩=) is read from the metronome mark or a tempo word at the top of the first page; when there is none it is 120. Type a different number there if it is wrong."
         }
       },
       {
         "@type": "Question",
-        "name": "Does it follow tempo changes, dynamics, or repeats?",
+        "name": "Are the lyrics shown?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "The whole piece plays at one tempo with one simple instrument sound. Tempo changes in the middle (rit., a new tempo), dynamics (p, f), and grace notes are not played as written. Listen to it as a check of the notes and rhythm, not as a performance. Repeat signs (|: :|) and 1st / 2nd endings are followed. The endings are often missed when reading; if the 1st ending plays again after the repeat, mark the endings in Edit (click the measure number)."
+          "text": "Lyrics cannot be read from a photo. When you open a MusicXML file whose parts need no splitting, its lyrics are kept and shown. When two voices on one staff are split into parts, the notes are written again and lyrics, slurs, and dynamics are not kept."
         }
       },
       {
         "@type": "Question",
-        "name": "Are lyrics, slurs, and articulations kept?",
+        "name": "Can it show Do Re Mi on my part?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Lyrics and chord symbols are not read. When you edit the notes, the score is rebuilt from the notes only, so slurs, articulations, and similar markings disappear from the saved file."
+          "text": "Yes. Note names shows the names under the notes of your part: fixed Do (ド レ ミ, or C D E in English) or movable Do (Do is the key note). Tap again to switch or to turn them off. To print a score with the names on every note, use Note Namer."
         }
       },
       {
         "@type": "Question",
-        "name": "Can I repeat one passage, or practise only my part?",
+        "name": "No sound on my iPhone.",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Yes. With the buttons under the tempo, Loop plays the measures you choose over and over, and the Metronome and Count-in help you keep time. For scores with more than one staff (piano, choir, …), tap a part to make it louder (the others soft) or to mute it, so you can hear your part clearly or play or sing it yourself with the rest. Slow the tempo down while you learn it. See the guide."
+          "text": "Turn up the volume. The app plays even in silent mode, using the iPhone's media playback; on some older iOS versions it may stay silent, so switch silent mode off. If another app (for example the camera) took the sound, press ▶ again."
         }
       },
       {
         "@type": "Question",
-        "name": "Can I transpose the music to another key?",
+        "name": "Can I send a practice track to my choir?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Yes. Transpose, under the tempo, moves the music up or down a semitone at a time, up to an octave. The key signature changes with it, and the MusicXML, MIDI, and MP3 you save are transposed too. For a B♭ instrument such as a trumpet or clarinet, transpose up 2 (a major second); for an E♭ alto saxophone, up 9 (a major sixth), or down 3 for the same notes an octave lower."
+          "text": "Yes. Save MP3 records exactly what you hear — your part louder, at your speed, with or without the accompaniment — so you can send it through LINE, e-mail, or a shared folder. Save MIDI saves one track per part, and the MusicXML file opens in MuseScore and other notation apps."
         }
       },
       {
         "@type": "Question",
-        "name": "Can I save the result? Can I get MIDI or MP3?",
+        "name": "Can it check whether I sing in tune?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Yes. The buttons under the score save an MP3 of what you hear (with the current tempo, transposition, and louder or muted parts), a MIDI file (one track per staff), or a MusicXML file (to open in MuseScore and other notation programs). Share sends the app's link and the MusicXML file through your device's share menu. See what MusicXML is."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Can I open a MusicXML file I already have?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Yes. Choose or drop a .musicxml, .mxl, or .xml file and it opens right away with its tempo, without reading. Partwise MusicXML, which is what notation programs export, is supported."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Where did my last score go? How do I delete it?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "The score you had open appears again when you open the app, and the last 10 scores are listed under Recent scores in the left panel. Clear history removes that list (the open score stays), and Clear removes the open score. They are also removed when you clear this site's data in the browser settings, and they are not kept in private browsing."
+          "text": "No; this app plays the parts. To see how close your singing is, try Karaoke Trainer."
         }
       }
     ]
@@ -294,43 +294,43 @@
   <main>
     <article>
       <h1>Frequently asked questions</h1>
-<p class="lead">Common questions about reading and playing sheet music with this app. For the steps, see the <a href="/partpracticeplayer/guide/">guide</a>.</p>
+<p class="lead">Common questions about practicing your choir part with this app. For the steps, see the <a href="/partpracticeplayer/guide/">guide</a>.</p>
 <dl class="faq">
-<dt id="phone">Can I use it on a phone, an iPad, Safari, or Firefox?</dt>
-<dd><p>The app is tested on Chrome and Edge 137 or later on a computer, Safari on iPhone (iOS 27.2), and Chrome on Android (137 or later). The reading engine needs a browser feature called JavaScript Promise Integration (JSPI). Browsers without it show a message instead. On an iPhone, update to iOS 27.2 or later. Firefox (153 or later) and Safari on a Mac or iPad (27 or later) have it too, but the app has not been tested on them yet, and older phones and tablets may not have enough memory for reading (about 2 GB). If it does not work, take the photo with your phone and open it on a computer.</p></dd>
+<dt id="phone">Does it work on a phone? On an iPhone?</dt>
+<dd><p>Yes — it is made for phones first. It is tested on Safari on iPhone (iOS 27.2 or later), Chrome on Android, and Chrome or Edge (137 or later) on a computer. The reading engine needs a browser feature called JavaScript Promise Integration (JSPI); browsers without it show a message. Firefox (153 or later) and Safari on a Mac or iPad (27 or later) have it too, but have not been tested yet. Reading needs about 2 GB of free memory, so an old phone may run out; then read fewer pages at a time.</p></dd>
 <dt id="free">Is it free? Do I need an account?</dt>
 <dd><p>It is free, with no account and no sign-up. The app shows ads (Google AdSense).</p></dd>
-<dt id="upload">Is my sheet music uploaded anywhere?</dt>
-<dd><p>No. The photo, image, or PDF is read inside your browser and is never sent to a server. Photos taken with the camera are not saved. Only the notes of the last 10 scores you opened (as MusicXML), with their titles, tempo, and transposition, are kept in the browser so you can open them again. See the <a href="/partpracticeplayer/privacy/">privacy policy</a>.</p></dd>
+<dt id="upload">Is my score uploaded anywhere?</dt>
+<dd><p>No. The photo, image, or PDF is read inside your browser and is never sent to a server. The last 10 scores (the notes as MusicXML, with the title, tempo, your part, and mix) are kept in your browser so you can open them again. See the <a href="/partpracticeplayer/privacy/">privacy policy</a>.</p></dd>
+<dt id="offline">Does it work offline?</dt>
+<dd><p>Yes, after the first visit. The first time, the app downloads its reading engine (about 130 MB) and keeps it. After that it starts, reads, and plays without a connection — in airplane mode too. Add it to your home screen to open it like an app.</p></dd>
 <dt id="time">How long does reading take?</dt>
-<dd><p>Roughly 10 to 60 seconds per page, depending on the device and the number of staves. The first time, the app also downloads its reading engine (about 130 MB) once; after that it starts right away and works offline.</p></dd>
-<dt id="what">What kind of sheet music can it read?</dt>
-<dd><p>Printed music in standard notation: a single melody or a piano score on two staves (grand staff) works best. Images (JPEG, PNG, WebP, …) and PDFs can be read, up to 12 files at a time as one score. Handwritten music, tablature, and chord charts without notes cannot be read. Scores with many staves take longer and contain more mistakes.</p></dd>
-<dt id="pages">How do I read a piece with several pages?</dt>
-<dd><p>Add the photos (or PDFs) to the list one after another, up to 12 files, check the order (drag the handle to change it), and press “Read the score”: the pages are read in order and joined into one score. The pages of a PDF are read in order, and a photo of two facing pages is split and read left page first. Reading takes about a minute per page; with many pages the browser may run out of memory, especially on a phone. Then read fewer pages at a time.</p></dd>
+<dd><p>Roughly 10 to 60 seconds per page, depending on the device and the number of staves. A choral score with piano has many staves, so it is at the slow end. The screen stays on while it reads.</p></dd>
+<dt id="parts">How does it find the parts?</dt>
+<dd><p>Each staff becomes a part. When two voices share a staff (soprano and alto, tenor and bass, or a hymn written on two staves), they are split: where the voices are written separately, by voice; in a chord on one stem, the top note goes to the upper part and the lower note to the lower part; a single note goes to both, because both voices sing it. A piano part on two staves stays together as the accompaniment. Names come from the score (Soprano, S., Alto, Women, Men …) or are guessed from the range; tap ✎ to rename. Splitting two voices on one staff is where most mistakes happen, so check your part and use “Move selected notes to…” in Fix notes.</p></dd>
+<dt id="divisi">My part splits into two notes (divisi). What happens?</dt>
+<dd><p>When a part's own staff has an occasional chord (divisi), both notes stay in the part and are played. When a staff is shared by two voices throughout, it is split into two parts. If you want only the upper or lower note of a divisi, delete the other one in Fix notes.</p></dd>
+<dt id="what">Which scores can it read?</dt>
+<dd><p>Printed music in standard notation: choral scores with or without piano, hymns, piano music (split into right and left hand), and band or ensemble parts. Images (JPEG, PNG, HEIC on iPhone, …), PDFs, and MusicXML files can be opened, up to 12 files at a time as one piece. Handwritten music, tablature, and chord charts cannot be read; for chord charts try <a href="/chordtransposer/">Chord Transposer</a>. Transposing instruments (B♭ clarinet …) are played as written.</p></dd>
 <dt id="wrong">Some notes are wrong. How do I fix them?</dt>
-<dd><p>Switch to Edit and drag the notes to the right pitch and length, add missing ones, or delete extra ones. Measures marked “!” did not add up when they were read, so check those first. Many mistakes go away with a sharper, straighter photo. See <a href="/partpracticeplayer/fix-errors/">how to fix reading mistakes</a> and <a href="/partpracticeplayer/photo-tips/">photo tips</a>.</p></dd>
-<dt id="tempo">The tempo is wrong.</dt>
-<dd><p>The app reads the metronome mark at the top of the first page, or a tempo word such as <i lang="it">Allegro</i>; if it finds neither it uses ♩ = 120. The number is used as quarter notes per minute, so a marking like ♩. = 60 in 6/8 plays too slow (enter 90 instead). Set the tempo by hand with −5 / +5, the number, or the slider. See <a href="/partpracticeplayer/tempo-markings/">tempo markings and BPM</a>.</p></dd>
-<dt id="changes">Does it follow tempo changes, dynamics, or repeats?</dt>
-<dd><p>The whole piece plays at one tempo with one simple instrument sound. Tempo changes in the middle (rit., a new tempo), dynamics (p, f), and grace notes are not played as written. Listen to it as a check of the notes and rhythm, not as a performance. Repeat signs (|: :|) and 1st / 2nd endings are followed. The endings are often missed when reading; if the 1st ending plays again after the repeat, mark the endings in Edit (click the measure number).</p></dd>
-<dt id="lyrics">Are lyrics, slurs, and articulations kept?</dt>
-<dd><p>Lyrics and chord symbols are not read. When you edit the notes, the score is rebuilt from the notes only, so slurs, articulations, and similar markings disappear from the saved file.</p></dd>
-<dt id="practice">Can I repeat one passage, or practise only my part?</dt>
-<dd><p>Yes. With the buttons under the tempo, <b>Loop</b> plays the measures you choose over and over, and the <b>Metronome</b> and <b>Count-in</b> help you keep time. For scores with more than one staff (piano, choir, …), tap a part to make it louder (the others soft) or to mute it, so you can hear your part clearly or play or sing it yourself with the rest. Slow the tempo down while you learn it. See <a href="/partpracticeplayer/guide/">the guide</a>.</p></dd>
-<dt id="transpose">Can I transpose the music to another key?</dt>
-<dd><p>Yes. <b>Transpose</b>, under the tempo, moves the music up or down a semitone at a time, up to an octave. The key signature changes with it, and the MusicXML, MIDI, and MP3 you save are transposed too. For a B♭ instrument such as a trumpet or clarinet, transpose up 2 (a major second); for an E♭ alto saxophone, up 9 (a major sixth), or down 3 for the same notes an octave lower.</p></dd>
-<dt id="save">Can I save the result? Can I get MIDI or MP3?</dt>
-<dd><p>Yes. The buttons under the score save an MP3 of what you hear (with the current tempo, transposition, and louder or muted parts), a MIDI file (one track per staff), or a MusicXML file (to open in MuseScore and other notation programs). <b>Share</b> sends the app's link and the MusicXML file through your device's share menu. See <a href="/partpracticeplayer/musicxml/">what MusicXML is</a>.</p></dd>
-<dt id="open-xml">Can I open a MusicXML file I already have?</dt>
-<dd><p>Yes. Choose or drop a <code>.musicxml</code>, <code>.mxl</code>, or <code>.xml</code> file and it opens right away with its tempo, without reading. Partwise MusicXML, which is what notation programs export, is supported.</p></dd>
-<dt id="kept">Where did my last score go? How do I delete it?</dt>
-<dd><p>The score you had open appears again when you open the app, and the last 10 scores are listed under <b>Recent scores</b> in the left panel. <b>Clear history</b> removes that list (the open score stays), and <b>Clear</b> removes the open score. They are also removed when you clear this site's data in the browser settings, and they are not kept in private browsing.</p></dd>
+<dd><p>Switch to <b>Fix notes</b> and drag the notes to the right pitch and length, add missing ones, or delete extra ones. Measures marked “!” did not add up when they were read, so check those first. A sharper, straighter photo, taken in good light with the whole page in the frame, avoids many mistakes. See the <a href="/partpracticeplayer/guide/">guide</a>.</p></dd>
+<dt id="tempo">How do I slow it down? The tempo is wrong.</dt>
+<dd><p>Use − and + (or the slider) to play from 50 to 150% of the score's tempo. The score's tempo (the number after ♩=) is read from the metronome mark or a tempo word at the top of the first page; when there is none it is 120. Type a different number there if it is wrong.</p></dd>
+<dt id="lyrics">Are the lyrics shown?</dt>
+<dd><p>Lyrics cannot be read from a photo. When you open a MusicXML file whose parts need no splitting, its lyrics are kept and shown. When two voices on one staff are split into parts, the notes are written again and lyrics, slurs, and dynamics are not kept.</p></dd>
+<dt id="names">Can it show Do Re Mi on my part?</dt>
+<dd><p>Yes. <b>Note names</b> shows the names under the notes of your part: fixed Do (ド レ ミ, or C D E in English) or movable Do (Do is the key note). Tap again to switch or to turn them off. To print a score with the names on every note, use <a href="/notenamer/">Note Namer</a>.</p></dd>
+<dt id="silent">No sound on my iPhone.</dt>
+<dd><p>Turn up the volume. The app plays even in silent mode, using the iPhone's media playback; on some older iOS versions it may stay silent, so switch silent mode off. If another app (for example the camera) took the sound, press ▶ again.</p></dd>
+<dt id="save">Can I send a practice track to my choir?</dt>
+<dd><p>Yes. <b>Save MP3</b> records exactly what you hear — your part louder, at your speed, with or without the accompaniment — so you can send it through LINE, e-mail, or a shared folder. <b>Save MIDI</b> saves one track per part, and the MusicXML file opens in MuseScore and other notation apps.</p></dd>
+<dt id="pitch">Can it check whether I sing in tune?</dt>
+<dd><p>No; this app plays the parts. To see how close your singing is, try <a href="/karaoketrainer/">Karaoke Trainer</a>.</p></dd>
 </dl>
     </article>
     <aside class="cta">
-      <h2>Hear your sheet music</h2>
-      <p>Take a photo of a score or open an image or PDF, and play it with a cursor that follows the staff. Free, no sign-up, and your music stays on your device.</p>
+      <h2>Practice your part</h2>
+      <p>Take a photo of a choral score, choose your part, and hear it louder than the others. Free, no sign-up, phones and computers, and your music stays on your device.</p>
       <a class="btn" href="/partpracticeplayer/">Open the app</a>
     </aside>
   </main>
@@ -340,12 +340,8 @@
         <h2 id="guides-title">Guides</h2>
         <ul>
           <li><a href="/partpracticeplayer/guide/">How to use Part Practice Player</a></li>
+          <li><a href="/partpracticeplayer/learn-your-part/">How to learn your choir part</a></li>
           <li><a href="/partpracticeplayer/faq/" aria-current="page">FAQ</a></li>
-          <li><a href="/partpracticeplayer/photo-tips/">Photo tips for sheet music</a></li>
-          <li><a href="/partpracticeplayer/fix-errors/">Fixing reading mistakes</a></li>
-          <li><a href="/partpracticeplayer/tempo-markings/">Tempo markings and BPM</a></li>
-          <li><a href="/partpracticeplayer/musicxml/">What is MusicXML?</a></li>
-          <li><a href="/partpracticeplayer/what-is-omr/">How music recognition works</a></li>
         </ul>
       </nav>
       <p class="meta">

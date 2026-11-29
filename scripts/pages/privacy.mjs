@@ -12,7 +12,7 @@ const ABOUTADS = "https://www.aboutads.info/";
 export default {
   slug: "privacy",
   schemaType: "WebPage",
-  modified: "2026-11-13",
+  modified: "2026-11-29",
   en: {
     title: "Privacy Policy",
     heading: "Privacy policy",
@@ -43,7 +43,7 @@ export default {
 <h2 id="storage">3. Data saved in your browser</h2>
 <p>The following data is saved in your browser's storage on your device. It is not sent to us.</p>
 <ul>
-  <li><b>Recent scores:</b> for up to the last 10 scores you opened, the notes that were read (as MusicXML text), the title, the file name, the tempo, and the transposition, so you can open them again. The photo, image, or PDF itself is not saved. “Clear history” removes them.</li>
+  <li><b>Recent scores:</b> for up to the last 10 scores you opened, the notes that were read (as MusicXML text), the title, the file name, the tempo, the transposition, and the part settings (your part, part names, and mix), so you can open them again. The photo, image, or PDF itself is not saved. “Clear history” removes them.</li>
   <li><b>App files and the reading engine:</b> the pages of this site you have opened and the reading engine (about 130 MB), so the app starts quickly and works offline.</li>
 </ul>
 <p>To delete this data, clear this site's data (site data, cookies, and storage for ktkwmr.com) in your browser settings.</p>
@@ -94,7 +94,7 @@ export default {
 
 <h2 id="changes">9. Changes to this policy</h2>
 <p>We may update this policy when the site changes, for example when we add or remove a service. The updated policy applies from the time it is posted on this page.</p>
-<p>Effective: October 22, 2026 (last updated: November 29, 2026)</p>
+<p>Effective: November 29, 2026</p>
 `,
   },
   ja: {
@@ -127,7 +127,7 @@ export default {
 <h2 id="storage">3. ブラウザに保存するデータ</h2>
 <p>次のデータを、お使いの端末のブラウザ内に保存します。運営者に送られることはありません。</p>
 <ul>
-  <li><b>最近開いた楽譜：</b>もう一度開けるよう、最近開いた楽譜を最大 10 曲まで、読み取った音符（MusicXML のテキスト）・タイトル・ファイル名・テンポ・移調の設定を保存します。写真・画像・PDF そのものは保存しません。「履歴を消去」で消せます。</li>
+  <li><b>最近開いた楽譜：</b>もう一度開けるよう、最近開いた楽譜を最大 10 曲まで、読み取った音符（MusicXML のテキスト）・タイトル・ファイル名・テンポ・移調・パートの設定（自分のパート・パート名・ミキサー）を保存します。写真・画像・PDF そのものは保存しません。「履歴を消去」で消せます。</li>
   <li><b>アプリのファイルと読み取りエンジン：</b>すぐに起動でき、オフラインでも使えるよう、開いた本サイトのページと読み取りエンジン（約 130MB）を保存します。</li>
 </ul>
 <p>消したいときは、ブラウザの設定でこのサイト（ktkwmr.com）のデータ（サイトデータ・Cookie・ストレージ）を削除してください。</p>
@@ -178,7 +178,7 @@ export default {
 
 <h2 id="changes">9. 改定</h2>
 <p>サービスの追加・終了など本サイトの変更に合わせて、本ポリシーを改定することがあります。改定後のポリシーは、このページに掲載した時点から適用されます。</p>
-<p>制定日：2026 年 10 月 22 日（最終改定日：2026 年 11 月 29 日）</p>
+<p>制定日：2026 年 11 月 29 日</p>
 `,
   },
 };

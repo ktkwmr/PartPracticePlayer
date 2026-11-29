@@ -13,8 +13,9 @@
 //                              a single note goes to both (both voices sing it)
 //                            - a grand staff next to other parts is one "accompaniment" part
 //                            - a grand staff on its own (piano music) becomes right hand / left hand
-//                          The notes are written again with score-model.mjs (buildXml): lyrics, slurs,
-//                          dynamics and articulations are not kept.
+//                          When a part has to be split, the notes are written again with score-model.mjs
+//                          (buildXml): lyrics, slurs, dynamics and articulations are not kept. When every
+//                          part is used as it is, the score is kept and only the part names are set.
 //   partList(xml)          [{ id, name, staves }] of a score
 //   renamePart(xml, i, name)
 //
@@ -286,7 +287,7 @@ export function splitParts(xml, opts = {}) {
         // Piano music: one part per hand
         tracks.forEach((tr, k) => out.push({ tracks: [{ notes: notesOf(tr.i) }], clefs: { 1: part.clefs[tr.staff] || (tr.staff === 1 ? { sign: "G", line: 2 } : { sign: "F", line: 4 }) }, role: "instrument", hand: k === 0 ? "rh" : k === 1 ? "lh" : null, srcName: srcNames[p], mean: mean(notesOf(tr.i)) }));
       } else {
-        out.push({ tracks: tracks.map((tr) => ({ notes: notesOf(tr.i) })), clefs: part.clefs, staves: tracks.length, role: singles > 0 && !kind.single && !kind.pair ? "accompaniment" : kind.other ? "instrument" : "voice", srcName: srcNames[p], mean: mean(all) });
+        out.push({ whole: p, tracks: tracks.map((tr) => ({ notes: notesOf(tr.i) })), clefs: part.clefs, staves: tracks.length, role: singles > 0 && !kind.single && !kind.pair ? "accompaniment" : kind.other ? "instrument" : "voice", srcName: srcNames[p], mean: mean(all) });
       }
       return;
     }
@@ -301,7 +302,7 @@ export function splitParts(xml, opts = {}) {
         const { upper, lower } = splitStaff(ns, model.measures);
         out.push({ tracks: [{ notes: upper }], clefs, role, voicePos: "upper", pair: kind.pair, srcName: srcNames[p], mean: mean(upper) });
         out.push({ tracks: [{ notes: lower }], clefs, role, voicePos: "lower", pair: kind.pair, srcName: srcNames[p], mean: mean(lower) });
-      } else out.push({ tracks: [{ notes: ns }], clefs, role, srcName: srcNames[p], mean: mean(ns), single: kind.single });
+      } else out.push({ whole: tracks.length === 1 ? p : null, tracks: [{ notes: ns }], clefs, role, srcName: srcNames[p], mean: mean(ns), single: kind.single });
     });
   });
 
@@ -327,6 +328,16 @@ export function splitParts(xml, opts = {}) {
       else o.key = byRange(o.mean == null ? 60 : o.mean);
     });
   }
+  // A tenor read from a picture on a treble clef: choral scores write the tenor an octave higher than it is
+  // sung, with a small 8 under the clef that homr does not read. Play it an octave lower, and say so on the clef
+  if (fromOmr) out.forEach((o) => {
+    const c = o.clefs[1];
+    if (o.key !== "T" || o.tracks.length !== 1 || !c || c.sign !== "G" || c.octave) return;
+    o.tracks[0].notes = o.tracks[0].notes.map((n) => ({ ...n, midi: n.midi - 12 }));
+    o.clefs = { 1: { sign: "G", line: 2, octave: -1 } };
+    o.whole = null;
+    if (o.mean != null) o.mean -= 12;
+  });
   out.forEach((o, i) => {
     if (o.name) return;
     if (o.key) o.name = N[o.key];
@@ -339,6 +350,13 @@ export function splitParts(xml, opts = {}) {
   out.forEach((o) => { seen[o.name] = (seen[o.name] || 0) + 1; });
   const nth = {};
   out.forEach((o) => { if (seen[o.name] > 1) { nth[o.name] = (nth[o.name] || 0) + 1; o.name = o.name + " " + nth[o.name]; } });
+
+  // Every part is used as it is: keep the score (its lyrics, dynamics …), only with the names
+  if (out.length === partEls.length && out.every((o, i) => o.whole === i)) {
+    let kept = xml;
+    out.forEach((o, i) => { kept = renamePart(kept, i, o.name); });
+    return { xml: kept, parts: out.map((o) => ({ name: o.name, role: o.role })), kept: true };
+  }
 
   // The new score: the same header and measures, one <part> per practice part
   const newModel = { measures: model.measures, parts: [], tracks: [], notes: [] };

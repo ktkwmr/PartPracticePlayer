@@ -6,7 +6,7 @@ const HOMR = "https://github.com/liebharc/homr";
 export default {
   slug: "about",
   schemaType: "AboutPage",
-  modified: "2026-10-22",
+  modified: "2026-11-29",
   en: {
     title: "About This Site",
     heading: "About this site",
@@ -19,7 +19,7 @@ export default {
       <tr><th scope="row">Site name</th><td>Part Practice Player</td></tr>
       <tr><th scope="row">URL</th><td><a href="/partpracticeplayer/">https://ktkwmr.com/partpracticeplayer/</a></td></tr>
       <tr><th scope="row">Operator</th><td>ktkwmr (individual developer)</td></tr>
-      <tr><th scope="row">What we offer</th><td>A free web app that reads sheet music from a photo, image, or PDF and plays it back with a cursor on the staff</td></tr>
+      <tr><th scope="row">What we offer</th><td>A free web app for choir part practice: it reads a score from a photo, image, PDF, or MusicXML file, splits it into parts, and plays your part louder than the others</td></tr>
       <tr><th scope="row">Contact</th><td><a href="mailto:ktkwmrdev@gmail.com">ktkwmrdev@gmail.com</a> / <a href="${ISSUES}" rel="noopener">GitHub Issues</a></td></tr>
     </tbody>
   </table>
@@ -58,10 +58,10 @@ export default {
 <div class="table-wrap">
   <table class="text stack">
     <tbody>
-      <tr><th scope="row">サイト名</th><td>Part Practice Player</td></tr>
+      <tr><th scope="row">サイト名</th><td>パート練習プレイヤー（Part Practice Player）</td></tr>
       <tr><th scope="row">URL</th><td><a href="/partpracticeplayer/ja/">https://ktkwmr.com/partpracticeplayer/ja/</a></td></tr>
       <tr><th scope="row">運営者</th><td>ktkwmr（個人開発者）</td></tr>
-      <tr><th scope="row">内容</th><td>楽譜の写真・画像・PDFを読み取って、五線譜の上のカーソルとともに再生する無料の Web アプリ</td></tr>
+      <tr><th scope="row">内容</th><td>合唱などの楽譜の写真・画像・PDF・MusicXML を読み取ってパートに分け、自分のパートを強調して再生する、音取り（パート練習）用の無料の Web アプリ</td></tr>
       <tr><th scope="row">お問い合わせ</th><td><a href="mailto:ktkwmrdev@gmail.com">ktkwmrdev@gmail.com</a> / <a href="${ISSUES}" rel="noopener">GitHub の Issues</a></td></tr>
     </tbody>
   </table>

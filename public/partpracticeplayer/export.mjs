@@ -80,7 +80,7 @@ export async function renderMp3({ events, endQ, bpm, gainOf, voice, lame, sample
       const comp = ac.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 6;
       const master = ac.createGain(); master.gain.value = 0.7;
       master.connect(comp); comp.connect(ac.destination);
-      for (const e of notes) voice(ac, master, e[2], Math.max(0, sec(e[0]) - from), sec(e[1]) * 0.96, gainOf(e[3]));
+      for (const e of notes) voice(ac, master, e[2], Math.max(0, sec(e[0]) - from), sec(e[1]) * 0.96, gainOf(e[3]), e[3]);
       const buf = await ac.startRendering();
       const d = buf.getChannelData(0);
       for (let i = 0; i < span; i++) acc[i] += d[i];

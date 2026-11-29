@@ -174,3 +174,23 @@ test("splitFragments / renamePart / nameKind", () => {
   assert.deepEqual(P.nameKind("Pno."), { piano: true });
   assert.deepEqual(P.nameKind("混声合唱"), { choir: true });
 });
+
+test("a score whose parts need no splitting is kept as it is (lyrics stay), with the names set", () => {
+  const xml = score([{ name: "", measures: [q4([72, 74, 76, 77])] }, { name: "", clef: "F", measures: [q4([48, 50, 52, 53])] }]).replace("<duration>4</duration>", "<duration>4</duration><lyric><text>la</text></lyric>");
+  const r = P.splitParts(xml, { lang: "ja", fromOmr: false });
+  assert.equal(r.kept, true);
+  assert.match(r.xml, /<lyric><text>la<\/text><\/lyric>/);
+  assert.deepEqual(P.partList(r.xml).map((p) => p.name), ["女声", "男声"]);
+});
+
+test("a tenor read on a treble clef (its 8 is not read) is played an octave lower, with a treble-8 clef", () => {
+  const voice = (pitches, clef) => ({ name: "Voice", clef, measures: [q4(pitches)] });
+  // Tenor written on a treble clef as the reader sees it: an octave above the sound
+  const r = P.splitParts(score([voice([72, 74, 76, 77]), voice([65, 67, 67, 65]), voice([69, 71, 72, 72]), voice([48, 43, 48, 41], "F")]), { lang: "en", fromOmr: true });
+  assert.deepEqual(r.parts.map((p) => p.name), ["Soprano", "Alto", "Tenor", "Bass"]);
+  assert.deepEqual(notesOfPart(r.xml, 2), ["0:57", "1:59", "2:60", "3:60"]);
+  assert.match(r.xml, /<clef-octave-change>-1<\/clef-octave-change>/);
+  // A MusicXML file says what it means: left as it is
+  const r2 = P.splitParts(score([voice([72, 74, 76, 77]), voice([65, 67, 67, 65]), voice([69, 71, 72, 72]), voice([48, 43, 48, 41], "F")]), { lang: "en", fromOmr: false });
+  assert.deepEqual(notesOfPart(r2.xml, 2), ["0:69", "1:71", "2:72", "3:72"]);
+});

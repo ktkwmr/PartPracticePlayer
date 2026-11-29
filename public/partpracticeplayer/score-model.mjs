@@ -10,7 +10,7 @@
 //                fwd, back, ending }]                                    source XML (-1 for a new one)
 //             fwd / back: start |: / end :| repeat sign · ending: number of the 1st / 2nd … ending the
 //             measure is in ("" for none)
-//   parts:    [{ id, staves, clefs: { [staff]: { sign, line } } }]
+//   parts:    [{ id, staves, clefs: { [staff]: { sign, line, octave } } }]   octave: <clef-octave-change> (tenor: -1)
 //   tracks:   [{ part, staff }]                                          one per staff (piano: right / left)
 //   notes:    [{ id, track, start, dur, midi, voice }]                    voice: the <voice> it was read from
 //             (used to split a staff shared by two voices, parts.mjs; new notes have none)
@@ -439,7 +439,7 @@ export function parseScore(xml) {
           if (text(el, "divisions")) divisions = +text(el, "divisions");
           el.querySelectorAll("clef").forEach((c) => {
             const s = +(c.getAttribute("number") || 1);
-            if (!part.clefs[s]) part.clefs[s] = { sign: text(c, "sign") || "G", line: +(text(c, "line") || 2) };
+            if (!part.clefs[s]) part.clefs[s] = { sign: text(c, "sign") || "G", line: +(text(c, "line") || 2), octave: +(text(c, "clef-octave-change") || 0) };
           });
         } else if (name === "backup") pos -= +(text(el, "duration") || 0);
         else if (name === "forward") { pos += +(text(el, "duration") || 0); maxPos = Math.max(maxPos, pos); }
@@ -626,7 +626,7 @@ export function buildXml(model, sourceXml, tempo) {
           if (part.staves > 1) body += `<staves>${part.staves}</staves>`;
           for (let s = 1; s <= part.staves; s++) {
             const c = part.clefs[s] || (s === 1 ? { sign: "G", line: 2 } : { sign: "F", line: 4 });
-            body += `<clef number="${s}"><sign>${c.sign}</sign><line>${c.line}</line></clef>`;
+            body += `<clef number="${s}"><sign>${c.sign}</sign><line>${c.line}</line>${c.octave ? `<clef-octave-change>${c.octave}</clef-octave-change>` : ""}</clef>`;
           }
         }
         body += "</attributes>";
