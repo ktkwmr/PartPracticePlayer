@@ -12,7 +12,8 @@
 //             measure is in ("" for none)
 //   parts:    [{ id, staves, clefs: { [staff]: { sign, line } } }]
 //   tracks:   [{ part, staff }]                                          one per staff (piano: right / left)
-//   notes:    [{ id, track, start, dur, midi }]
+//   notes:    [{ id, track, start, dur, midi, voice }]                    voice: the <voice> it was read from
+//             (used to split a staff shared by two voices, parts.mjs; new notes have none)
 // }
 
 export const PPQ = 24;
@@ -461,7 +462,7 @@ export function parseScore(xml) {
             if (!ties.includes("start")) open.splice(open.indexOf(prev), 1);
             continue;
           }
-          const note = { id: newId(), track: t, start: s, dur: d, midi };
+          const note = { id: newId(), track: t, start: s, dur: d, midi, voice: +(text(el, "voice") || 1) };
           model.notes.push(note);
           if (ties.includes("start")) open.push(note);
         }
