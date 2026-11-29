@@ -1,0 +1,2657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Sheet Music" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <title>Part Practice Player – Read sheet music from a photo or PDF and play it</title>
+  <meta name="description" content="Take a photo of sheet music or open an image or PDF, and this free app reads the notes and plays them back, with a cursor that follows along the staff. Change the tempo while it plays. Recognition runs in your browser; your music is never uploaded." />
+  <link rel="canonical" href="https://ktkwmr.com/partpracticeplayer/" />
+  <link rel="alternate" hreflang="en" href="https://ktkwmr.com/partpracticeplayer/" />
+  <link rel="alternate" hreflang="ja" href="https://ktkwmr.com/partpracticeplayer/ja/" />
+  <link rel="alternate" hreflang="x-default" href="https://ktkwmr.com/partpracticeplayer/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Part Practice Player" />
+  <meta property="og:title" content="Part Practice Player – Read sheet music from a photo or PDF and play it" />
+  <meta property="og:description" content="Photograph sheet music or open an image or PDF, and hear it played with a cursor that follows the staff. Free, no sign-up, and your music stays on your device." />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:locale:alternate" content="ja_JP" />
+  <meta property="og:url" content="https://ktkwmr.com/partpracticeplayer/" />
+  <meta property="og:image" content="https://ktkwmr.com/partpracticeplayer/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Part Practice Player: a photo of sheet music turned into a playable score with a cursor on the staff" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Part Practice Player",
+    "url": "https://ktkwmr.com/partpracticeplayer/",
+    "description": "A web app that reads sheet music from a photo, image, or PDF with optical music recognition and plays it back with a cursor on the staff.",
+    "applicationCategory": "MultimediaApplication",
+    "inLanguage": "en",
+    "operatingSystem": "Any",
+    "browserRequirements": "Requires WebAssembly JavaScript Promise Integration (Chrome or Edge 137 or later, Safari 27 or later; Firefox 153 or later untested). Tested on Chrome and Edge on a computer, Safari on iPhone, and Chrome on Android",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "author": { "@type": "Person", "name": "ktkwmr" }
+  }
+  </script>
+  <style>
+    /* Layout: same as the other ktkwmr.com apps. White toolbar, grey canvas with white panels (left: open a score / right: the score and the player) */
+    :root {
+      color-scheme: light;
+      --ink: #000; --paper: #fff; --muted: #525252; --subtle: #737373; --line: #e5e5e5; --line-strong: #d4d4d4;
+      --hover-fill: #f5f5f5; --canvas: #f5f5f5; --press: #404040; --press-hover: #262626;
+      --error: #b91c1c;
+      /* The playback cursor on the staff: the only colour in the app, so it is easy to follow */
+      --cursor: #2563eb; --cursor-fill: rgba(37, 99, 235, .14);
+      --paper-shadow: 0 1px 3px rgba(0,0,0,.08), 0 6px 20px rgba(0,0,0,.08);
+      --shadow: 0 24px 64px rgba(0, 0, 0, 0.28);
+      --radius: 8px; --ctl-h: 34px;
+      --mono: "Cascadia Mono", "Consolas", "SF Mono", Menlo, "MS Gothic", monospace;
+      --sans: "Segoe UI Variable Text", "Segoe UI", "Yu Gothic UI", "Meiryo UI", "Meiryo", system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      --pad-x: 20px;
+      --gl: max(var(--pad-x), env(safe-area-inset-left, 0px)); --gr: max(var(--pad-x), env(safe-area-inset-right, 0px));
+    }
+    @media (max-width: 900px) { :root { --pad-x: 16px; } }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    body { margin: 0; min-height: 100dvh; color: var(--ink); background: var(--canvas); font-family: var(--sans); font-size: 13px; line-height: 1.6; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+    button, select, input { font-family: inherit; }
+    :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+    /* Toolbar */
+    /* Sticky with an opaque background: iOS 26 Safari (and home-screen apps) blurs whatever is under the status
+       bar, unless a full-width fixed / sticky element with a background sits at the top edge; then it uses that
+       element's colour instead of the blur */
+    .topbar { position: sticky; top: 0; z-index: 900; background: var(--paper); border-bottom: 1px solid var(--line); padding: calc(10px + env(safe-area-inset-top, 0px)) var(--gr) 10px var(--gl); }
+    .toolbar { display: flex; align-items: center; gap: 12px 20px; }
+    .brand { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 14px; font-weight: 700; letter-spacing: .01em; white-space: nowrap; }
+    .brand svg { width: 28px; height: 28px; flex: 0 0 auto; }
+    .toolbar .end { margin-left: auto; display: flex; align-items: center; }
+    #settingsBtn { appearance: none; width: var(--ctl-h); height: var(--ctl-h); padding: 0; border: 1px solid transparent; border-radius: 50%; background: var(--paper); color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    #settingsBtn svg { flex: none; width: 28px; height: 28px; }
+    #settingsBtn:active { background: var(--line); }
+    @media (hover: hover) { #settingsBtn:hover { background: var(--hover-fill); } }
+
+    /* Settings menu */
+    .menu { position: fixed; z-index: 1000; min-width: 168px; padding: 4px; border: 1px solid var(--ink); border-radius: var(--radius); background: var(--paper); box-shadow: var(--shadow); }
+    .menu button, .menu a { display: block; width: 100%; height: 40px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; color: var(--ink); font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; }
+    .menu a { line-height: 40px; text-decoration: none; white-space: nowrap; }
+    .menu button:active, .menu a:active { background: var(--line); }
+    .menu button:focus-visible, .menu a:focus-visible { outline-offset: -2px; }
+    @media (hover: hover) { .menu button:hover, .menu a:hover { background: var(--hover-fill); } }
+
+    /* Canvas and panels */
+    .canvas { padding: 16px var(--gr) calc(16px + env(safe-area-inset-bottom, 0px)) var(--gl); display: flex; flex-direction: column; gap: 12px; }
+    .layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 16px; align-items: start; }
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+    .panel { min-width: 0; background: var(--paper); border: 1px solid var(--line-strong); border-radius: 12px; display: flex; flex-direction: column; }
+    .panel.out { border-color: transparent; box-shadow: var(--paper-shadow); }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 8px 12px; min-height: 40px; padding: 0 6px 0 16px; border-bottom: 1px solid var(--line); font-size: 13px; font-weight: 700; flex-wrap: wrap; }
+    .panel-body { padding: 14px 16px 18px; display: flex; flex-direction: column; gap: 16px; }
+    .intro { margin: 0; color: var(--muted); font-size: 13px; max-width: 980px; }
+    .foot { color: var(--subtle); font-size: 12px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .foot svg { flex: 0 0 auto; }
+    .hint { font-size: 12px; color: var(--subtle); margin: 0; }
+
+    /* Controls */
+    .chip { appearance: none; height: var(--ctl-h); padding: 0 12px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--paper); color: var(--ink); font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; touch-action: manipulation; text-decoration: none; }
+    .chip.mono { font-family: var(--mono); min-width: 42px; padding: 0 8px; }
+    .chip svg { width: 16px; height: 16px; flex: none; }
+    .chip:active:not(:disabled) { background: var(--line); }
+    .chip:disabled { opacity: .4; cursor: default; }
+    @media (hover: hover) { .chip:hover:not(:disabled) { border-color: var(--ink); background: var(--hover-fill); } }
+    .big { appearance: none; width: 100%; height: 48px; border: 0; border-radius: 10px; background: var(--ink); color: var(--paper); font-size: 15px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 10px; touch-action: manipulation; }
+    .big svg { width: 20px; height: 20px; }
+    .big:active:not(:disabled) { background: var(--press); }
+    .big:disabled { opacity: .4; cursor: default; }
+    @media (hover: hover) { .big:hover:not(:disabled) { background: var(--press-hover); } }
+    .big.secondary { background: var(--paper); color: var(--ink); border: 1px solid var(--line-strong); }
+    .big.secondary:active:not(:disabled) { background: var(--line); }
+    @media (hover: hover) { .big.secondary:hover:not(:disabled) { background: var(--hover-fill); border-color: var(--ink); } }
+    .stack { display: flex; flex-direction: column; gap: 8px; }
+    input[type=range] { width: 100%; accent-color: var(--ink); margin: 0; height: 24px; }
+
+    /* Open a score */
+    .drop { border: 1.5px dashed var(--line-strong); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; transition: border-color .12s, background-color .12s; }
+    .drop.over { border-color: var(--ink); background: var(--hover-fill); }
+    .drop p { margin: 0; text-align: center; color: var(--subtle); font-size: 12px; }
+    .linkish { appearance: none; border: 0; background: none; padding: 0; color: var(--ink); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+    .file-card { display: flex; gap: 10px; align-items: center; min-width: 0; }
+    .file-card img { width: 56px; height: 56px; object-fit: cover; border: 1px solid var(--line); border-radius: 6px; background: var(--hover-fill); flex: none; }
+    .file-card .meta { min-width: 0; }
+    .file-card .nm { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .file-card .sub { color: var(--subtle); font-size: 12px; }
+    /* Files waiting to be read: numbered, in reading order, with a handle to move them */
+    .queue { display: flex; flex-direction: column; gap: 10px; }
+    .q-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-weight: 700; }
+    /* The numbers stay in place in their own column, outside the cards: only the cards move */
+    .q-rows { display: flex; gap: 6px; min-width: 0; }
+    .q-nums { flex: none; display: flex; flex-direction: column; gap: 6px; }
+    .q-num { width: 20px; height: 62px; line-height: 62px; text-align: center; font-family: var(--mono); font-weight: 700; color: var(--muted); }
+    .q-list { flex: 1 1 auto; min-width: 0; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+    .q-item { display: flex; align-items: center; gap: 8px; min-width: 0; height: 62px; padding: 0 4px 0 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
+    .q-item.dragging { position: relative; z-index: 2; border-color: var(--ink); box-shadow: var(--shadow); }
+    .q-thumb { appearance: none; flex: none; width: 48px; height: 48px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: var(--hover-fill); cursor: zoom-in; overflow: hidden; }
+    .q-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .q-meta { flex: 1 1 auto; min-width: 0; }
+    .q-meta .nm { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .q-meta .sub { color: var(--subtle); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .q-btn { appearance: none; flex: none; width: 36px; height: 40px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .q-btn svg { width: 18px; height: 18px; }
+    .q-btn:active { background: var(--line); }
+    @media (hover: hover) { .q-btn:hover { background: var(--hover-fill); color: var(--ink); } }
+    .q-handle { cursor: grab; touch-action: none; }
+    .q-item.dragging .q-handle { cursor: grabbing; }
+    .q-warn { margin: 0; padding: 8px 10px; border-radius: 8px; background: var(--hover-fill); color: var(--muted); font-size: 12px; }
+    dialog.preview { width: min(720px, calc(100vw - 32px)); max-height: calc(100% - 32px); padding: 16px 16px 14px; }
+    dialog.preview[open] { display: flex; flex-direction: column; gap: 10px; }
+    dialog.preview h2 { margin: 0; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .preview-img { flex: 0 1 auto; min-height: 0; display: flex; justify-content: center; background: var(--hover-fill); border-radius: var(--radius); overflow: hidden; }
+    .preview-img img { max-width: 100%; max-height: calc(100dvh - 160px); object-fit: contain; display: block; }
+    .status { display: flex; flex-direction: column; gap: 6px; }
+    .status .line { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; }
+    .status .line .num { font-family: var(--mono); color: var(--muted); font-weight: 700; }
+    .bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+    .bar i { display: block; height: 100%; width: 0; background: var(--ink); transition: width .2s; }
+    .bar.indet i { width: 30%; animation: slide 1.2s ease-in-out infinite; }
+    @keyframes slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(340%); } }
+    .error { margin: 0; color: var(--error); font-size: 13px; font-weight: 600; }
+    .note { margin: 0; padding: 10px 12px; border-radius: var(--radius); background: var(--hover-fill); color: var(--muted); font-size: 12px; }
+    .note b { color: var(--ink); }
+    .steps { margin: 0; padding-left: 18px; color: var(--muted); font-size: 12px; }
+    .steps li + li { margin-top: 2px; }
+
+    /* The score and the player */
+    /* Sits just under the sticky top bar (--topbar-h is set from its height by the script). One row on wide
+       screens; the play / stop row (.player) and the tempo and the other buttons (.player-sub) are boxes of
+       their own only on phones (below) */
+    .player-bar { position: sticky; top: var(--topbar-h, 0px); z-index: 5; display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; padding: 10px 12px; background: var(--paper); border-bottom: 1px solid var(--line); border-radius: 12px 12px 0 0; }
+    .player, .player-sub { display: contents; }
+    /* Phones (and short landscape screens): more room for the score. Only the play / stop row stays on screen;
+       the top bar, the tempo and the other buttons scroll away. The bar has no box (display: contents), so the
+       play / stop row sticks within the whole score panel. The status bar strip (body::before) keeps an opaque
+       sticky element at the top edge for iOS 26 Safari (see .topbar) */
+    @media (max-width: 900px), (max-height: 520px) {
+      body::before { content: ""; display: block; position: sticky; top: 0; z-index: 950; height: env(safe-area-inset-top, 0px); background: var(--paper); }
+      .topbar { position: relative; padding-top: 10px; }
+      /* Home-screen app (html.standalone): the top bar stays at the top too. There env(safe-area-inset-top) can
+         be 0, so the strip above has no height and the page blurred under the status bar on the iPhone */
+      html.standalone body::before { display: none; }
+      html.standalone .topbar { position: sticky; padding-top: calc(10px + env(safe-area-inset-top, 0px)); }
+      html.standalone .player { top: var(--topbar-h, 0px); }
+      .player-bar { display: contents; }
+      .player { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; padding: 8px 12px; background: var(--paper); border-bottom: 1px solid var(--line); border-radius: 12px 12px 0 0; }
+      .player-sub { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+    }
+    /* Transport (common rule): one play / pause button that shows only the icon of what it does next, and a
+       stop button (■) that stops and goes back to the beginning */
+    .transport { display: inline-flex; gap: 6px; align-items: center; }
+    .play { appearance: none; height: 40px; width: 52px; padding: 0; border: 0; border-radius: 10px; background: var(--ink); color: var(--paper); font-size: 14px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; touch-action: manipulation; }
+    .play svg { width: 18px; height: 18px; }
+    .stop-btn { width: 40px; height: 40px; padding: 0; }
+    .stop-btn svg { width: 14px; height: 14px; }
+    .chip.toggle[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+    .chip.toggle.picking { border-color: var(--cursor); color: var(--cursor); }
+    .play:disabled { opacity: .4; cursor: default; }
+    .play:active:not(:disabled) { background: var(--press); }
+    @media (hover: hover) { .play:hover:not(:disabled) { background: var(--press-hover); } }
+    .tempo { display: flex; align-items: center; gap: 6px; flex: 1 1 320px; min-width: 0; }
+    .tempo .note-sym { font-size: 18px; line-height: 1; }
+    .bpm-input { appearance: textfield; -moz-appearance: textfield; width: 4.2ch; height: var(--ctl-h); border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--paper); color: var(--ink); font-family: var(--mono); font-size: 16px; font-weight: 700; text-align: center; padding: 0; }
+    .bpm-input::-webkit-outer-spin-button, .bpm-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .bpm-input:focus { outline: none; border-color: var(--ink); }
+    .tempo input[type=range] { flex: 1; min-width: 80px; }
+    /* Clear: at the right end of the play row. On wide screens the bar is one flex row (.player and .player-sub
+       have no box), so order puts it after the tempo, with the loop / metronome / parts / transpose row below */
+    .clear-btn { margin-left: auto; order: 1; }
+    .practice { display: flex; flex-wrap: wrap; gap: 6px 20px; align-items: center; flex-basis: 100%; order: 2; }
+    .practice .grp { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+    .practice .lbl { font-size: 12px; color: var(--subtle); margin-right: 2px; }
+    .practice .chip { height: 30px; padding: 0 10px; }
+    .chip.part[data-mode="solo"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+    .chip.part[data-mode="mute"] { color: var(--subtle); text-decoration: line-through; border-style: dashed; }
+    .chip.part .st { font-weight: 400; font-size: 11px; }
+    .tr-val { min-width: 2.6em; text-align: center; font-family: var(--mono); font-weight: 700; font-size: 13px; }
+    .loop-info { font-size: 12px; color: var(--muted); }
+    .practice .grp:has(> .loop-info:empty) { display: none; }
+    /* Save / share under the score */
+    .actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 16px; border-top: 1px solid var(--line); }
+    .actions .big { height: 52px; font-size: 15px; padding: 0 8px; }
+    .actions .big span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .act-more { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 20px; align-items: center; font-size: 13px; color: var(--muted); }
+    .act-more .linkish { font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+    /* A link to another site (opens in a new tab): the external-link icon after the text */
+    .ext-link { display: inline-flex; align-items: center; gap: 4px; }
+    .ext-link .ext { width: 13px; height: 13px; flex: none; }
+    @media (max-width: 420px) { .actions { grid-template-columns: 1fr; } }
+    .title-row { padding: 12px 16px 0; }
+    .title-input { width: 100%; border: 1px solid transparent; border-radius: var(--radius); padding: 4px 8px; margin-left: -8px; font: inherit; font-size: 18px; font-weight: 700; color: var(--ink); background: transparent; text-overflow: ellipsis; }
+    .title-input:hover { border-color: var(--line); }
+    .title-input:focus { outline: none; border-color: var(--ink); background: var(--paper); }
+    #score .loop-box { position: absolute; z-index: 1; background: var(--cursor-fill); border-radius: 4px; pointer-events: none; }
+    .history { display: flex; flex-direction: column; gap: 6px; }
+    .history .hd { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-weight: 700; font-size: 12px; color: var(--muted); }
+    .history .hd .linkish { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .hist-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+    .hist-list button { appearance: none; width: 100%; border: 0; border-radius: 6px; background: transparent; padding: 6px 8px; text-align: left; cursor: pointer; color: var(--ink); font: inherit; display: block; }
+    .hist-list button:active { background: var(--line); }
+    @media (hover: hover) { .hist-list button:hover { background: var(--hover-fill); } }
+    .hist-list .nm { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .hist-list .sub { display: block; color: var(--subtle); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .score-wrap { position: relative; min-height: 360px; padding: 8px 4px 24px; overflow-x: auto; }
+    #score { position: relative; cursor: pointer; }
+    #score.busy { cursor: default; }
+    #playhead { position: absolute; z-index: 2; width: 3px; margin-left: -1px; border-radius: 2px; background: var(--cursor); pointer-events: none; box-shadow: 0 0 0 4px var(--cursor-fill); will-change: transform; left: 0; top: 0; }
+    .empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px; color: var(--subtle); text-align: center; }
+    .empty svg { width: 120px; height: auto; color: var(--line-strong); }
+    .empty p { margin: 0; max-width: 360px; }
+    .warn { margin: 12px 16px 0; padding: 10px 12px; border-radius: var(--radius); border: 1px solid var(--line-strong); color: var(--muted); font-size: 12px; }
+    .warn b { color: var(--ink); }
+    .keys { font-size: 12px; color: var(--subtle); padding: 0 16px 14px; margin: 0; }
+    kbd { font-family: var(--mono); font-size: 11px; border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; color: var(--muted); background: var(--paper); }
+    @media (pointer: coarse) { .keys { display: none; } }
+
+    /* Score / Edit switch and the piano-roll editor (editor.mjs) */
+    .mode { display: inline-flex; gap: 0; }
+    .mode .chip { border-radius: 0; }
+    .mode .chip:first-child { border-radius: var(--radius) 0 0 var(--radius); }
+    .mode .chip:last-child { border-radius: 0 var(--radius) var(--radius) 0; margin-left: -1px; }
+    .mode .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+    .edit-wrap { padding: 10px 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+    .ed-bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+    .ed-group { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+    .ed-label { font-size: 12px; color: var(--subtle); margin-right: 2px; }
+    .ed-bar .chip { height: 30px; padding: 0 10px; }
+    .ed-bar .chip:has(svg.note-ic) { padding: 0 7px; min-width: 34px; }
+    .ed-bar .chip svg.note-ic { width: auto; height: 18px; }
+    .ed-bar .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+    .ed-count { width: 3.6em; height: 30px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--paper); color: var(--ink); font-family: var(--mono); text-align: center; }
+    .ed-count:disabled { opacity: .4; }
+    .ed-scroll { position: relative; overflow: auto; height: min(68vh, 620px); border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--paper); overscroll-behavior: contain; }
+    .ed-scroll:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+    .ed-canvas { position: sticky; top: 0; left: 0; display: block; touch-action: none; }
+    .ed-space { pointer-events: none; }
+    .ed-tr { font-size: 12px; font-weight: 600; color: var(--cursor); }
+    .ed-hint { margin: 0; font-size: 12px; color: var(--subtle); }
+    .ed-hint b { color: var(--muted); font-weight: 600; }
+
+    /* Camera */
+    dialog.camera { width: min(720px, calc(100vw - 32px)); }
+    .cam-view { position: relative; background: #000; border-radius: var(--radius); overflow: hidden; aspect-ratio: 4 / 3; }
+    .cam-view video { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .cam-actions { display: flex; justify-content: space-between; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+
+    /* Dialogs */
+    .primary { appearance: none; height: var(--ctl-h); padding: 0 16px; border: 1px solid transparent; border-radius: var(--radius); color: var(--paper); background: var(--ink); font-weight: 600; cursor: pointer; }
+    .primary:active { background: var(--press); }
+    @media (hover: hover) { .primary:hover { background: var(--press-hover); } }
+    .chip, .play, .big, .primary, #settingsBtn { transition: background-color .12s, border-color .12s, color .12s, transform .1s ease-out; }
+    .chip.is-pressed:not(:disabled), #settingsBtn.is-pressed, .big.secondary.is-pressed { background: var(--line); transform: scale(.94); }
+    .play.is-pressed, .primary.is-pressed, .big:not(.secondary).is-pressed { background: var(--press); transform: scale(.97); }
+    @media (prefers-reduced-motion: reduce) { .is-pressed { transform: none !important; } }
+    dialog.msg { width: min(420px, calc(100vw - 32px)); border: 1px solid var(--ink); border-radius: 12px; padding: 24px 24px 20px; box-shadow: var(--shadow); background: var(--paper); color: var(--ink); font-family: var(--sans); }
+    dialog.msg:focus { outline: none; }
+    dialog.msg::backdrop { background: rgba(0, 0, 0, 0.55); }
+    dialog.msg h2 { margin: 0 0 8px; font-size: 16px; font-weight: 700; }
+    dialog.msg .dlg-actions { display: flex; justify-content: flex-end; gap: 8px; }
+    dialog.help { width: min(480px, calc(100vw - 32px)); max-height: calc(100% - 32px); }
+    dialog.help[open] { display: flex; flex-direction: column; }
+    .help-body { flex: 0 1 auto; min-height: 0; overflow-y: auto; margin-bottom: 16px; -webkit-overflow-scrolling: touch; }
+    .help-list { margin: 0; padding-left: 20px; font-size: 13px; line-height: 1.7; color: var(--muted); }
+    .help-list li { margin-bottom: 10px; }
+    .help-list li:last-child { margin-bottom: 0; }
+    .help-list b { color: var(--ink); }
+    ul.help-list { list-style: disc; }
+    .help-list a { color: inherit; }
+    .help-more { margin: 14px 0 0; font-size: 13px; line-height: 1.7; color: var(--muted); }
+    .help-more a { color: var(--ink); }
+    dialog.about { width: min(560px, calc(100vw - 32px)); height: min(640px, calc(100% - 32px)); }
+    dialog.about[open] { display: flex; flex-direction: column; }
+    dialog.msg p.about-license { margin: 0 0 12px; color: var(--subtle); font-size: 12px; }
+    .about-license a { color: inherit; }
+    .about-body { flex: 1 1 auto; min-height: 0; overflow: auto; margin-bottom: 16px; border: 1px solid var(--line); border-radius: var(--radius); -webkit-overflow-scrolling: touch; }
+    .about-body pre { margin: 0; padding: 12px; color: var(--muted); font-family: var(--mono); font-size: 11px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+    @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } }
+      /* ---------- サイトのフッター（記事ページの .site-foot と同じ見た目。ベースライン §9-14） ---------- */
+    .site-foot { margin-top: 32px; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.8; color: var(--muted); }
+    .site-foot .inner { max-width: 760px; margin: 0 auto; padding: 28px max(16px, env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); box-sizing: border-box; }
+    .site-foot h2 { margin: 0 0 8px; padding: 0; font-size: 14px; color: var(--ink); }
+    .site-foot ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 2px 24px; margin: 0 0 24px; padding: 0; list-style: none; }
+    .site-foot a { color: inherit; text-decoration: none; }
+    .site-foot a:hover { text-decoration: underline; }
+    .site-foot .meta { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; }
+
+    /* Links to two related apps on ktkwmr.com, right below the app (definitions: related-apps.json in ktkwmr/webapp-baseline, §9-18) */
+    .related { display: grid; grid-template-columns: repeat(2, minmax(0, 340px)); gap: 10px 12px; margin: 4px 0 0; }
+    @media (max-width: 600px) { .related { grid-template-columns: minmax(0, 1fr); } }
+    .related a { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 9px 14px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--paper); color: var(--ink); text-decoration: none; touch-action: manipulation; transition: background-color .12s, border-color .12s, transform .1s ease-out; }
+    .related a > span { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
+    .related b { font-size: 14px; font-weight: 700; line-height: 1.4; }
+    .related small { color: var(--subtle); font-size: 12px; line-height: 1.4; }
+    .related svg { flex: none; color: var(--muted); }
+    .related a:active { background: var(--line); transform: scale(.98); }
+    @media (hover: hover) { .related a:hover { border-color: var(--ink); background: var(--hover-fill); } }
+    @media (prefers-reduced-motion: reduce) { .related a { transition: none; } .related a:active { transform: none; } }
+</style>
+<!-- Usage analytics: Cloudflare Zaraz → Google Analytics 4, only after consent in Zaraz's banner
+     ("Auto-inject script" is off in the Zaraz settings, so it is loaded here). See usage-events.js -->
+<script src="/cdn-cgi/zaraz/i.js" referrerpolicy="origin"></script>
+<!-- Google AdSense (the anchor ad at the bottom of the app; Auto ads are set in the AdSense account) -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5703073140543525" crossorigin="anonymous"></script>
+<script src="/partpracticeplayer/usage-events.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="toolbar">
+      <h1 class="brand">
+        <svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="#000"></rect><path d="M5 9.5h18M5 12.5h18M5 15.5h18M5 18.5h18" stroke="#fff" stroke-width="1" stroke-linecap="round"></path><rect x="9.4" y="6.5" width="2.8" height="15" rx="1.4" fill="#fff" fill-opacity=".45"></rect><path d="M18.6 6.8v10.4" stroke="#fff" stroke-width="1.5" stroke-linecap="round"></path><ellipse cx="16.7" cy="17.6" rx="2.3" ry="1.7" transform="rotate(-20 16.7 17.6)" fill="#fff"></ellipse></svg>
+        <span>Part Practice Player</span>
+      </h1>
+      <div class="end">
+        <button id="settingsBtn" type="button" aria-label="Settings" data-i18n-attr="aria-label:settings" aria-haspopup="menu" aria-expanded="false" aria-controls="settingsMenu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.89 5.11 L10.33 2.55 L13.67 2.55 L14.11 5.11 A7.2 7.2 0 0 1 15.38 5.64 L17.51 4.14 L19.86 6.49 L18.36 8.62 A7.2 7.2 0 0 1 18.89 9.89 L21.45 10.33 L21.45 13.67 L18.89 14.11 A7.2 7.2 0 0 1 18.36 15.38 L19.86 17.51 L17.51 19.86 L15.38 18.36 A7.2 7.2 0 0 1 14.11 18.89 L13.67 21.45 L10.33 21.45 L9.89 18.89 A7.2 7.2 0 0 1 8.62 18.36 L6.49 19.86 L4.14 17.51 L5.64 15.38 A7.2 7.2 0 0 1 5.11 14.11 L2.55 13.67 L2.55 10.33 L5.11 9.89 A7.2 7.2 0 0 1 5.64 8.62 L4.14 6.49 L6.49 4.14 L8.62 5.64 A7.2 7.2 0 0 1 9.89 5.11 Z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="canvas">
+    <p class="intro" data-i18n="intro">Take a photo of sheet music, or open an image or PDF. The app reads the notes and plays them, with a cursor that moves along the staff. You can change the tempo while it plays. The notes are read inside your browser, so your music is never uploaded. Free, no sign-up.</p>
+    <div class="layout">
+      <aside class="panel" aria-label="Open a score" data-i18n-attr="aria-label:open">
+        <div class="panel-head"><span data-i18n="open">Open a score</span></div>
+        <div class="panel-body">
+          <div class="drop" id="drop">
+            <div class="stack">
+              <button type="button" class="big" id="fileBtn"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2.8h7.5L16 7.3v9.9H4z"></path><path d="M11.3 2.8v4.6H16"></path></svg><span id="pickLabel" data-i18n="pick">Choose a file</span></button>
+              <button type="button" class="big secondary" id="camBtn"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.5h3l1.6-2.2h5.8l1.6 2.2h3v9.7h-15z"></path><circle cx="10" cy="11" r="3.1"></circle></svg><span data-i18n="camera">Take a photo</span></button>
+            </div>
+            <p data-i18n="drop">or drop files here · images (JPEG, PNG, …), PDF, and MusicXML</p>
+            <input type="file" id="fileInput" multiple hidden>
+            <input type="file" id="camInput" accept="image/*" capture="environment" hidden>
+          </div>
+
+          <div class="queue" id="queue" hidden>
+            <div class="q-head"><span id="queueCount"></span><button type="button" class="linkish" id="queueClear" data-i18n="q.clear">Remove all</button></div>
+            <div class="q-rows"><div class="q-nums" id="queueNums" aria-hidden="true"></div><ol class="q-list" id="queueList" aria-labelledby="queueCount"></ol></div>
+            <p class="hint" id="queueHint" data-i18n="q.hint">Tap a picture to see it larger. Drag the handle to change the order.</p>
+            <p class="q-warn" id="queueWarn" role="note" hidden></p>
+            <button type="button" class="big" id="readBtn"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6 3.8v12.4L16 10z"></path></svg><span data-i18n="q.read">Read the score</span></button>
+          </div>
+
+          <div class="file-card" id="fileCard" hidden>
+            <img id="thumb" alt="">
+            <div class="meta"><div class="nm" id="fileName"></div><div class="sub" id="fileSub"></div></div>
+          </div>
+          <div class="status" id="status" hidden>
+            <div class="line"><span id="statusText"></span><span class="num" id="statusNum"></span></div>
+            <div class="bar" id="statusBar"><i></i></div>
+            <p class="hint" id="statusHint"></p>
+            <button type="button" class="chip" id="cancelBtn" data-i18n="cancel">Cancel</button>
+          </div>
+          <p class="error" id="error" role="alert" hidden></p>
+          <div class="history" id="history" hidden>
+            <div class="hd"><span data-i18n="hist">Recent scores</span><button type="button" class="linkish" id="histClear" data-i18n="hist.clear">Clear history</button></div>
+            <ul class="hist-list" id="histList"></ul>
+          </div>
+
+          <p class="note" id="firstNote" data-i18n-html="first">The first time, the app downloads its reading engine (about 130 MB). After that it starts right away, even offline.</p>
+          <ul class="steps" data-i18n-html="tips">
+            <li>Photograph the page straight on, in good light, with the whole page in the frame.</li>
+            <li>Printed music works best. Handwriting is not supported.</li>
+            <li>The result may contain mistakes. Check it while you listen.</li>
+          </ul>
+        </div>
+      </aside>
+
+      <section class="panel out" aria-label="Score" data-i18n-attr="aria-label:score">
+        <div class="player-bar" id="playerBar">
+        <div class="player" id="player">
+          <div class="mode" role="group" aria-label="View" data-i18n-attr="aria-label:mode">
+            <button type="button" class="chip" id="modeScore" aria-pressed="true" data-i18n="mode.score">Score</button>
+            <button type="button" class="chip" id="modeEdit" aria-pressed="false" disabled data-i18n="mode.edit">Edit</button>
+          </div>
+          <div class="transport">
+            <button type="button" class="play" id="playBtn" aria-label="Play" disabled></button>
+            <button type="button" class="chip stop-btn" id="stopBtn" aria-label="Stop" data-i18n-attr="aria-label:stop" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="1.5" fill="currentColor"></rect></svg></button>
+          </div>
+          <button type="button" class="chip clear-btn" id="clearBtn" disabled data-i18n="clear">Clear</button>
+        </div>
+        <div class="player-sub">
+          <div class="tempo">
+            <span class="note-sym" aria-hidden="true">♩=</span>
+            <button type="button" class="chip mono" data-bpm="-5" aria-label="Tempo −5" data-i18n-attr="aria-label:bpm.m5">−5</button>
+            <input id="bpmInput" class="bpm-input" type="number" inputmode="numeric" min="20" max="300" aria-label="Tempo (BPM)" data-i18n-attr="aria-label:bpm">
+            <button type="button" class="chip mono" data-bpm="5" aria-label="Tempo +5" data-i18n-attr="aria-label:bpm.p5">+5</button>
+            <input id="bpmSlider" type="range" min="20" max="300" step="1" aria-label="Tempo slider" data-i18n-attr="aria-label:bpm.slider">
+          </div>
+          <div class="practice" id="practice">
+          <div class="grp">
+            <button type="button" class="chip toggle" id="loopBtn" aria-pressed="false" disabled><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V6a2 2 0 0 1 2-2h7.5M10.5 2 12.5 4l-2 2M13 9v1a2 2 0 0 1-2 2H3.5M5.5 14l-2-2 2-2"></path></svg><span data-i18n="loop">Loop</span></button>
+            <button type="button" class="chip toggle" id="metroBtn" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 1.8h4l3 12.4H3z"></path><path d="M8 11 12 3.5"></path><path d="M4.2 10.5h7.6"></path></svg><span data-i18n="metro">Metronome</span></button>
+            <button type="button" class="chip toggle" id="countBtn" aria-pressed="false" data-i18n="countin">Count-in</button>
+          </div>
+          <div class="grp"><span class="loop-info" id="loopInfo"></span></div>
+          <div class="grp" id="partsGrp"><span class="lbl" data-i18n="parts">Parts</span><span id="partsList" class="grp"></span></div>
+          <div class="grp"><span class="lbl" data-i18n="transpose">Transpose</span>
+            <button type="button" class="chip mono" id="trDown" aria-label="Down a semitone" data-i18n-attr="aria-label:tr.down">−</button>
+            <span class="tr-val" id="trVal" aria-live="polite"></span>
+            <button type="button" class="chip mono" id="trUp" aria-label="Up a semitone" data-i18n-attr="aria-label:tr.up">+</button>
+          </div>
+          </div>
+        </div>
+        </div>
+        <div class="warn" id="pageWarn" hidden></div>
+        <div class="title-row" id="titleRow" hidden><input id="titleInput" class="title-input" type="text" maxlength="200" aria-label="Title" data-i18n-attr="aria-label:title.aria;title:title.hint" title="Click to rename" enterkeyhint="done" autocomplete="off"></div>
+        <div class="score-wrap" id="scoreWrap">
+          <div id="score"></div>
+          <div id="playhead" hidden></div>
+          <div class="empty" id="empty">
+            <svg viewBox="0 0 120 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 14h112M4 24h112M4 34h112M4 44h112M4 54h112"></path><path d="M44 44V10M76 34V4" stroke-width="2.4"></path><ellipse cx="38" cy="45" rx="7" ry="5" transform="rotate(-20 38 45)" fill="currentColor"></ellipse><ellipse cx="70" cy="35" rx="7" ry="5" transform="rotate(-20 70 35)" fill="currentColor"></ellipse></svg>
+            <p data-i18n="empty">The score appears here. Click a note to move the cursor there.</p>
+          </div>
+        </div>
+        <div class="edit-wrap" id="editWrap" hidden></div>
+        <!-- Save / share under the score (the same layout as Note Namer) -->
+        <div class="actions" id="actions" hidden>
+          <button type="button" class="big" id="actShare"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12.5V2.8M6.5 6.2 10 2.8l3.5 3.4"></path><path d="M5 9H3.5v8.2h13V9H15"></path></svg><span data-i18n="act.share">Share</span></button>
+          <button type="button" class="big secondary" id="actMp3"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5h3l4-3.5v12l-4-3.5H3z"></path><path d="M13 7.2a4 4 0 0 1 0 5.6M15.3 5a7 7 0 0 1 0 10"></path></svg><span data-i18n="act.mp3">Save MP3 (audio)</span></button>
+          <button type="button" class="big secondary" id="actMidi"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="15" height="12" rx="1.5"></rect><path d="M6.5 4v12M10 4v12M13.5 4v12"></path><path d="M5.3 4h2.4v6H5.3zM8.8 4h2.4v6H8.8zM12.3 4h2.4v6h-2.4z" fill="currentColor" stroke="none"></path></svg><span data-i18n="act.midi">Save MIDI</span></button>
+          <div class="act-more">
+            <button type="button" class="linkish" id="actXml" data-i18n="act.xml">Save as MusicXML (score)</button>
+            <!-- Another app on ktkwmr.com that writes the note names under every note (a link only; nothing is passed to it) -->
+            <a class="linkish ext-link" id="actNames" href="https://ktkwmr.com/notenamer/" target="_blank" rel="noopener" data-i18n-attr="href:names.url"><span data-i18n="ex.names">Write note names on the score (Note Namer)</span><svg class="ext" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2.5h4v4M13.5 2.5 7.5 8.5"></path><path d="M12 9.5v3a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3"></path></svg></a>
+          </div>
+        </div>
+        <p class="keys" id="keys" data-i18n-html="keys"><kbd>Space</kbd> play / pause　<kbd>Home</kbd> stop (back to the beginning)　<kbd>↑</kbd><kbd>↓</kbd> tempo ±1 (<kbd>Shift</kbd> ±5)　click a note to move the cursor there</p>
+      </section>
+    </div>
+    <div class="foot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg><span id="saveState" data-i18n="foot">Your score is read on this device and is never uploaded. Recent scores are kept in this browser.</span></div>
+    <!-- 関連アプリへのリンク（2 つ。同じタブ・同じ言語のページへ。定義の正本は ktkwmr/webapp-baseline の related-apps.json） -->
+    <nav class="related" aria-label="Related apps" data-i18n-attr="aria-label:rel.label">
+      <a href="/chordtransposer/" data-i18n-attr="href:rel.1.href"><span><b data-i18n="rel.1.text">Transpose the chords of a score</b><small>Chord Transposer</small></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></a>
+      <a href="/demotrackmaker/" data-i18n-attr="href:rel.2.href"><span><b data-i18n="rel.2.text">Make a backing track from chords</b><small>Demo Track Maker</small></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></a>
+    </nav>
+  </main>
+
+  <!-- サイトのフッター（ベースライン §9-14）。アプリの外へ出るリンクは新しいタブで開く -->
+  <footer class="site-foot">
+    <div class="inner">
+      <nav aria-labelledby="footGuides">
+        <h2 id="footGuides" data-i18n="foot.guidesTitle">Guides</h2>
+        <ul data-i18n-html="foot.guides">
+          <li><a href="/partpracticeplayer/guide/" target="_blank" rel="noopener">How to use Part Practice Player</a></li>
+          <li><a href="/partpracticeplayer/faq/" target="_blank" rel="noopener">FAQ</a></li>
+          <li><a href="/partpracticeplayer/photo-tips/" target="_blank" rel="noopener">Photo tips for sheet music</a></li>
+          <li><a href="/partpracticeplayer/fix-errors/" target="_blank" rel="noopener">Fixing reading mistakes</a></li>
+          <li><a href="/partpracticeplayer/tempo-markings/" target="_blank" rel="noopener">Tempo markings and BPM</a></li>
+          <li><a href="/partpracticeplayer/musicxml/" target="_blank" rel="noopener">What is MusicXML?</a></li>
+          <li><a href="/partpracticeplayer/what-is-omr/" target="_blank" rel="noopener">How music recognition works</a></li>
+        </ul>
+      </nav>
+      <p class="meta" data-i18n-html="foot.meta">
+        <span>Part Practice Player · © 2026 ktkwmr</span>
+        <a href="/partpracticeplayer/privacy/" target="_blank" rel="noopener">Privacy policy</a>
+        <a href="/partpracticeplayer/about/" target="_blank" rel="noopener">About this site</a>
+        <a href="#" class="cookie-settings">Cookie settings</a>
+        <a href="https://github.com/ktkwmr/PartPracticePlayer" target="_blank" rel="noopener">Source code on GitHub</a>
+        <a href="https://github.com/ktkwmr/PartPracticePlayer/issues" target="_blank" rel="noopener">Feedback</a>
+        <a href="https://ktkwmr.com/" target="_blank" rel="noopener">More apps by ktkwmr</a>
+      </p>
+    </div>
+  </footer>
+
+  <dialog class="msg camera" id="camDlg" tabindex="-1" aria-labelledby="camTitle">
+    <h2 id="camTitle" data-i18n="camera">Take a photo</h2>
+    <div class="cam-view"><video id="camVideo" playsinline muted></video></div>
+    <p class="hint" id="camHint" data-i18n="cam.hint">Hold the page flat and fill the frame with it.</p>
+    <div class="cam-actions">
+      <button type="button" class="chip" id="camClose" data-i18n="cancel">Cancel</button>
+      <button type="button" class="primary" id="camShoot" data-i18n="cam.shoot">Take photo</button>
+    </div>
+  </dialog>
+
+  <dialog class="msg preview" id="previewDlg" tabindex="-1" aria-labelledby="previewTitle">
+    <h2 id="previewTitle"></h2>
+    <div class="preview-img"><img id="previewImg" alt=""></div>
+    <div class="dlg-actions"><button class="primary" id="previewClose" type="button" data-i18n="close">Close</button></div>
+  </dialog>
+
+  <dialog class="msg help" id="helpDlg" tabindex="-1" aria-labelledby="helpTitle">
+    <h2 id="helpTitle" data-i18n="menu.help">How to use</h2>
+    <div class="help-body">
+      <ol class="help-list" data-i18n-html="help.body">
+        <li><b>Open a score</b> – Choose images or PDFs, take photos, or drop files on the left panel, then press “Read the score”. Up to 12 files can be added; they are read in the listed order as one score (drag the handle to change the order). A MusicXML file (for example one saved from this app) opens right away, as it is.</li>
+        <li><b>Wait for the reading</b> – The first time, the reading engine is downloaded (about 130 MB). Works on phones and computers. Reading takes from about ten seconds to a minute per page, depending on your device.</li>
+        <li><b>Play</b> – Press ▶. A blue cursor moves along the staff with the music; ❚❚ pauses, and ■ stops and goes back to the beginning. Click a note to move the cursor there; playing starts from it.</li>
+        <li><b>Tempo</b> – The tempo starts at the marking found on the page (♩ = 120 when there is none). Change it with −5 / +5, the number, or the slider, even while playing.</li>
+        <li><b>Fix mistakes</b> – Switch to “Edit”. Each note is a box: drag it up or down to change the pitch, sideways to move it, drag its right edge to change the length, click an empty spot to add a note, and right-click to delete. Click a measure number to add or delete measures, or to set repeat signs and 1st / 2nd endings. Back in “Score”, the staff is redrawn with your changes.</li>
+        <li><b>Loop, metronome, parts, transpose</b> – The buttons under the tempo: loop the measures you tap on the score, add a metronome or a count-in, make a part louder or mute it, and transpose by semitones.</li>
+        <li><b>Save / share</b> – Under the score: Share (the app's link with the MusicXML file), Save MP3 (what you hear), and Save MIDI. You can also save the score as MusicXML (for MuseScore and most notation apps). The last 10 scores are kept under “Recent scores”.</li>
+      </ol>
+      <p class="help-more" data-i18n-html="help.more">More: <a href="/partpracticeplayer/guide/" target="_blank" rel="noopener">guide with screenshots</a> · <a href="/partpracticeplayer/photo-tips/" target="_blank" rel="noopener">photo tips</a> · <a href="/partpracticeplayer/fix-errors/" target="_blank" rel="noopener">fixing mistakes</a> · <a href="/partpracticeplayer/faq/" target="_blank" rel="noopener">FAQ</a></p>
+    </div>
+    <div class="dlg-actions">
+      <button class="primary" id="helpClose" type="button" data-i18n="close">Close</button>
+    </div>
+  </dialog>
+
+  <dialog class="msg help" id="privacyDlg" tabindex="-1" aria-labelledby="privacyTitle">
+    <h2 id="privacyTitle" data-i18n="menu.privacy">Privacy</h2>
+    <div class="help-body">
+      <ul class="help-list" data-i18n-html="privacy.body">
+        <li><b>Your music stays on your device</b> – The photo, image, or PDF you open is read only in your browser and is never sent to a server. The photo you take with the camera is not saved. This app has no accounts.</li>
+        <li><b>Data saved in your browser</b> – Up to the last 10 scores you opened (the notes the app read, as MusicXML), with their titles, file names, tempo, and transposition, are saved in your browser's storage so you can open them again. “Clear history” removes them. The app and its reading engine are saved there too, so they work offline. You can delete them by clearing this site's data in your browser settings.</li>
+        <li><b>Server logs and page views</b> – This site is hosted on Cloudflare. Standard access logs (such as IP address, time, and the requested page or file) are kept for operation and security. Cloudflare Web Analytics counts page views without cookies (the page URL, referrer, browser information, and page load time).</li>
+        <li><b>Usage analytics (only if you agree)</b> – If you choose “Accept all” in the cookie banner, Google Analytics (through Cloudflare Zaraz) records how the app is used: the pages viewed and for how long, the buttons tapped, how long music is played, and the kind, number, and result of the files read (such as “PDF, 2 files, read in 40 seconds”). Titles, file names, and the content of your music are never sent. Your choice and an ID to count returning visits are kept in cookies. You can change your choice at any time from “Cookie settings” at the bottom of the page.</li>
+        <li><b>Ads</b> – The app shows ads from Google AdSense. Google and its partners use cookies to show ads, which may be based on your visits to this and other sites. You can turn off personalized ads in <a href="https://adssettings.google.com/" target="_blank" rel="noopener">Google's Ads Settings</a> (or at <a href="https://www.aboutads.info/" target="_blank" rel="noopener">aboutads.info</a>). Your music is never sent to them.</li>
+        <li><b>Contact</b> – Questions and feedback: <a href="mailto:ktkwmrdev@gmail.com">ktkwmrdev@gmail.com</a> or <a href="https://github.com/ktkwmr/PartPracticePlayer/issues" target="_blank" rel="noopener">GitHub Issues</a>.</li>
+        <li><b>Full policy</b> – See the <a href="/partpracticeplayer/privacy/" target="_blank" rel="noopener">privacy policy</a> and <a href="/partpracticeplayer/about/" target="_blank" rel="noopener">about this site</a>.</li>
+      </ul>
+    </div>
+    <div class="dlg-actions">
+      <button class="primary" id="privacyClose" type="button" data-i18n="close">Close</button>
+    </div>
+  </dialog>
+
+  <div class="menu" id="settingsMenu" role="menu" aria-label="Settings" data-i18n-attr="aria-label:settings" hidden>
+    <button type="button" role="menuitem" id="menuHelp" data-i18n="menu.help">How to use</button>
+    <a role="menuitem" id="menuGuides" href="/partpracticeplayer/guide/" target="_blank" rel="noopener" data-i18n="menu.guides" data-i18n-attr="href:menu.guides.href">Guides</a>
+    <button type="button" role="menuitem" id="menuPrivacy" data-i18n="menu.privacy">Privacy</button>
+    <button type="button" role="menuitem" id="menuAbout" data-i18n="menu.about">About</button>
+    <a role="menuitem" id="menuApps" href="https://ktkwmr.com/" target="_blank" rel="noopener" data-i18n="menu.apps" data-i18n-attr="href:home.url">More apps</a>
+  </div>
+
+  <dialog class="msg about" id="aboutDlg" tabindex="-1" aria-labelledby="aboutTitle">
+    <h2 id="aboutTitle" data-i18n="menu.about">About</h2>
+    <p class="about-license" data-i18n-html="about.license">© 2026 ktkwmr · Licensed under the <a href="https://github.com/ktkwmr/PartPracticePlayer/blob/main/LICENSE" target="_blank" rel="noopener">GNU AGPL v3</a> (the same as homr, the music recognition it uses) · <a href="/partpracticeplayer/about/" target="_blank" rel="noopener">About this site</a></p>
+    <div class="about-body"><pre id="licenseText">Loading…</pre></div>
+    <div class="dlg-actions">
+      <button class="primary" id="aboutClose" type="button" data-i18n="close">Close</button>
+    </div>
+  </dialog>
+
+  <script>
+    (function () {
+      // ---------- English / Japanese ----------
+      const I18N = {
+        en: {
+          "settings": "Settings",
+          "intro": "Take a photo of sheet music, or open an image or PDF. The app reads the notes and plays them, with a cursor that moves along the staff. You can change the tempo while it plays. The notes are read inside your browser, so your music is never uploaded. Free, no sign-up.",
+          "open": "Open a score",
+          "score": "Score",
+          "pick": "Choose a file",
+          "camera": "Take a photo",
+          "drop": "or drop files here · images (JPEG, PNG, …), PDF, and MusicXML",
+          "cancel": "Cancel",
+          "first": "The first time, the app downloads its reading engine (about 130 MB). After that it starts right away, even offline.",
+          "tips": "<li>Photograph the page straight on, in good light, with the whole page in the frame.</li>\n            <li>Printed music works best. Handwriting is not supported.</li>\n            <li>The result may contain mistakes. Check it while you listen.</li>",
+          "play": "Play",
+          "pause": "Pause",
+          "stop": "Stop (back to the beginning)",
+          "loop": "Loop",
+          "loop.pick1": "Tap the first measure",
+          "loop.pick2": "Tap the last measure",
+          "loop.one": "Loop: m. {a}",
+          "loop.range": "Loop: m. {a}–{b}",
+          "loop.hint": "Loop: tap the first and the last measure on the score. Tap “Loop” again to cancel.",
+          "metro": "Metronome",
+          "parts": "Parts",
+          "part.normal": "normal",
+          "part.solo": "louder",
+          "part.mute": "muted",
+          "part.aria": "{name}: {state}. Tap to change (normal, louder, muted)",
+          "transpose": "Transpose",
+          "tr.down": "Down a semitone",
+          "tr.up": "Up a semitone",
+          "tr.val": "{n}",
+          "countin": "Count-in",
+          "title.aria": "Title",
+          "title.hint": "Click to rename",
+          "title.default": "Score of {date}",
+          "hist": "Recent scores",
+          "hist.clear": "Clear history",
+          "hist.confirm": "Remove the recent scores from this browser? The score that is open now stays.",
+          "hist.sub": "{date} · {n} notes",
+          "act.share": "Share",
+          "act.mp3": "Save MP3 (audio)",
+          "act.midi": "Save MIDI",
+          "act.xml": "Save as MusicXML (score)",
+          "ex.names": "Write note names on the score (Note Namer)",
+          "names.url": "https://ktkwmr.com/notenamer/",
+          "share.text": "Sheet music: {title}. Open the attached MusicXML file in Part Practice Player to play it.",
+          "share.saved": "The MusicXML file was saved. Attach it to your message.",
+          "share.copied": "The MusicXML file was saved, and the app's link was copied.",
+          "st.mp3": "Making the MP3…",
+          "st.mp3.done": "Saved the MP3.",
+          "err.mp3": "The MP3 could not be made. ({msg})",
+          "bpm": "Tempo (BPM)",
+          "bpm.m5": "Tempo −5",
+          "bpm.p5": "Tempo +5",
+          "bpm.slider": "Tempo slider",
+          "clear": "Clear",
+          "clear.confirm": "Clear this score? It is also removed from this browser and from the recent scores. Save it as MusicXML first if you want to keep it.",
+          "file.xml": "MusicXML",
+          "st.xml.open": "Opening the MusicXML file…",
+          "st.xml.done": "Opened the MusicXML file.",
+          "err.xml": "This MusicXML file cannot be opened. It may be damaged, or in a form this app does not support (only partwise MusicXML is supported).",
+          "mode": "View",
+          "mode.score": "Score",
+          "mode.edit": "Edit",
+          "ed.area": "Note editor. Drag a note to move it, drag its right edge to change its length.",
+          "ed.hint": "<b>Drag</b> a note to move it (up/down: pitch, left/right: timing) · drag its <b>right edge</b> to change the length · <b>click</b> an empty spot to add a note · <b>right-click</b> or <b>Delete</b> to remove · <b>drag</b> on empty space to select several · <b>↑↓</b> pitch (Shift: octave) · <b>←→</b> move · <b>Ctrl+Z</b> undo · <b>wheel</b> scroll (Shift: sideways), <b>Ctrl+wheel</b> or <b>+ −</b> zoom. On a touch screen: <b>drag</b> an empty spot to scroll, <b>pinch</b> to zoom, <b>hold</b> then drag to select several. Tap a measure number to add or delete measures, or to set repeat signs (|: :|) and 1st / 2nd endings (tap anywhere else to deselect it). Measures marked <b>!</b> did not add up when read; check them first.",
+          "ed.track": "Staff",
+          "ed.grid": "Grid",
+          "ed.grid.24": "Quarter notes",
+          "ed.grid.12": "Eighth notes",
+          "ed.grid.6": "Sixteenth notes",
+          "ed.grid.8": "Eighth-note triplets",
+          "ed.transposed": "Shown transposed ({n})",
+          "ed.undo": "Undo",
+          "ed.redo": "Redo",
+          "ed.measPick": "Measures: click a number above",
+          "ed.measSel": "Measure {n}",
+          "ed.measCount": "Number of measures to add",
+          "ed.measAdd": "Add after",
+          "ed.measDel": "Delete",
+          "ed.repStart": "Start repeat (|:)",
+          "ed.repEnd": "End repeat (:|)",
+          "ed.ending1": "1st ending",
+          "ed.ending2": "2nd ending",
+          "track.part": "Part {n}",
+          "track.upper": "upper",
+          "track.lower": "lower",
+          "track.only": "Notes",
+          "empty": "The score appears here. Click a note to move the cursor there.",
+          "keys": "<kbd>Space</kbd> play / pause　<kbd>Home</kbd> stop (back to the beginning)　<kbd>↑</kbd><kbd>↓</kbd> tempo ±1 (<kbd>Shift</kbd> ±5)　click a note to move the cursor there",
+          "foot": "Your score is read on this device and is never uploaded. Recent scores are kept in this browser.",
+          "foot.fail": "This browser cannot keep your score (check private browsing or blocked site data).",
+          "file.pages": "PDF · {n} pages",
+          "file.page": "PDF · 1 page",
+          "file.image": "Image · {w} × {h}",
+          "file.photo": "Camera photo",
+          "file.spread": "two pages side by side, read one at a time",
+          "file.saved": "Last score · {n} notes",
+          "st.decode": "Opening the file…",
+          "st.download": "Downloading the reading engine (first time only)",
+          "st.download.hint": "About 130 MB. Next time the app starts right away, even offline.",
+          "st.start": "Starting the reading engine…",
+          "st.tempo": "Looking for the tempo marking…",
+          "st.segment": "Finding the staves and notes…",
+          "st.analyze": "Sorting out the staves and notes…",
+          "st.staff": "Reading the staves",
+          "st.xml": "Writing the score…",
+          "st.render": "Drawing the score…",
+          "st.page": "Page {i} of {n}",
+          "st.done": "Read in {s} s",
+          "st.done.pages": "{n} pages read in {s} s",
+          "err.type": "This file cannot be read. Choose an image (JPEG, PNG, WebP, …), a PDF, or a MusicXML file.",
+          "err.image": "This image cannot be opened in this browser. Save it as JPEG or PNG and try again.",
+          "err.pdf": "This PDF cannot be opened. It may be damaged or protected with a password.",
+          "err.nostaff": "No staves or notes were found. Use a clear photo or scan of printed sheet music, with the whole page in the frame.",
+          "err.nostaff.page": "No staves were found on page {i}, so it was skipped.",
+          "warn.repeats": "The score has repeat signs. 1st and 2nd endings are often missed when reading: if a repeat plays the wrong measures, set them in “Edit” (tap a measure number).",
+          "err.unsupported": "This browser cannot run the reading engine. Use the latest Chrome or Edge on a computer, the latest Chrome on Android, or Safari on an iPhone updated to iOS 27.2 or later. (Firefox may work once updated to the latest version.)",
+          "err.download": "The reading engine could not be downloaded. Check your connection and try again.",
+          "err.memory": "The browser ran out of memory. Close other tabs, or try a smaller image or fewer pages. ({msg})",
+          "err.recognize": "Reading failed. Try another photo or file. ({msg})",
+          "err.render": "The score could not be drawn. The reading may have gone wrong; try a clearer photo or scan.",
+          "err.camera": "The camera cannot be used. Allow camera access for this site, or choose a file instead.",
+          "err.license": "Could not load the license information. Check your connection and try again.",
+          "err.memory.pages": "Several pages were being read at once. Delete some files from the list to read fewer pages, and try again.",
+          "pick.more": "Add a file",
+          "q.count": "Files to read · {n} / {max}",
+          "q.clear": "Delete all",
+          "q.hint": "Tap a picture to see it larger. Drag the handle to change the order.",
+          "q.read": "Read the score",
+          "q.move": "Move {name} (arrow keys)",
+          "q.remove": "Delete {name}",
+          "q.preview": "Show {name} larger",
+          "q.warn": "Reading several pages takes about a minute per page and may fail, for example when the browser runs out of memory (more likely on a phone). If it fails, read fewer pages at a time.",
+          "q.full": "Up to {max} files can be read at once. The rest were not added.",
+          "q.xml": "A MusicXML file opens on its own. Choose it by itself.",
+          "file.multi": "{n} files",
+          "file.pageCount": "{n} pages",
+          "cam.hint": "Hold the page flat and fill the frame with it.",
+          "cam.shoot": "Take photo",
+          "menu.help": "How to use",
+          "menu.guides": "Guides",
+          "menu.guides.href": "/partpracticeplayer/guide/",
+          "menu.privacy": "Privacy",
+          "menu.about": "About",
+          "menu.apps": "More apps",
+          "rel.label": "Related apps",
+          "rel.1.text": "Transpose the chords of a score",
+          "rel.1.href": "/chordtransposer/",
+          "rel.2.text": "Make a backing track from chords",
+          "rel.2.href": "/demotrackmaker/",
+          "home.url": "https://ktkwmr.com/",
+          "foot.meta": "<span>Part Practice Player · © 2026 ktkwmr</span>\n<a href=\"/partpracticeplayer/privacy/\" target=\"_blank\" rel=\"noopener\">Privacy policy</a>\n<a href=\"/partpracticeplayer/about/\" target=\"_blank\" rel=\"noopener\">About this site</a>\n<a href=\"#\" class=\"cookie-settings\">Cookie settings</a>\n<a href=\"https://github.com/ktkwmr/PartPracticePlayer\" target=\"_blank\" rel=\"noopener\">Source code on GitHub</a>\n<a href=\"https://github.com/ktkwmr/PartPracticePlayer/issues\" target=\"_blank\" rel=\"noopener\">Feedback</a>\n<a href=\"https://ktkwmr.com/\" target=\"_blank\" rel=\"noopener\">More apps by ktkwmr</a>",
+          "foot.guidesTitle": "Guides",
+          "foot.guides": "<li><a href=\"/partpracticeplayer/guide/\" target=\"_blank\" rel=\"noopener\">How to use Part Practice Player</a></li>\n<li><a href=\"/partpracticeplayer/faq/\" target=\"_blank\" rel=\"noopener\">FAQ</a></li>\n<li><a href=\"/partpracticeplayer/photo-tips/\" target=\"_blank\" rel=\"noopener\">Photo tips for sheet music</a></li>\n<li><a href=\"/partpracticeplayer/fix-errors/\" target=\"_blank\" rel=\"noopener\">Fixing reading mistakes</a></li>\n<li><a href=\"/partpracticeplayer/tempo-markings/\" target=\"_blank\" rel=\"noopener\">Tempo markings and BPM</a></li>\n<li><a href=\"/partpracticeplayer/musicxml/\" target=\"_blank\" rel=\"noopener\">What is MusicXML?</a></li>\n<li><a href=\"/partpracticeplayer/what-is-omr/\" target=\"_blank\" rel=\"noopener\">How music recognition works</a></li>",
+          "help.body": "<li><b>Open a score</b> – Choose images or PDFs, take photos, or drop files on the left panel, then press “Read the score”. Up to 12 files can be added; they are read in the listed order as one score (drag the handle to change the order). A MusicXML file (for example one saved from this app) opens right away, as it is.</li>\n        <li><b>Wait for the reading</b> – The first time, the reading engine is downloaded (about 130 MB). Works on phones and computers. Reading takes from about ten seconds to a minute per page, depending on your device.</li>\n        <li><b>Play</b> – Press ▶. A blue cursor moves along the staff with the music; ❚❚ pauses, and ■ stops and goes back to the beginning. Click a note to move the cursor there; playing starts from it.</li>\n        <li><b>Tempo</b> – The tempo starts at the marking found on the page (♩ = 120 when there is none). Change it with −5 / +5, the number, or the slider, even while playing.</li>\n        <li><b>Fix mistakes</b> – Switch to “Edit”. Each note is a box: drag it up or down to change the pitch, sideways to move it, drag its right edge to change the length, click an empty spot to add a note, and right-click to delete. Click a measure number to add or delete measures, or to set repeat signs and 1st / 2nd endings. Back in “Score”, the staff is redrawn with your changes.</li>\n        <li><b>Loop, metronome, parts, transpose</b> – The buttons under the tempo: loop the measures you tap on the score, add a metronome or a count-in, make a part louder or mute it, and transpose by semitones.</li>\n        <li><b>Save / share</b> – Under the score: Share (the app's link with the MusicXML file), Save MP3 (what you hear), and Save MIDI. You can also save the score as MusicXML (for MuseScore and most notation apps). The last 10 scores are kept under “Recent scores”.</li>",
+          "help.more": "More: <a href=\"/partpracticeplayer/guide/\" target=\"_blank\" rel=\"noopener\">guide with screenshots</a> · <a href=\"/partpracticeplayer/photo-tips/\" target=\"_blank\" rel=\"noopener\">photo tips</a> · <a href=\"/partpracticeplayer/fix-errors/\" target=\"_blank\" rel=\"noopener\">fixing mistakes</a> · <a href=\"/partpracticeplayer/faq/\" target=\"_blank\" rel=\"noopener\">FAQ</a>",
+          "privacy.body": "<li><b>Your music stays on your device</b> – The photo, image, or PDF you open is read only in your browser and is never sent to a server. The photo you take with the camera is not saved. This app has no accounts.</li>\n        <li><b>Data saved in your browser</b> – Up to the last 10 scores you opened (the notes the app read, as MusicXML), with their titles, file names, tempo, and transposition, are saved in your browser's storage so you can open them again. “Clear history” removes them. The app and its reading engine are saved there too, so they work offline. You can delete them by clearing this site's data in your browser settings.</li>\n        <li><b>Server logs and page views</b> – This site is hosted on Cloudflare. Standard access logs (such as IP address, time, and the requested page or file) are kept for operation and security. Cloudflare Web Analytics counts page views without cookies (the page URL, referrer, browser information, and page load time).</li>\n        <li><b>Usage analytics (only if you agree)</b> – If you choose “Accept all” in the cookie banner, Google Analytics (through Cloudflare Zaraz) records how the app is used: the pages viewed and for how long, the buttons tapped, how long music is played, and the kind, number, and result of the files read (such as “PDF, 2 files, read in 40 seconds”). Titles, file names, and the content of your music are never sent. Your choice and an ID to count returning visits are kept in cookies. You can change your choice at any time from “Cookie settings” at the bottom of the page.</li>\n        <li><b>Ads</b> – The app shows ads from Google AdSense. Google and its partners use cookies to show ads, which may be based on your visits to this and other sites. You can turn off personalized ads in <a href=\"https://adssettings.google.com/\" target=\"_blank\" rel=\"noopener\">Google's Ads Settings</a> (or at <a href=\"https://www.aboutads.info/\" target=\"_blank\" rel=\"noopener\">aboutads.info</a>). Your music is never sent to them.</li>\n        <li><b>Contact</b> – Questions and feedback: <a href=\"mailto:ktkwmrdev@gmail.com\">ktkwmrdev@gmail.com</a> or <a href=\"https://github.com/ktkwmr/PartPracticePlayer/issues\" target=\"_blank\" rel=\"noopener\">GitHub Issues</a>.</li>\n        <li><b>Full policy</b> – See the <a href=\"/partpracticeplayer/privacy/\" target=\"_blank\" rel=\"noopener\">privacy policy</a> and <a href=\"/partpracticeplayer/about/\" target=\"_blank\" rel=\"noopener\">about this site</a>.</li>",
+          "about.license": "© 2026 ktkwmr · Licensed under the <a href=\"https://github.com/ktkwmr/PartPracticePlayer/blob/main/LICENSE\" target=\"_blank\" rel=\"noopener\">GNU AGPL v3</a> (the same as homr, the music recognition it uses) · <a href=\"/partpracticeplayer/about/\" target=\"_blank\" rel=\"noopener\">About this site</a>",
+          "close": "Close",
+          "loading": "Loading…"
+        },
+        ja: {
+          "settings": "設定",
+          "intro": "楽譜を写真に撮るか、画像・PDFを開くと、音符を読み取って再生します。再生中は五線譜の上をカーソルが進み、テンポも途中で変えられます。読み取りはブラウザの中で行うので、楽譜がアップロードされることはありません。無料・登録不要です。",
+          "open": "楽譜を開く",
+          "score": "楽譜",
+          "pick": "ファイルを選ぶ",
+          "camera": "写真を撮る",
+          "drop": "またはここにファイルをドロップ・画像（JPEG・PNGなど）・PDF・MusicXMLに対応",
+          "cancel": "キャンセル",
+          "first": "初回だけ、読み取りエンジン（約130MB）をダウンロードします。次からはすぐに始まり、オフラインでも使えます。",
+          "tips": "<li>楽譜は正面から、明るい場所で、ページ全体が入るように撮ってください。</li>\n            <li>印刷された楽譜に対応しています。手書きの楽譜は読み取れません。</li>\n            <li>読み取り結果には間違いが含まれることがあります。聴きながら確かめてください。</li>",
+          "play": "再生",
+          "pause": "一時停止",
+          "stop": "停止（最初に戻る）",
+          "loop": "ループ",
+          "loop.pick1": "最初の小節をタップ",
+          "loop.pick2": "最後の小節をタップ",
+          "loop.one": "ループ：{a}小節",
+          "loop.range": "ループ：{a}〜{b}小節",
+          "loop.hint": "ループ：楽譜の上で、くり返す最初の小節と最後の小節をタップします。やめるときはもう一度「ループ」を押します。",
+          "metro": "メトロノーム",
+          "parts": "パート",
+          "part.normal": "通常",
+          "part.solo": "強調",
+          "part.mute": "消音",
+          "part.aria": "{name}：{state}。タップで切り替え（通常・強調・消音）",
+          "transpose": "移調",
+          "tr.down": "半音下げる",
+          "tr.up": "半音上げる",
+          "tr.val": "{n}",
+          "countin": "カウントイン",
+          "title.aria": "タイトル",
+          "title.hint": "クリックで名前を変更",
+          "title.default": "{date} の楽譜",
+          "hist": "最近の楽譜",
+          "hist.clear": "履歴を消去",
+          "hist.confirm": "最近の楽譜をこのブラウザから削除しますか？今開いている楽譜は残ります。",
+          "hist.sub": "{date} · {n}音",
+          "act.share": "共有",
+          "act.mp3": "MP3（音声）で保存",
+          "act.midi": "MIDI で保存",
+          "act.xml": "MusicXML（楽譜）で保存",
+          "ex.names": "楽譜にドレミを表記（Note Namer）",
+          "names.url": "https://ktkwmr.com/notenamer/ja/",
+          "share.text": "楽譜「{title}」です。添付の MusicXML ファイルを Part Practice Player で開くと再生できます。",
+          "share.saved": "MusicXML ファイルを保存しました。メッセージに添付してください。",
+          "share.copied": "MusicXML ファイルを保存し、アプリのリンクをコピーしました。",
+          "st.mp3": "MP3 を作成中…",
+          "st.mp3.done": "MP3 を保存しました。",
+          "err.mp3": "MP3 を作成できませんでした。（{msg}）",
+          "bpm": "テンポ（BPM）",
+          "bpm.m5": "テンポを5下げる",
+          "bpm.p5": "テンポを5上げる",
+          "bpm.slider": "テンポのスライダー",
+          "clear": "クリア",
+          "clear.confirm": "この楽譜をクリアしますか？ このブラウザ（最近の楽譜）からも消えます。残したいときは先に MusicXML で保存してください。",
+          "file.xml": "MusicXML",
+          "st.xml.open": "MusicXML を開いています…",
+          "st.xml.done": "MusicXML を開きました。",
+          "err.xml": "この MusicXML は開けません。ファイルが壊れているか、このアプリが対応していない形式です（partwise 形式の MusicXML に対応しています）。",
+          "mode": "表示",
+          "mode.score": "楽譜",
+          "mode.edit": "編集",
+          "ed.area": "音符の編集。音符をドラッグで移動、右端をドラッグで長さを変更。",
+          "ed.hint": "音符を<b>ドラッグ</b>で移動（上下で音の高さ、左右でタイミング）・<b>右端をドラッグ</b>で長さ・空いている所を<b>クリック</b>で追加・<b>右クリック</b>か <b>Delete</b> で削除・空いている所を<b>ドラッグ</b>でまとめて選択・<b>↑↓</b> 音の高さ（Shift でオクターブ）・<b>←→</b> 移動・<b>Ctrl+Z</b> 元に戻す・<b>ホイール</b>でスクロール（Shift で横）、<b>Ctrl+ホイール</b>か <b>+ −</b> で拡大・縮小。タッチ操作では、空いている所を<b>ドラッグ</b>でスクロール、<b>ピンチ</b>で拡大・縮小、<b>長押し</b>してからドラッグでまとめて選択。上の小節番号をタップすると、小節の追加・削除と、繰り返し記号（|: :|）・1番／2番かっこの設定ができます（ほかの所をタップすると選択を外します）。<b>!</b> の付いた小節は、読み取ったときに拍の合計が合わなかった小節です。先に確かめてください。",
+          "ed.track": "段",
+          "ed.grid": "マス目",
+          "ed.grid.24": "4分音符",
+          "ed.grid.12": "8分音符",
+          "ed.grid.6": "16分音符",
+          "ed.grid.8": "3連8分音符",
+          "ed.transposed": "移調（{n}）して表示中",
+          "ed.undo": "元に戻す",
+          "ed.redo": "やり直す",
+          "ed.measPick": "小節：上の番号をクリック",
+          "ed.measSel": "{n}小節目",
+          "ed.measCount": "追加する小節の数",
+          "ed.measAdd": "後ろに追加",
+          "ed.measDel": "削除",
+          "ed.repStart": "繰り返しの始まり（|:）",
+          "ed.repEnd": "繰り返しの終わり（:|）",
+          "ed.ending1": "1番かっこ",
+          "ed.ending2": "2番かっこ",
+          "track.part": "パート{n}",
+          "track.upper": "上段",
+          "track.lower": "下段",
+          "track.only": "音符",
+          "empty": "読み込んだ楽譜がここに表示されます。音符をクリックすると、そこにカーソルを移動します。",
+          "keys": "<kbd>Space</kbd> 再生/一時停止　<kbd>Home</kbd> 停止（最初に戻る）　<kbd>↑</kbd><kbd>↓</kbd> テンポ ±1（<kbd>Shift</kbd>で±5）　音符をクリックでカーソルを移動",
+          "foot": "楽譜はこの端末の中で読み取り、アップロードはしません。最近開いた楽譜はこのブラウザに保存されます。",
+          "foot.fail": "このブラウザでは楽譜を保存できません（プライベートモードやサイトデータのブロックを確認してください）。",
+          "file.pages": "PDF・{n}ページ",
+          "file.page": "PDF・1ページ",
+          "file.image": "画像・{w} × {h}",
+          "file.photo": "カメラで撮影",
+          "file.spread": "見開き2ページとして読み取り",
+          "file.saved": "前回の楽譜・{n}音",
+          "st.decode": "ファイルを開いています…",
+          "st.download": "読み取りエンジンをダウンロード中（初回のみ）",
+          "st.download.hint": "約130MBです。次回からはすぐに始まり、オフラインでも使えます。",
+          "st.start": "読み取りエンジンを起動しています…",
+          "st.tempo": "テンポの指定を探しています…",
+          "st.segment": "五線と音符を探しています…",
+          "st.analyze": "五線と音符を整理しています…",
+          "st.staff": "段ごとに読み取り中",
+          "st.xml": "楽譜を書き出しています…",
+          "st.render": "楽譜を表示しています…",
+          "st.page": "{n}ページ中{i}ページ目",
+          "st.done": "{s}秒で読み取りました",
+          "st.done.pages": "{n}ページを{s}秒で読み取りました",
+          "err.type": "このファイルは読み込めません。画像（JPEG・PNG・WebPなど）・PDF・MusicXMLのファイルを選んでください。",
+          "err.image": "この画像はこのブラウザでは開けません。JPEGかPNGで保存し直してお試しください。",
+          "err.pdf": "このPDFを開けません。壊れているか、パスワードで保護されている可能性があります。",
+          "err.nostaff": "五線や音符が見つかりませんでした。印刷された楽譜を、ページ全体が入るように、はっきり撮った写真やスキャンでお試しください。",
+          "err.nostaff.page": "{i}ページ目には五線が見つからなかったので、飛ばしました。",
+          "warn.repeats": "繰り返し記号があります。1番・2番かっこは読み取れないことが多いので、繰り返しで違う小節が鳴るときは「編集」で付けてください（小節番号をタップ）。",
+          "err.unsupported": "このブラウザでは読み取りエンジンを動かせません。PCの最新のChromeかEdge、Androidの最新のChrome、またはiOS 27.2以降に更新したiPhoneのSafariでお試しください。（Firefoxは、最新版に更新すると動く場合があります）",
+          "err.download": "読み取りエンジンをダウンロードできませんでした。接続を確認して、もう一度お試しください。",
+          "err.memory": "ブラウザのメモリが足りなくなりました。ほかのタブを閉じるか、小さい画像やページ数の少ないファイルでお試しください。（{msg}）",
+          "err.recognize": "読み取りに失敗しました。別の写真やファイルでお試しください。（{msg}）",
+          "err.render": "楽譜を表示できませんでした。読み取りがうまくいかなかった可能性があります。もっとはっきりした写真やスキャンでお試しください。",
+          "err.camera": "カメラを使えません。このサイトにカメラの使用を許可するか、ファイルを選んでください。",
+          "err.license": "ライセンス情報を読み込めませんでした。接続を確認して、もう一度お試しください。",
+          "err.memory.pages": "複数のページを一度に読み取っていました。一覧からファイルを削除してページを減らし、もう一度読み取ってください。",
+          "pick.more": "ファイルを追加",
+          "q.count": "読み取るファイル・{n} / {max}",
+          "q.clear": "すべて削除",
+          "q.hint": "画像をタップすると大きく表示します。ハンドルをドラッグすると順番を変えられます。",
+          "q.read": "楽譜を読み取る",
+          "q.move": "{name}を移動（矢印キー）",
+          "q.remove": "{name}を削除",
+          "q.preview": "{name}を大きく表示",
+          "q.warn": "複数ページの読み取りには1ページにつき1分ほどかかり、エラーになることがあります（特にスマートフォンでは、メモリ不足で止まりやすくなります）。うまくいかないときは、ページを減らして読み取ってください。",
+          "q.full": "一度に読み取れるファイルは{max}個までです。それ以上は追加していません。",
+          "q.xml": "MusicXMLのファイルは単独で開きます。ほかのファイルと分けて選んでください。",
+          "file.multi": "{n}ファイル",
+          "file.pageCount": "{n}ページ",
+          "cam.hint": "楽譜を平らにして、枠いっぱいに入れてください。",
+          "cam.shoot": "撮影する",
+          "menu.help": "使い方",
+          "menu.guides": "ガイド・記事",
+          "menu.guides.href": "/partpracticeplayer/ja/guide/",
+          "menu.privacy": "プライバシー",
+          "menu.about": "このアプリについて",
+          "menu.apps": "ほかのアプリ",
+          "rel.label": "関連アプリ",
+          "rel.1.text": "楽譜のコードを移調",
+          "rel.1.href": "/chordtransposer/ja/",
+          "rel.2.text": "コード進行から伴奏を作成",
+          "rel.2.href": "/demotrackmaker/ja/",
+          "home.url": "https://ktkwmr.com/ja/",
+          "foot.meta": "<span>Part Practice Player · © 2026 ktkwmr</span>\n<a href=\"/partpracticeplayer/ja/privacy/\" target=\"_blank\" rel=\"noopener\">プライバシーポリシー</a>\n<a href=\"/partpracticeplayer/ja/about/\" target=\"_blank\" rel=\"noopener\">運営者情報</a>\n<a href=\"#\" class=\"cookie-settings\">Cookie の設定</a>\n<a href=\"https://github.com/ktkwmr/PartPracticePlayer\" target=\"_blank\" rel=\"noopener\">GitHub のソースコード</a>\n<a href=\"https://github.com/ktkwmr/PartPracticePlayer/issues\" target=\"_blank\" rel=\"noopener\">ご意見・ご質問</a>\n<a href=\"https://ktkwmr.com/ja/\" target=\"_blank\" rel=\"noopener\">ktkwmr のほかのアプリ</a>",
+          "foot.guidesTitle": "ガイド",
+          "foot.guides": "<li><a href=\"/partpracticeplayer/ja/guide/\" target=\"_blank\" rel=\"noopener\">使い方ガイド</a></li>\n<li><a href=\"/partpracticeplayer/ja/faq/\" target=\"_blank\" rel=\"noopener\">よくある質問</a></li>\n<li><a href=\"/partpracticeplayer/ja/photo-tips/\" target=\"_blank\" rel=\"noopener\">楽譜の撮り方のコツ</a></li>\n<li><a href=\"/partpracticeplayer/ja/fix-errors/\" target=\"_blank\" rel=\"noopener\">読み取りミスの直し方</a></li>\n<li><a href=\"/partpracticeplayer/ja/tempo-markings/\" target=\"_blank\" rel=\"noopener\">速度記号と BPM の一覧</a></li>\n<li><a href=\"/partpracticeplayer/ja/musicxml/\" target=\"_blank\" rel=\"noopener\">MusicXML とは</a></li>\n<li><a href=\"/partpracticeplayer/ja/what-is-omr/\" target=\"_blank\" rel=\"noopener\">楽譜を読み取る仕組み（OMR）</a></li>",
+          "help.body": "<li><b>楽譜を開く</b> – 画像やPDFを選ぶ、写真を撮る、または左のパネルにファイルをドロップしてから「楽譜を読み取る」を押します。ファイルは12個まで追加でき、並んだ順に1つの楽譜として読み取ります（ハンドルをドラッグすると順番を変えられます）。MusicXML（このアプリで保存したものなど）はすぐにそのまま開きます。</li>\n        <li><b>読み取りを待つ</b> – 初回は読み取りエンジン（約130MB）をダウンロードします。スマホ・PCのどちらでも使えます。読み取りには、端末の性能によって1ページ10秒〜1分ほどかかります。</li>\n        <li><b>再生</b> – ▶ を押すと、青いカーソルが五線の上を進みます。❚❚ で一時停止、■ で止めて最初に戻ります。音符をクリックするとカーソルがそこに移り、そこから再生が始まります。</li>\n        <li><b>テンポ</b> – 楽譜に書かれたテンポで始まります（見つからないときは ♩ = 120）。−5／+5、数字の入力、スライダーで、再生中でも変えられます。</li>\n        <li><b>間違いを直す</b> – 「編集」に切り替えると、音符が四角で表示されます。上下にドラッグで音の高さ、左右で位置、右端をドラッグで長さを変え、空いている所をクリックで追加、右クリックで削除できます。小節番号をクリックすると、小節の追加・削除と、繰り返し記号・1番／2番かっこの設定もできます。「楽譜」に戻ると、直した内容で五線譜が描き直されます。</li>\n        <li><b>ループ・メトロノーム・パート・移調</b> – テンポの下のボタンで、楽譜でタップした小節のループ、メトロノームとカウントイン、パートの強調・消音、半音ずつの移調ができます。</li>\n        <li><b>保存・共有</b> – 楽譜の下の「共有」（アプリのリンクと MusicXML）、「MP3（音声）で保存」（聞こえているとおり）、「MIDI で保存」。MusicXML（MuseScore などの楽譜ソフトで開けます）でも保存できます。最近開いた 10 曲は「最近の楽譜」に残ります。</li>",
+          "help.more": "詳しくは：<a href=\"/partpracticeplayer/ja/guide/\" target=\"_blank\" rel=\"noopener\">画面つきの使い方ガイド</a>・<a href=\"/partpracticeplayer/ja/photo-tips/\" target=\"_blank\" rel=\"noopener\">撮り方のコツ</a>・<a href=\"/partpracticeplayer/ja/fix-errors/\" target=\"_blank\" rel=\"noopener\">読み取りミスの直し方</a>・<a href=\"/partpracticeplayer/ja/faq/\" target=\"_blank\" rel=\"noopener\">よくある質問</a>",
+          "privacy.body": "<li><b>楽譜は端末の外に出ません</b> – 開いた写真・画像・PDFは、ブラウザの中だけで読み取り、サーバーに送ることはありません。カメラで撮った写真も保存しません。アカウント登録はありません。</li>\n        <li><b>ブラウザに保存するデータ</b> – もう一度開けるよう、最近開いた楽譜（読み取った音符のMusicXML）を最大10曲まで、タイトル・ファイル名・テンポ・移調の設定と一緒にブラウザ内に保存します。「履歴を消去」で消せます。オフラインで使えるよう、アプリ本体と読み取りエンジンも保存します。ブラウザの設定でこのサイトのデータを削除すると消えます。</li>\n        <li><b>サーバーのログと閲覧数</b> – 本サイトは Cloudflare で配信しています。運用とセキュリティのため、一般的なアクセスログ（IP アドレス・日時・アクセスしたページやファイルなど）が記録されます。Cloudflare Web Analytics で、Cookie を使わずにページの閲覧数（ページの URL・参照元・ブラウザの情報・表示速度）を集計しています。</li>\n        <li><b>アクセス解析（同意した場合のみ）</b> – Cookie のバナーで「すべて同意」を選んだ場合に限り、Google アナリティクス（Cloudflare Zaraz 経由）でアプリの使われ方を記録します。見たページと時間、押したボタン、再生した時間、読み取ったファイルの種類・数・結果（「PDF 2 個を 40 秒で読み取り」など）です。楽譜のタイトル・ファイル名・内容は送りません。選択の内容と、再訪を数えるための ID を Cookie に保存します。選択はページ下の「Cookie の設定」からいつでも変えられます。</li>\n        <li><b>広告</b> – アプリの画面に Google AdSense の広告を表示します。Google などの広告配信事業者は Cookie を使い、本サイトやほかのサイトへのアクセス情報に基づいて広告を表示することがあります。パーソナライズ広告は <a href=\"https://adssettings.google.com/\" target=\"_blank\" rel=\"noopener\">Google の広告設定</a>（または <a href=\"https://www.aboutads.info/\" target=\"_blank\" rel=\"noopener\">aboutads.info</a>）で無効にできます。楽譜の内容が広告配信事業者に送られることはありません。</li>\n        <li><b>お問い合わせ</b> – ご質問・ご意見は <a href=\"mailto:ktkwmrdev@gmail.com\">ktkwmrdev@gmail.com</a> か <a href=\"https://github.com/ktkwmr/PartPracticePlayer/issues\" target=\"_blank\" rel=\"noopener\">GitHub の Issues</a> へ。</li>\n        <li><b>詳しくは</b> – <a href=\"/partpracticeplayer/ja/privacy/\" target=\"_blank\" rel=\"noopener\">プライバシーポリシー</a>と<a href=\"/partpracticeplayer/ja/about/\" target=\"_blank\" rel=\"noopener\">運営者情報</a>をご覧ください。</li>",
+          "about.license": "© 2026 ktkwmr · <a href=\"https://github.com/ktkwmr/PartPracticePlayer/blob/main/LICENSE\" target=\"_blank\" rel=\"noopener\">GNU AGPL v3</a>（使用している楽譜認識 homr と同じライセンス）· <a href=\"/partpracticeplayer/ja/about/\" target=\"_blank\" rel=\"noopener\">運営者情報</a>",
+          "close": "閉じる",
+          "loading": "読み込み中…"
+        }
+      };
+
+      function detectLang() {
+        const q = new URLSearchParams(location.search).get("lang");
+        if (q === "ja" || q === "en") return q;
+        const fixed = document.documentElement.dataset.pageLang;
+        if (fixed === "ja" || fixed === "en") return fixed;
+        const first = (navigator.languages && navigator.languages[0]) || navigator.language || "";
+        return /^ja\b/i.test(first) ? "ja" : "en";
+      }
+      const lang = detectLang();
+      function t(key, vars) {
+        let str = I18N[lang][key];
+        if (str === undefined) str = I18N.en[key] !== undefined ? I18N.en[key] : key;
+        if (vars) str = str.replace(/\{(\w+)\}/g, function (m, k) { return k in vars ? String(vars[k]) : m; });
+        return str;
+      }
+      function applyI18n() {
+        document.documentElement.lang = lang;
+        document.querySelectorAll("[data-i18n]").forEach(function (el) { el.textContent = t(el.dataset.i18n); });
+        document.querySelectorAll("[data-i18n-html]").forEach(function (el) { el.innerHTML = t(el.dataset.i18nHtml); });
+        document.querySelectorAll("[data-i18n-attr]").forEach(function (el) {
+          el.dataset.i18nAttr.split(";").forEach(function (pair) {
+            const parts = pair.split(":");
+            el.setAttribute(parts[0], t(parts[1]));
+          });
+        });
+      }
+      function isIOS() {
+        return /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      }
+      if (isIOS()) {
+        const vp = document.querySelector('meta[name="viewport"]');
+        if (vp) vp.setAttribute("content", vp.getAttribute("content") + ", maximum-scale=1");
+      }
+
+      const $ = (id) => document.getElementById(id);
+      // Dynamic imports with absolute URLs: Safari resolves import("./x.mjs") in this inline script against the
+      // page's own URL, not <base href> (ja/index.html), so it looked for /partpracticeplayer/ja/x.mjs (404)
+      const importApp = (path) => import(new URL(path, document.baseURI).href);
+      const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+      const DEFAULT_BPM = 120;
+      const MAX_FILES = 12; // files in the list to read (any number of pages)
+      const MAX_SIDE = 3200; // the engine works at 1920 px wide; larger photos only cost memory
+
+      // The player sticks just under the sticky top bar, whose height changes with wrapping and the status bar
+      const topbar = document.querySelector(".topbar");
+      if (matchMedia("(display-mode: standalone)").matches || navigator.standalone) document.documentElement.classList.add("standalone");
+      new ResizeObserver(function () { document.documentElement.style.setProperty("--topbar-h", topbar.offsetHeight + "px"); }).observe(topbar);
+
+      // ---------- Saved state ----------
+      // The open score is saved, so it is still there next time. A new file resets the tempo to the one on its page.
+      // The last MAX_HISTORY scores are also kept in IndexedDB (recent scores); localStorage has the open one.
+      const STATE_KEY = "partpracticeplayer-state";
+      const EMPTY = { id: "", title: "", xml: "", name: "", bpm: DEFAULT_BPM, scoreBpm: DEFAULT_BPM, tempoSource: "none", tempoTerm: "", notes: 0, transpose: 0, created: 0 };
+      const newScoreId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      const fmtDate = (ms) => { try { return new Intl.DateTimeFormat(lang, { dateStyle: "medium", timeStyle: "short" }).format(new Date(ms)); } catch (e) { return new Date(ms).toLocaleString(); } };
+      const defaultTitle = (ms) => t("title.default", { date: fmtDate(ms || Date.now()) });
+      // A saved score (localStorage or IndexedDB) is checked before it is used; null when it is not usable
+      function validScore(s) {
+        if (!s || typeof s.xml !== "string" || s.xml.length >= 4e6 || !/<score-partwise/.test(s.xml)) return null;
+        const created = +s.created > 0 ? +s.created : Date.now();
+        return {
+          id: typeof s.id === "string" && /^[\w-]{1,40}$/.test(s.id) ? s.id : newScoreId(),
+          title: typeof s.title === "string" && s.title.trim() ? s.title.trim().slice(0, 200) : defaultTitle(created),
+          xml: s.xml, name: typeof s.name === "string" ? s.name.slice(0, 200) : "",
+          bpm: clamp(Math.round(+s.bpm || DEFAULT_BPM), 20, 300), scoreBpm: clamp(Math.round(+s.scoreBpm || DEFAULT_BPM), 20, 300),
+          tempoSource: ["ocr", "term", "none"].includes(s.tempoSource) ? s.tempoSource : "none",
+          tempoTerm: typeof s.tempoTerm === "string" ? s.tempoTerm.slice(0, 40) : "", notes: Math.max(0, Math.round(+s.notes || 0)),
+          transpose: clamp(Math.round(+s.transpose || 0), -12, 12), created: created,
+        };
+      }
+      let state = Object.assign({}, EMPTY);
+      try { state = validScore(JSON.parse(localStorage.getItem(STATE_KEY) || "null")) || state; } catch (e) {}
+      function saveState() {
+        try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); $("saveState").textContent = t("foot"); }
+        catch (e) {
+          // Too large or blocked: keep at least the tempo
+          try { localStorage.setItem(STATE_KEY, JSON.stringify(Object.assign({}, state, { xml: "" }))); } catch (e2) {}
+          $("saveState").textContent = t("foot.fail");
+        }
+        queueHistory();
+      }
+
+      // ---------- Recent scores (IndexedDB) ----------
+      const MAX_HISTORY = 10;
+      let dbOpen = null;
+      function historyDb() {
+        dbOpen = dbOpen || new Promise(function (resolve, reject) {
+          const r = indexedDB.open("partpracticeplayer-history", 1);
+          r.onupgradeneeded = () => r.result.createObjectStore("scores", { keyPath: "id" });
+          r.onsuccess = () => resolve(r.result);
+          r.onerror = () => reject(r.error);
+        });
+        return dbOpen;
+      }
+      function historyTx(mode, fn) {
+        return historyDb().then((d) => new Promise(function (resolve, reject) {
+          const tx = d.transaction("scores", mode), req = fn(tx.objectStore("scores"));
+          tx.oncomplete = () => resolve(req && req.result);
+          tx.onerror = tx.onabort = () => reject(tx.error);
+        }));
+      }
+      const historyAll = () => historyTx("readonly", (st) => st.getAll()).then((list) => (list || []).filter((e) => e && typeof e.id === "string"));
+      let historyTimer = null;
+      function queueHistory() {
+        clearTimeout(historyTimer);
+        historyTimer = setTimeout(putHistory, 300);
+      }
+      async function putHistory() {
+        try {
+          if (state.xml && state.id) await historyTx("readwrite", (st) => st.put(Object.assign({}, state, { opened: Date.now() })));
+          // Keep the newest MAX_HISTORY
+          const old = (await historyAll()).sort((a, b) => (b.opened || 0) - (a.opened || 0)).slice(MAX_HISTORY);
+          if (old.length) await historyTx("readwrite", (st) => { old.forEach((e) => st.delete(e.id)); });
+        } catch (e) { /* private browsing or blocked storage: no recent scores */ }
+        renderHistory();
+      }
+      async function renderHistory() {
+        let list = [];
+        try { list = (await historyAll()).filter((e) => e.id !== state.id).sort((a, b) => (b.opened || 0) - (a.opened || 0)); } catch (e) {}
+        const ul = $("histList");
+        ul.textContent = "";
+        list.forEach(function (e) {
+          const li = document.createElement("li"), b = document.createElement("button");
+          b.type = "button";
+          const nm = document.createElement("span"); nm.className = "nm"; nm.textContent = String(e.title || e.name || "").slice(0, 200) || defaultTitle(e.created);
+          const sub = document.createElement("span"); sub.className = "sub";
+          sub.textContent = t("hist.sub", { date: fmtDate(+e.opened || +e.created || Date.now()), n: Math.max(0, Math.round(+e.notes || 0)) });
+          b.append(nm, sub);
+          b.onclick = () => openHistory(e.id);
+          li.appendChild(b); ul.appendChild(li);
+        });
+        $("history").hidden = !list.length;
+      }
+      async function openHistory(id) {
+        if (busy) return;
+        let e = null;
+        try { e = validScore(await historyTx("readonly", (st) => st.get(id))); } catch (err) {}
+        if (!e) { renderHistory(); return; }
+        stop(); resetEditor(); clearLoop(); partModes = {};
+        showError(""); hideStatus(); $("pageWarn").hidden = true;
+        const prev = state;
+        state = e;
+        try { await showCurrent(); }
+        catch (err) { state = prev; if (state.xml) await showCurrent().catch(() => {}); showError(t("err.render")); return; }
+        showFileCard();
+        saveState();
+      }
+      $("histClear").onclick = async function () {
+        if (!confirm(t("hist.confirm"))) return;
+        try {
+          const ids = (await historyAll()).map((e) => e.id).filter((id) => id !== state.id);
+          await historyTx("readwrite", (st) => { ids.forEach((id) => st.delete(id)); });
+        } catch (e) {}
+        renderHistory();
+      };
+
+      // ---------- Status (left panel) ----------
+      function showStatus(text, opts) {
+        opts = opts || {};
+        $("status").hidden = false;
+        $("statusText").textContent = text;
+        $("statusNum").textContent = opts.num || "";
+        $("statusHint").textContent = opts.hint || "";
+        $("statusHint").hidden = !opts.hint;
+        const bar = $("statusBar");
+        bar.hidden = opts.bar === false;
+        bar.classList.toggle("indet", opts.ratio == null);
+        bar.firstElementChild.style.width = opts.ratio == null ? "" : Math.round(opts.ratio * 100) + "%";
+        $("cancelBtn").hidden = !opts.cancel;
+      }
+      function hideStatus() { $("status").hidden = true; }
+      function showError(msg) { const e = $("error"); e.textContent = msg; e.hidden = !msg; }
+      // Usage events (usage-events.js; nothing is sent without Zaraz and the visitor's consent). Never pass score content.
+      const track = (name, params) => { if (window.smpTrack) window.smpTrack(name, params); };
+      const mb = (b) => (b / 1e6).toFixed(b < 1e7 ? 1 : 0) + " MB";
+
+      // ---------- Opening files ----------
+      // Any file can be chosen; the type is checked from its first bytes (and the MIME type as a fallback)
+      async function sniff(file) {
+        const h = new Uint8Array(await file.slice(0, 16).arrayBuffer());
+        const s = String.fromCharCode.apply(null, h);
+        if (s.startsWith("%PDF-")) return "pdf";
+        if (s.startsWith("PK\x03\x04")) return /\.(mxl|zip)$/i.test(file.name || "") || /musicxml/.test(file.type) ? "mxl" : null;
+        if (h[0] === 0xff && h[1] === 0xd8 && h[2] === 0xff) return "image";            // JPEG
+        if (s.startsWith("\x89PNG")) return "image";
+        if (s.startsWith("GIF8") || s.startsWith("BM")) return "image";
+        if (s.startsWith("RIFF") && s.slice(8, 12) === "WEBP") return "image";
+        if (s.slice(4, 8) === "ftyp") return "image";                                     // HEIC / AVIF
+        if (/^image\//.test(file.type)) return "image";
+        if (file.type === "application/pdf") return "pdf";
+        // Text: MusicXML (with or without the XML declaration, BOM, or a DOCTYPE)
+        const head = await file.slice(0, 4096).text();
+        if (/<score-(partwise|timewise)[\s>]/.test(head) || (/^\s*(\uFEFF)?\s*<\?xml/.test(head) && /\.(musicxml|xml)$/i.test(file.name || ""))) return "xml";
+        return null;
+      }
+      function toRgba(source, w, h) {
+        const scale = Math.min(1, MAX_SIDE / Math.max(w, h));
+        const cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+        const c = document.createElement("canvas"); c.width = cw; c.height = ch;
+        const g = c.getContext("2d", { willReadFrequently: true });
+        g.fillStyle = "#fff"; g.fillRect(0, 0, cw, ch); // transparent PNGs: white paper
+        g.drawImage(source, 0, 0, cw, ch);
+        // The pixels are taken from the canvas only when the page is read (see recognizePage):
+        // holding a copy of every page at once costs about 30 MB a page
+        return { width: cw, height: ch, canvas: c };
+      }
+      // ImageBitmap (or <img> for formats some browsers decode only that way, e.g. HEIC on Safari)
+      async function loadBitmap(file) {
+        try { return await createImageBitmap(file, { imageOrientation: "from-image" }); }
+        catch (e) {
+          const url = URL.createObjectURL(file);
+          try { const img = new Image(); img.src = url; await img.decode(); return img; }
+          catch (e2) { throw Object.assign(new Error("image"), { code: "image" }); }
+          finally { setTimeout(() => URL.revokeObjectURL(url), 1000); }
+        }
+      }
+      async function decodeImage(file) {
+        const bmp = await loadBitmap(file);
+        const w = bmp.width || bmp.naturalWidth, h = bmp.height || bmp.naturalHeight;
+        const page = toRgba(bmp, w, h);
+        if (bmp.close) bmp.close();
+        return splitSpread(page);
+      }
+      // A photo of an open book or a sheet with two pages side by side: split it at the gap between
+      // the pages, so each page is read on its own and in the right order (left page first)
+      function splitSpread(page) {
+        const c = page.canvas, w = c.width, h = c.height;
+        if (w < h * 1.15) return [page];
+        const sw = 800, sh = Math.max(1, Math.round(h * sw / w));
+        const small = document.createElement("canvas"); small.width = sw; small.height = sh;
+        const g = small.getContext("2d", { willReadFrequently: true }); g.drawImage(c, 0, 0, sw, sh);
+        const px = g.getImageData(0, 0, sw, sh).data;
+        const lum = new Float32Array(sw * sh);
+        for (let i = 0; i < lum.length; i++) lum[i] = px[i * 4] * 0.3 + px[i * 4 + 1] * 0.59 + px[i * 4 + 2] * 0.11;
+        const sorted = Array.from(lum).sort((a, b) => a - b), median = sorted[sorted.length >> 1];
+        // Share of dark (ink) pixels in each column, smoothed over about 2 % of the width
+        const col = new Float32Array(sw);
+        for (let x = 0; x < sw; x++) { let d = 0; for (let y = 0; y < sh; y++) if (lum[y * sw + x] < median * 0.65) d++; col[x] = d / sh; }
+        const r = Math.round(sw * 0.01), sm = new Float32Array(sw);
+        for (let x = 0; x < sw; x++) { let s = 0, k = 0; for (let j = Math.max(0, x - r); j <= Math.min(sw - 1, x + r); j++) { s += col[j]; k++; } sm[x] = s / k; }
+        const avg = (a, b) => { let s = 0; for (let x = Math.round(a * sw); x < Math.round(b * sw); x++) s += sm[x]; return s / (Math.round(b * sw) - Math.round(a * sw)); };
+        let best = -1, bestV = Infinity;
+        for (let x = Math.round(sw * 0.35); x <= Math.round(sw * 0.65); x++) if (sm[x] < bestV) { bestV = sm[x]; best = x; }
+        // Only when there is clearly music on both sides and almost nothing in the gap
+        const left = avg(0.1, 0.4), right = avg(0.6, 0.9);
+        if (best < 0 || Math.min(left, right) < 0.02 || bestV > 0.3 * Math.min(left, right)) return [page];
+        const cut = Math.round(best * w / sw);
+        return [[0, cut], [cut, w]].map(function (span) {
+          const part = document.createElement("canvas"); part.width = span[1] - span[0]; part.height = h;
+          part.getContext("2d").drawImage(c, span[0], 0, part.width, h, 0, 0, part.width, h);
+          return toRgba(part, part.width, part.height);
+        });
+      }
+      let pdfjs = null;
+      async function loadPdf(file) {
+        if (!pdfjs) {
+          pdfjs = await importApp("vendor/pdf.min.mjs");
+          // document.baseURI, not location.href: ja/index.html has <base href="/partpracticeplayer/">
+          pdfjs.GlobalWorkerOptions.workerSrc = new URL("vendor/pdf.worker.min.mjs", document.baseURI).href;
+        }
+        try { return await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false }).promise; }
+        catch (e) { throw Object.assign(new Error("pdf"), { code: "pdf" }); }
+      }
+      // One page of a PDF, drawn only when it is about to be read (about 30 MB a page)
+      async function renderPdfPage(doc, i) {
+        const page = await doc.getPage(i);
+        const base = page.getViewport({ scale: 1 });
+        const vp = page.getViewport({ scale: 2400 / base.width });
+        const c = document.createElement("canvas"); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+        const g = c.getContext("2d", { willReadFrequently: true });
+        g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+        await page.render({ canvasContext: g, canvas: c, viewport: vp }).promise;
+        const r = toRgba(c, c.width, c.height);
+        c.width = c.height = 0;
+        page.cleanup();
+        return r;
+      }
+      // The pages of one file, decoded one at a time
+      async function* pagesOf(item) {
+        if (item.kind === "pdf") {
+          const doc = await loadPdf(item.file);
+          try { for (let i = 1; i <= doc.numPages; i++) yield await renderPdfPage(doc, i); }
+          finally { doc.destroy(); }
+        } else {
+          for (const p of await decodeImage(item.file)) yield p;
+        }
+      }
+
+      // ---------- Files to read (chosen first, read together as one score) ----------
+      // Choosing a file only adds it to the list; "Read the score" reads the list in order. After a score
+      // is read the list is emptied, so files chosen next make a new score.
+      const PREVIEW_SIDE = 1000; // the preview is only for checking the order: small and rough
+      let queue = [], queueSeq = 0, addChain = Promise.resolve();
+      function canvasUrl(c) {
+        return new Promise((ok) => c.toBlob((b) => ok(b ? URL.createObjectURL(b) : ""), "image/jpeg", 0.6));
+      }
+      function smallCanvas(source, w, h) {
+        const k = Math.min(1, PREVIEW_SIDE / Math.max(w, h));
+        const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+        const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+        g.drawImage(source, 0, 0, c.width, c.height);
+        return c;
+      }
+      async function makeItem(file, kind, label) {
+        const item = { id: ++queueSeq, file: file, kind: kind, name: label || file.name || "", pages: 1, sub: "", url: "" };
+        let c;
+        if (kind === "pdf") {
+          const doc = await loadPdf(file);
+          try {
+            item.pages = doc.numPages;
+            item.sub = doc.numPages === 1 ? t("file.page") : t("file.pages", { n: doc.numPages });
+            const page = await doc.getPage(1);
+            const base = page.getViewport({ scale: 1 });
+            const vp = page.getViewport({ scale: PREVIEW_SIDE / Math.max(base.width, base.height) });
+            c = document.createElement("canvas"); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+            const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+            await page.render({ canvasContext: g, canvas: c, viewport: vp }).promise;
+            page.cleanup();
+          } finally { doc.destroy(); }
+        } else {
+          const bmp = await loadBitmap(file);
+          const w = bmp.width || bmp.naturalWidth, h = bmp.height || bmp.naturalHeight;
+          c = smallCanvas(bmp, w, h);
+          if (bmp.close) bmp.close();
+          item.sub = t("file.image", { w: w, h: h });
+          // Two pages side by side are read as two pages (counted now, for the page limit)
+          const halves = splitSpread({ width: c.width, height: c.height, canvas: c });
+          if (halves.length > 1) { item.pages = 2; item.sub += " · " + t("file.spread"); halves.forEach((p) => { p.canvas.width = p.canvas.height = 0; }); }
+        }
+        item.url = await canvasUrl(c);
+        c.width = c.height = 0;
+        return item;
+      }
+      const isXml = (k) => k === "xml" || k === "mxl";
+      // Files are added in the order they were chosen (one after another, even when chosen quickly)
+      function addFiles(files, label) {
+        files = Array.from(files || []);
+        if (!files.length) return addChain;
+        addChain = addChain.then(() => addFilesNow(files, label)).catch((e) => console.error(e));
+        return addChain;
+      }
+      async function addFilesNow(files, label) {
+        if (busy) return;
+        showError("");
+        const kinds = await Promise.all(files.map(sniff));
+        track("ppp_open", { via: label ? "camera" : "file", kind: Array.from(new Set(kinds.map((k) => k || "other"))).sort().join("+"), files: files.length });
+        // A MusicXML file is not read: it opens right away, as before
+        if (files.length === 1 && isXml(kinds[0])) { await openMusicXml(files[0], kinds[0]); return; }
+        const errors = [];
+        if (kinds.some(isXml)) errors.push(t("q.xml"));
+        if (kinds.some((k) => !k)) errors.push(t("err.type"));
+        if (!supported && kinds.some((k) => k === "image" || k === "pdf")) { showError(t("err.unsupported")); return; }
+        for (let i = 0; i < files.length; i++) {
+          if (kinds[i] !== "image" && kinds[i] !== "pdf") continue;
+          if (queue.length >= MAX_FILES) { errors.push(t("q.full", { max: MAX_FILES })); break; }
+          try { queue.push(await makeItem(files[i], kinds[i], label)); renderQueue(); }
+          catch (e) { errors.push(t(e && e.code === "pdf" ? "err.pdf" : "err.image")); }
+        }
+        showError(Array.from(new Set(errors)).join(" "));
+      }
+      function removeItem(id) {
+        const i = queue.findIndex((q) => q.id === id);
+        if (i < 0) return;
+        if (queue[i].url) URL.revokeObjectURL(queue[i].url);
+        queue.splice(i, 1);
+        renderQueue();
+      }
+      function clearQueue() {
+        queue.forEach((q) => { if (q.url) URL.revokeObjectURL(q.url); });
+        queue = [];
+        renderQueue();
+      }
+      const queuePages = () => queue.reduce((a, q) => a + q.pages, 0);
+      const ICON_REMOVE = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"></path></svg>';
+      const ICON_HANDLE = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6.5h12M4 10h12M4 13.5h12"></path></svg>';
+      function renderQueue() {
+        const list = $("queueList");
+        list.textContent = "";
+        queue.forEach(function (item, i) {
+          const li = document.createElement("li"); li.className = "q-item"; li.dataset.id = item.id;
+          const thumb = document.createElement("button"); thumb.type = "button"; thumb.className = "q-thumb";
+          thumb.setAttribute("aria-label", t("q.preview", { name: item.name }));
+          const img = document.createElement("img"); img.alt = ""; if (item.url) img.src = item.url; thumb.appendChild(img);
+          thumb.onclick = () => showPreview(item.id);
+          const meta = document.createElement("div"); meta.className = "q-meta";
+          const nm = document.createElement("div"); nm.className = "nm"; nm.textContent = item.name;
+          const sub = document.createElement("div"); sub.className = "sub"; sub.textContent = item.sub;
+          meta.append(nm, sub);
+          const rm = document.createElement("button"); rm.type = "button"; rm.className = "q-btn";
+          rm.setAttribute("aria-label", t("q.remove", { name: item.name })); rm.innerHTML = ICON_REMOVE;
+          rm.onclick = () => removeItem(item.id);
+          const handle = document.createElement("button"); handle.type = "button"; handle.className = "q-btn q-handle";
+          handle.setAttribute("aria-label", t("q.move", { name: item.name })); handle.innerHTML = ICON_HANDLE;
+          dragHandle(handle, li);
+          li.append(thumb, meta, rm, handle);
+          list.appendChild(li);
+        });
+        $("queueNums").textContent = "";
+        queue.forEach(function (item, i) { const num = document.createElement("div"); num.className = "q-num"; num.textContent = i + 1; $("queueNums").appendChild(num); });
+        $("queue").hidden = !queue.length;
+        $("queueCount").textContent = t("q.count", { n: queue.length, max: MAX_FILES });
+        $("pickLabel").textContent = t(queue.length ? "pick.more" : "pick");
+        const full = queue.length >= MAX_FILES;
+        $("fileBtn").disabled = full; $("camBtn").disabled = full;
+        const pages = queuePages();
+        const warn = pages > 1 ? t("q.warn") : "";
+        $("queueWarn").textContent = warn; $("queueWarn").hidden = !warn;
+      }
+      // The list's order (from the DOM, after dragging) becomes the reading order
+      function syncOrder() {
+        const ids = Array.from($("queueList").children).map((li) => +li.dataset.id);
+        queue.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
+      }
+      // Drag the handle (mouse or finger) to move a file; the arrow keys move it one place
+      function dragHandle(handle, li) {
+        let drag = null;
+        handle.addEventListener("pointerdown", function (e) {
+          if (e.button !== 0) return;
+          e.preventDefault();
+          handle.setPointerCapture(e.pointerId);
+          drag = { y0: e.clientY };
+          li.classList.add("dragging");
+        });
+        handle.addEventListener("pointermove", function (e) {
+          if (!drag) return;
+          const list = li.parentNode, dy = e.clientY - drag.y0;
+          const prev = li.previousElementSibling, next = li.nextElementSibling;
+          const top = li.offsetTop;
+          // Past the middle of the neighbour: swap with it, and keep the item under the pointer
+          if (next && dy > next.offsetHeight / 2) list.insertBefore(next, li);
+          else if (prev && dy < -prev.offsetHeight / 2) list.insertBefore(li, prev);
+          if (li.offsetTop !== top) drag.y0 += li.offsetTop - top;
+          li.style.transform = "translateY(" + (e.clientY - drag.y0) + "px)";
+        });
+        const end = function () {
+          if (!drag) return;
+          drag = null;
+          li.classList.remove("dragging"); li.style.transform = "";
+          syncOrder();
+        };
+        handle.addEventListener("pointerup", end);
+        handle.addEventListener("pointercancel", end);
+        handle.addEventListener("keydown", function (e) {
+          if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+          e.preventDefault();
+          const list = li.parentNode;
+          if (e.key === "ArrowUp" && li.previousElementSibling) list.insertBefore(li, li.previousElementSibling);
+          else if (e.key === "ArrowDown" && li.nextElementSibling) list.insertBefore(li.nextElementSibling, li);
+          else return;
+          handle.focus();
+          syncOrder();
+        });
+      }
+      function showPreview(id) {
+        const i = queue.findIndex((q) => q.id === id);
+        if (i < 0) return;
+        $("previewTitle").textContent = (i + 1) + ". " + queue[i].name;
+        $("previewImg").src = queue[i].url;
+        openDlg($("previewDlg"));
+      }
+      $("queueClear").onclick = clearQueue;
+      $("readBtn").onclick = () => { addChain.then(readQueue); };
+
+      // ---------- Reading engine (omr-worker.mjs) ----------
+      let worker = null, engineReady = false, jobSeq = 0;
+      const pending = new Map();
+      let onProgress = null;
+      function getWorker() {
+        if (worker) return worker;
+        worker = new Worker("omr-worker.mjs", { type: "module" });
+        worker.onmessage = function (ev) {
+          const m = ev.data;
+          if (m.type === "progress") { if (onProgress) onProgress(m); }
+          else if (m.type === "ready") { engineReady = true; $("firstNote").hidden = true; }
+          else if (m.type === "result") { const p = pending.get(m.id); if (p) { pending.delete(m.id); p.resolve(m); } }
+          else if (m.type === "error") {
+            if (m.id != null && pending.has(m.id)) { const p = pending.get(m.id); pending.delete(m.id); p.reject(m); }
+            else pending.forEach(function (p, id) { pending.delete(id); p.reject(m); });
+            if (m.id == null || m.restart) stopWorker();
+          }
+        };
+        worker.onerror = function () {
+          pending.forEach(function (p, id) { pending.delete(id); p.reject({ code: "recognize", message: "worker" }); });
+          worker = null; engineReady = false;
+        };
+        worker.postMessage({ type: "init" });
+        return worker;
+      }
+      // The engine's WebAssembly memory never shrinks (about 1.4 GB in Chromium after one photo), so
+      // stop it once a file has been read: the next file starts a fresh one (from the cache) instead
+      // of piling on top of it, which ran out of memory on iPhone
+      function stopWorker() {
+        if (worker) { worker.terminate(); worker = null; engineReady = false; }
+      }
+      function recognizePage(page, tempo) {
+        const id = ++jobSeq;
+        return new Promise(function (resolve, reject) {
+          pending.set(id, { resolve: resolve, reject: reject });
+          const rgba = page.canvas.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, page.width, page.height).data.buffer;
+          getWorker().postMessage({ type: "page", id: id, rgba: rgba, width: page.width, height: page.height, tempo: tempo }, [rgba]);
+        });
+      }
+      const supported = typeof WebAssembly === "object" && typeof WebAssembly.Suspending === "function";
+
+      // ---------- Tempo marking (Tesseract.js OCR on the top of the first page) ----------
+      // Typical tempo for each marking (the middle of the usual range)
+      const TEMPO_TERMS = {
+        grave: 40, largo: 50, lento: 55, larghetto: 63, adagio: 70, adagietto: 75, andante: 80, andantino: 88,
+        moderato: 108, allegretto: 112, allegro: 132, vivace: 160, vivacissimo: 172, presto: 180, prestissimo: 200,
+      };
+      const METRONOME = /[=＝]\s*(?:c\.|ca\.|ca|c)?\s*(\d{2,3})\b/;
+      async function findTempo(page) {
+        const c = page.canvas;
+        // The marking is above the first staff: read the top part only
+        const h = Math.round(c.height * Math.min(0.45, Math.max(0.25, 1400 / c.height)));
+        const crops = ["none", "grayscale(1) contrast(1.4)"].map(function (filter) {
+          const crop = document.createElement("canvas"); crop.width = c.width; crop.height = h;
+          const g = crop.getContext("2d"); g.filter = filter; g.drawImage(c, 0, 0, c.width, h, 0, 0, c.width, h);
+          return crop;
+        });
+        let text = "", ocr = null, found = null;
+        // The tempo is a nice-to-have: give up after 40 s instead of holding up the reading
+        const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error("ocr timeout")), 40000));
+        try {
+          await Promise.race([timeout, (async function () {
+            const T = await importApp("engine/v3/tesseract/tesseract.esm.min.js");
+            const here = document.baseURI; // ja/index.html has <base href="/partpracticeplayer/">
+            ocr = await (T.default || T).createWorker("eng", 1, {
+              workerPath: new URL("engine/v3/tesseract/worker.min.js", here).href,
+              corePath: new URL("engine/v3/tesseract/tesseract-core-simd-lstm.js", here).href,
+              langPath: new URL("engine/v3/tesseract/lang/", here).href,
+              workerBlobURL: false, logger: function () {},
+              // The engine cache (sw.js / omr-worker.mjs) already keeps the data; no second copy in IndexedDB
+              cacheMethod: "none",
+            });
+            // Tesseract's result depends a lot on the page layout mode and the contrast: try a few, stop at the first "= 76"
+            for (const [psm, crop] of [["6", crops[0]], ["11", crops[1]], ["6", crops[1]], ["11", crops[0]]]) {
+              await ocr.setParameters({ tessedit_pageseg_mode: psm });
+              const part = (await ocr.recognize(crop)).data.text;
+              text += "\n" + part;
+              const m = part.match(METRONOME);
+              if (m && +m[1] >= 30 && +m[1] <= 300) { found = { bpm: +m[1], source: "ocr" }; break; }
+            }
+          })()]);
+        } catch (e) { /* no tempo: the default is used */ }
+        try { if (ocr) await ocr.terminate(); } catch (e) {}
+        if (found) return found;
+        const words = text.toLowerCase().match(/[a-z]{4,}/g) || [];
+        for (const w of words) if (TEMPO_TERMS[w]) return { bpm: TEMPO_TERMS[w], source: "term", term: w.charAt(0).toUpperCase() + w.slice(1) };
+        return null;
+      }
+
+      // ---------- Merging pages ----------
+      // Each page is read on its own; the measures of later pages are appended to the parts of the first page
+      function mergePages(xmls) {
+        const parser = new DOMParser();
+        const docs = xmls.map((x) => parser.parseFromString(x, "application/xml"));
+        const first = docs[0];
+        const parts = Array.from(first.querySelectorAll("score-partwise > part"));
+        let number = Math.max.apply(null, [0].concat(Array.from(parts[0].querySelectorAll(":scope > measure")).map((m) => +m.getAttribute("number") || 0)));
+        for (const d of docs.slice(1)) {
+          const pp = Array.from(d.querySelectorAll("score-partwise > part"));
+          const count = pp.length ? pp[0].querySelectorAll(":scope > measure").length : 0;
+          parts.forEach(function (part, i) {
+            const src = pp[i] || null;
+            const measures = src ? Array.from(src.querySelectorAll(":scope > measure")) : [];
+            for (let k = 0; k < count; k++) {
+              let m = measures[k];
+              if (!m) { // this page has fewer parts: fill with a rest of the same length as the first part's measure
+                m = first.createElement("measure");
+                const ref = pp[0].querySelectorAll(":scope > measure")[k];
+                let dur = 0; ref.querySelectorAll(":scope > note").forEach((n) => { if (!n.querySelector("chord") && (n.querySelector("voice") || {}).textContent !== "2") dur += +((n.querySelector("duration") || {}).textContent || 0); });
+                m.innerHTML = '<note><rest measure="yes"/><duration>' + Math.max(1, dur) + "</duration><voice>1</voice></note>";
+              } else m = first.importNode(m, true);
+              m.setAttribute("number", String(number + k + 1));
+              // A new page starts a new system
+              if (k === 0) { const pr = m.querySelector(":scope > print") || first.createElement("print"); pr.setAttribute("new-system", "yes"); if (!pr.parentNode) m.insertBefore(pr, m.firstChild); }
+              part.appendChild(m);
+            }
+          });
+          number += count;
+        }
+        return new XMLSerializer().serializeToString(first);
+      }
+
+      // ---------- MusicXML files (restored as they are, no reading engine needed) ----------
+      // .mxl is a zip: META-INF/container.xml names the score file inside
+      async function unzip(buf) {
+        const d = new DataView(buf), u8 = new Uint8Array(buf), dec = new TextDecoder();
+        let eocd = -1;
+        for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 66000); i--) if (d.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+        if (eocd < 0) throw { code: "xml" };
+        const count = d.getUint16(eocd + 10, true);
+        let p = d.getUint32(eocd + 16, true);
+        const files = new Map();
+        for (let k = 0; k < count && d.getUint32(p, true) === 0x02014b50; k++) {
+          const method = d.getUint16(p + 10, true), csize = d.getUint32(p + 20, true);
+          const nlen = d.getUint16(p + 28, true), xlen = d.getUint16(p + 30, true), clen = d.getUint16(p + 32, true);
+          const local = d.getUint32(p + 42, true);
+          const name = dec.decode(u8.subarray(p + 46, p + 46 + nlen));
+          files.set(name, { method: method, csize: csize, local: local });
+          p += 46 + nlen + xlen + clen;
+        }
+        async function read(name) {
+          const f = files.get(name);
+          if (!f) return null;
+          const start = f.local + 30 + d.getUint16(f.local + 26, true) + d.getUint16(f.local + 28, true);
+          const data = u8.subarray(start, start + f.csize);
+          if (f.method === 0) return dec.decode(data);
+          if (f.method !== 8) throw { code: "xml" };
+          const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+          return await new Response(stream).text();
+        }
+        return { names: [...files.keys()], read: read };
+      }
+      async function readMusicXml(file, kind) {
+        let xml;
+        if (kind === "mxl") {
+          const z = await unzip(await file.arrayBuffer());
+          const container = await z.read("META-INF/container.xml");
+          const m = container && container.match(/full-path\s*=\s*"([^"]+)"/);
+          const name = m ? m[1] : z.names.find((n) => !n.startsWith("META-INF/") && /\.(xml|musicxml)$/i.test(n));
+          xml = name && await z.read(name);
+        } else xml = await file.text();
+        xml = (xml || "").replace(/^\uFEFF/, "");
+        if (!/<score-partwise[\s>]/.test(xml) || xml.length > 4e6) throw { code: "xml" };
+        const doc = new DOMParser().parseFromString(xml, "application/xml");
+        if (doc.getElementsByTagName("parsererror").length || !doc.querySelector("part measure")) throw { code: "xml" };
+        // Tempo: the first <sound tempo="…">, or a metronome mark (quarter = …)
+        let bpm = null;
+        const snd = doc.querySelector("sound[tempo]");
+        if (snd) bpm = parseFloat(snd.getAttribute("tempo"));
+        if (!(bpm > 0)) {
+          const pm = doc.querySelector("metronome per-minute"), unit = doc.querySelector("metronome beat-unit");
+          const f = { whole: 4, half: 2, quarter: 1, eighth: 0.5, "16th": 0.25 }[unit ? unit.textContent.trim() : "quarter"] || 1;
+          const dot = doc.querySelector("metronome beat-unit-dot") ? 1.5 : 1;
+          if (pm && parseFloat(pm.textContent) > 0) bpm = parseFloat(pm.textContent) * f * dot;
+        }
+        return { xml: xml, bpm: bpm > 0 ? clamp(Math.round(bpm), 20, 300) : null };
+      }
+      async function openMusicXml(file, kind) {
+        busy = true; stop(); resetEditor(); clearLoop();
+        $("score").classList.add("busy");
+        showStatus(t("st.xml.open"), {});
+        try {
+          const r = await readMusicXml(file, kind);
+          SM = SM || await importApp("score-model.mjs");
+          const xml = SM.expandMultiRests(r.xml);
+          await showScore(xml);
+          $("fileCard").hidden = false; $("thumb").removeAttribute("src"); $("thumb").hidden = true;
+          $("fileName").textContent = file.name || ""; $("fileSub").textContent = t("file.xml");
+          const now = Date.now();
+          state = Object.assign({}, EMPTY, {
+            id: newScoreId(), created: now, title: SM.scoreTitle(xml) || defaultTitle(now),
+            xml: xml, name: file.name || "", scoreBpm: r.bpm || DEFAULT_BPM, bpm: r.bpm || DEFAULT_BPM,
+            tempoSource: r.bpm ? "ocr" : "none", notes: timeline.notes,
+          });
+          partModes = {}; renderTitle();
+          saveState();
+          showStatus(t("st.xml.done"), { bar: false });
+          track("ppp_read", { result: "ok", kind: kind, files: 1 });
+          scrollToPlayer();
+        } catch (e) {
+          hideStatus();
+          console.error(e);
+          showError(t(e && e.code === "render" ? "err.render" : "err.xml"));
+          track("ppp_read", { result: e && e.code === "render" ? "render" : "xml", kind: kind, files: 1 });
+          // The previous score (if any) stays
+          if (state.xml) await showCurrent().catch(() => {});
+          else if (osmd) { try { osmd.clear(); } catch (e2) {} $("score").innerHTML = ""; osmd = null; timeline = { steps: [], events: [], endQ: 0, notes: 0, tempoRatio: [] }; playSrc = timeline; $("playhead").hidden = true; $("empty").hidden = false; }
+        } finally {
+          busy = false;
+          $("score").classList.remove("busy");
+          renderPlayer();
+        }
+      }
+
+      // ---------- Clearing the score ----------
+      function clearScore() {
+        if (busy || !state.xml) return;
+        if (!confirm(t("clear.confirm"))) return;
+        stop(); resetEditor(); clearLoop();
+        const id = state.id;
+        if (id) historyTx("readwrite", (st) => st.delete(id)).catch(() => {});
+        if (osmd) { try { osmd.clear(); } catch (e) {} }
+        $("score").innerHTML = ""; osmd = null;
+        timeline = { steps: [], events: [], endQ: 0, notes: 0, tempoRatio: [] }; playSrc = timeline; posQ = 0;
+        $("playhead").hidden = true; $("empty").hidden = false;
+        $("fileCard").hidden = true; $("thumb").removeAttribute("src");
+        $("pageWarn").textContent = ""; $("pageWarn").hidden = true;
+        hideStatus(); showError("");
+        state = Object.assign({}, EMPTY);
+        saveState(); renderTitle();
+        renderPlayer();
+      }
+      $("clearBtn").onclick = clearScore;
+
+      // The last line of the error, and where it happened (the last Python frame, or the first JavaScript one),
+      // so a report from a browser we cannot test says where to look
+      function errorDetail(e) {
+        const lines = String((e && e.message) || e).split("\n").filter((l) => l.trim());
+        const msg = (lines.pop() || "").trim();
+        const py = lines.filter((l) => /^\s*File "/.test(l)).pop();
+        let where = py ? py.trim().replace(/^File "(?:[^"]*\/)?([^"]+)", line (\d+).*$/, "$1:$2") : (e && e.where) || "";
+        if (!where && e && e.stack) { const m = /([\w.-]+\.m?js):(\d+):\d+/.exec(String(e.stack)); if (m) where = m[1] + ":" + m[2]; }
+        return (msg.slice(0, 160) + (where ? " @ " + where.slice(0, 60) : "")).trim();
+      }
+
+      // ---------- The whole flow: file -> pages -> engine -> score ----------
+      let busy = false, cancelled = false;
+      async function readQueue() {
+        if (busy || !queue.length) return;
+        if (!supported) { showError(t("err.unsupported")); return; }
+        const items = queue.slice();
+        busy = true; cancelled = false; stop(); resetEditor(); clearLoop();
+        showError(""); $("pageWarn").hidden = true;
+        $("queue").hidden = true; $("fileBtn").disabled = $("camBtn").disabled = true; $("pickLabel").textContent = t("pick");
+        const total = items.reduce((a, q) => a + q.pages, 0);
+        let n = total;
+        $("fileCard").hidden = false;
+        $("fileName").textContent = items.length > 1 ? t("file.multi", { n: items.length }) : items[0].name;
+        $("fileSub").textContent = items.length > 1 ? t("file.pageCount", { n: total }) : items[0].sub;
+        $("thumb").hidden = false; $("thumb").removeAttribute("src");
+        $("score").classList.add("busy");
+        const t0 = performance.now();
+        let done = false;
+        try {
+          getWorker();
+          showStatus(t("st.decode"), {});
+          let pageIndex = 0;
+          onProgress = function (m) {
+            if (cancelled) return;
+            const pageText = n > 1 ? t("st.page", { i: pageIndex + 1, n: n }) + " · " : "";
+            if (m.stage === "download") showStatus(t("st.download"), { num: mb(m.done) + " / " + mb(m.total), ratio: m.total ? m.done / m.total : 0, hint: t("st.download.hint"), cancel: true });
+            else if (m.stage === "start") showStatus(t("st.start"), { cancel: true });
+            // One bar for all the pages: on each page, finding the staves and notes is the first 45 %
+            // (counted in image tiles), tidying them up 45–50 %, and reading staff by staff the rest
+            const bar = (frac) => { const r = (pageIndex + frac) / n; return { ratio: r, num: Math.floor(r * 100) + "%", cancel: true }; };
+            if (m.stage === "prepare") showStatus(pageText + t("st.segment"), bar(0));
+            else if (m.stage === "segment") showStatus(pageText + t("st.segment"), bar(0.45 * (m.total ? m.done / m.total : 0)));
+            else if (m.stage === "analyze") showStatus(pageText + t("st.analyze"), bar(0.45));
+            else if (m.stage === "staff") showStatus(pageText + t("st.staff") + (m.total ? " (" + m.done + " / " + m.total + ")" : ""), bar(0.5 + 0.5 * (m.total ? m.done / m.total : 0)));
+            else if (m.stage === "xml") showStatus(pageText + t("st.xml"), bar(1));
+          };
+          let tempo = null;
+          const xmls = [], skipped = [];
+          // Pages are decoded one at a time, just before they are read, so only one is held at a time
+          for (const item of items) {
+            for await (const page of pagesOf(item)) {
+              if (cancelled) throw { code: "cancel" };
+              n = Math.max(n, pageIndex + 1);
+              if (pageIndex === 0) {
+                $("thumb").src = page.canvas.toDataURL("image/jpeg", 0.6);
+                // The tempo marking is read from the first page while the engine starts (or downloads)
+                showStatus(t("st.tempo"), {});
+                tempo = await findTempo(page);
+                if (cancelled) throw { code: "cancel" };
+              }
+              try {
+                let r;
+                try { r = await recognizePage(page, tempo ? tempo.bpm : null); }
+                catch (e) {
+                  // Out of memory: the engine has been stopped. Try once more with a fresh one,
+                  // which starts with far less memory in use than one that has read a few pages
+                  if (!e || e.code !== "memory" || cancelled) throw e;
+                  // Give the browser a moment to free the stopped engine's memory first (Safari may not
+                  // free it at once, and the new engine would then run out of memory as well)
+                  await new Promise((ok) => setTimeout(ok, 1500));
+                  if (cancelled) throw { code: "cancel" };
+                  r = await recognizePage(page, tempo ? tempo.bpm : null);
+                }
+                xmls.push(r.xml);
+              } catch (e) {
+                if (!(e && e.code === "no-staff" && n > 1)) throw e;
+                skipped.push(pageIndex + 1);
+              } finally {
+                page.canvas.width = page.canvas.height = 0; // done with this page: free it
+              }
+              pageIndex++;
+              if (cancelled) throw { code: "cancel" };
+            }
+          }
+          if (!xmls.length) throw { code: "no-staff" };
+          SM = SM || await importApp("score-model.mjs");
+          // The reader writes ties as slurs: turn them back into ties so held notes are not struck again.
+          // It also reads some plain notes as tuplet notes: make them plain where that fills the measure,
+          // and misses some <backup>s, which puts notes past the bar line: move them back. Its repeat signs
+          // and 1st / 2nd endings are written so that :| goes back to the start: put them right.
+          const xml = SM.slursToTies(SM.fixRepeats(SM.fixVoiceOverflow(SM.fixStrayTuplets(SM.expandMultiRests(xmls.length > 1 ? mergePages(xmls) : xmls[0])))));
+          showStatus(t("st.render"), {});
+          const prev = state, now = Date.now();
+          state = Object.assign({}, EMPTY, {
+            id: newScoreId(), created: now, title: defaultTitle(now), xml: xml, name: $("fileName").textContent,
+            scoreBpm: tempo ? tempo.bpm : DEFAULT_BPM, bpm: tempo ? tempo.bpm : DEFAULT_BPM,
+            tempoSource: tempo ? tempo.source : "none", tempoTerm: tempo && tempo.term ? tempo.term : "",
+          });
+          try { await showScore(xml); } catch (e) { state = prev; throw e; }
+          state.notes = timeline.notes; partModes = {}; renderTitle();
+          saveState();
+          const secs = Math.round((performance.now() - t0) / 1000);
+          showStatus(n > 1 ? t("st.done.pages", { n: xmls.length, s: secs }) : t("st.done", { s: secs }), { bar: false });
+          // Repeats: the reader often misses the 1st / 2nd endings, which then play every time
+          const warns = skipped.map((i) => t("err.nostaff.page", { i: i }));
+          if (/<repeat /.test(xml)) warns.push(t("warn.repeats"));
+          if (warns.length) { $("pageWarn").textContent = warns.join(" "); $("pageWarn").hidden = false; }
+          track("ppp_read", { result: "ok", kind: Array.from(new Set(items.map((q) => q.kind))).sort().join("+"), files: items.length, pages: xmls.length, seconds: secs, tempo: tempo ? tempo.source : "none" });
+          // Read: the next files chosen make a new score
+          done = true;
+          clearQueue();
+        } catch (e) {
+          hideStatus();
+          const code = e && e.code;
+          track("ppp_read", { result: ["cancel", "image", "pdf", "no-staff", "unsupported", "download", "memory", "render"].includes(code) ? code : "error", kind: Array.from(new Set(items.map((q) => q.kind))).sort().join("+"), files: items.length, seconds: Math.round((performance.now() - t0) / 1000) });
+          if (code === "cancel") { /* nothing */ }
+          else if (code === "image") showError(t("err.image"));
+          else if (code === "pdf") showError(t("err.pdf"));
+          else if (code === "no-staff") showError(t("err.nostaff"));
+          else if (code === "unsupported") showError(t("err.unsupported"));
+          else if (code === "download") showError(t("err.download"));
+          // The last line of the engine's message (shown, so a report tells which error it really was)
+          // Several pages: suggest reading fewer (the list stays, so files can be deleted from it)
+          else if (code === "memory") { showError(t("err.memory", { msg: lastLine(e) }) + (total > 1 ? " " + t("err.memory.pages") : "")); console.error(e); }
+          else if (code === "render") showError(t("err.render"));
+          else { showError(t("err.recognize", { msg: errorDetail(e) })); console.error(e); }
+          if (!timeline.steps.length) $("fileCard").hidden = true;
+        } finally {
+          stopWorker();
+          busy = false; onProgress = null;
+          // Not read (error or cancelled): the list stays, to read again or change
+          renderQueue();
+          if (!done) { $("fileCard").hidden = true; if (state.xml) showFileCard(); }
+          $("score").classList.remove("busy");
+          renderPlayer();
+          if (done) scrollToPlayer();
+        }
+      }
+      const lastLine = (e) => String((e && e.message) || e).split("\n").filter(Boolean).pop().slice(0, 160);
+      $("cancelBtn").onclick = function () {
+        if (exporting) { exportCancelled = true; hideStatus(); return; }
+        cancelled = true;
+        // Stop the engine right away; it starts again (from the cache) for the next file
+        stopWorker();
+        pending.forEach(function (p, id) { pending.delete(id); p.reject({ code: "cancel" }); });
+      };
+
+      $("fileBtn").onclick = () => $("fileInput").click();
+      $("fileInput").onchange = function (e) { const f = Array.from(e.target.files); e.target.value = ""; addFiles(f); };
+      $("camInput").onchange = function (e) { const f = Array.from(e.target.files); e.target.value = ""; addFiles(f, t("file.photo")); };
+      const drop = $("drop");
+      ["dragenter", "dragover"].forEach((ev) => drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add("over"); }));
+      ["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, function () { drop.classList.remove("over"); }));
+      drop.addEventListener("drop", function (e) { e.preventDefault(); addFiles(e.dataTransfer.files); });
+      // A file dropped anywhere else should not open in the tab
+      window.addEventListener("dragover", (e) => e.preventDefault());
+      window.addEventListener("drop", (e) => e.preventDefault());
+
+      // ---------- Camera ----------
+      // Phones and tablets use their camera app (better photos); computers use the webcam in a dialog
+      const coarse = window.matchMedia && matchMedia("(pointer: coarse)").matches;
+      let camStream = null;
+      $("camBtn").onclick = async function () {
+        if (coarse || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $("camInput").click(); return; }
+        showError("");
+        try {
+          camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 3840 }, height: { ideal: 2160 } }, audio: false });
+        } catch (e) { showError(t("err.camera")); return; }
+        const v = $("camVideo"); v.srcObject = camStream; v.play().catch(() => {});
+        openDlg($("camDlg"));
+      };
+      function stopCamera() { if (camStream) camStream.getTracks().forEach((tr) => tr.stop()); camStream = null; $("camVideo").srcObject = null; }
+      $("camDlg").addEventListener("close", stopCamera);
+      $("camClose").onclick = () => $("camDlg").close();
+      $("camShoot").onclick = function () {
+        const v = $("camVideo");
+        if (!v.videoWidth) return;
+        const c = document.createElement("canvas"); c.width = v.videoWidth; c.height = v.videoHeight;
+        c.getContext("2d").drawImage(v, 0, 0);
+        $("camDlg").close();
+        c.toBlob((b) => { if (b) addFiles([new File([b], "photo.jpg", { type: "image/jpeg" })], t("file.photo")); }, "image/jpeg", 0.92);
+      };
+
+      // ---------- Score display (OpenSheetMusicDisplay) and the timeline ----------
+      let osmd = null, osmdLoading = null;
+      function loadOsmd() {
+        if (window.opensheetmusicdisplay) return Promise.resolve();
+        osmdLoading = osmdLoading || new Promise(function (resolve, reject) {
+          const s = document.createElement("script"); s.src = "vendor/opensheetmusicdisplay.min.js";
+          s.onload = resolve; s.onerror = () => { osmdLoading = null; reject({ code: "render" }); };
+          document.head.appendChild(s);
+        });
+        return osmdLoading;
+      }
+      // steps: one entry per cursor position: { q (quarter notes from the start), x, y, h (position on the page), m (measure) }
+      // events: notes to play: [q, length in quarters, MIDI number, track key ("part:staff")]
+      // measures: [{ q, len, beats, beatType, m }] in the order they are played (a repeated measure comes
+      // again; m is its index in the score) · tracks: [{ key, name }], one per staff
+      const EMPTY_TIMELINE = () => ({ steps: [], events: [], endQ: 0, notes: 0, measures: [], tracks: [] });
+      let timeline = EMPTY_TIMELINE();
+      // The score as it is shown: the saved one, moved by the transposition
+      function shownXml() { return state.transpose && SM ? SM.transposeXml(state.xml, state.transpose) : state.xml; }
+      async function showCurrent() {
+        if (state.transpose) SM = SM || await importApp("score-model.mjs");
+        await showScore(shownXml());
+        staleScore = false;
+        renderTitle(); renderTranspose();
+      }
+      async function showScore(xml) {
+        await loadOsmd();
+        const box = $("score");
+        if (!osmd) {
+          osmd = new opensheetmusicdisplay.OpenSheetMusicDisplay(box, {
+            autoResize: false, backend: "svg", drawTitle: false, drawSubtitle: false, drawComposer: false, drawLyricist: false,
+            drawPartNames: false, drawMeasureNumbers: true, drawingParameters: "compacttight",
+            cursorsOptions: [{ type: 0, color: "#2563eb", alpha: 0, follow: false }],
+          });
+        }
+        try {
+          await osmd.load(xml);
+          // A little larger than OSMD's default on wide screens, smaller on phones
+          osmd.zoom = clamp(box.clientWidth / 820, 0.6, 1.25);
+          osmd.render();
+          lastWidth = box.clientWidth;
+        } catch (e) { throw { code: "render", message: String(e) }; }
+        $("empty").hidden = true;
+        buildTimeline();
+        if (!timeline.events.length) throw { code: "no-staff" };
+        setPosition(0);
+        drawLoop(); renderParts();
+        renderPlayer();
+      }
+      // Name of a staff: "Part 2 upper", "Soprano", "Notes" (only one staff) …
+      function staffName(p, staff, partCount, staves, name) {
+        if (partCount === 1 && staves === 1) return t("track.only");
+        const part = partCount > 1 ? (name && name.trim() ? name.trim().slice(0, 30) : t("track.part", { n: p + 1 })) : "";
+        const st = staves > 1 ? (staff === 1 ? t("track.upper") : staff === 2 ? t("track.lower") : String(staff)) : "";
+        return [part, st].filter(Boolean).join(" ") || t("track.part", { n: p + 1 });
+      }
+      function buildTimeline() {
+        const steps = [], events = [], cur = osmd.cursor;
+        const sheet = osmd.Sheet, insts = sheet.Instruments || [];
+        const keyOf = function (n) {
+          const st = n.ParentStaffEntry && n.ParentStaffEntry.ParentStaff, inst = st && st.ParentInstrument;
+          const p = Math.max(0, insts.indexOf(inst)), s = inst ? inst.Staves.indexOf(st) + 1 : 1;
+          return p + ":" + Math.max(1, s);
+        };
+        cur.show(); cur.reset();
+        const it = cur.Iterator;
+        const host = $("score").getBoundingClientRect();
+        const src = sheet.SourceMeasures || [];
+        let ts = { Numerator: 4, Denominator: 4 };
+        const sig = src.map(function (m) { ts = m.ActiveTimeSignature || ts; return { beats: ts.Numerator || 4, beatType: ts.Denominator || 4 }; });
+        const measures = [];
+        let guard = 0, notes = 0;
+        while (!it.EndReached && guard++ < 50000) {
+          const q = it.CurrentEnrolledTimestamp.RealValue * 4;
+          // The measure as it is played: OSMD follows the repeats and endings, so a measure can come again
+          const mi = it.CurrentMeasureIndex, sm = src[mi];
+          if (sm) {
+            const mq = q - (it.CurrentSourceTimestamp.RealValue - sm.AbsoluteTimestamp.RealValue) * 4;
+            const last = measures[measures.length - 1];
+            if (!last || last.m !== mi || Math.abs(last.q - mq) > 1e-6) {
+              measures.push({ q: mq, len: sm.Duration.RealValue * 4, beats: sig[mi].beats, beatType: sig[mi].beatType, m: mi });
+            }
+          }
+          const el = cur.cursorElement, r = el.getBoundingClientRect();
+          steps.push({ q: q, x: r.left - host.left + r.width / 2, y: r.top - host.top, h: r.height, bpm: it.CurrentBpm || 0, m: mi });
+          for (const ve of it.CurrentVoiceEntries) {
+            if (ve.IsGrace) continue;
+            for (const n of ve.Notes) {
+              if (n.isRest() || !n.Pitch || n.IsGraceNote) continue;
+              const tie = n.NoteTie;
+              if (tie && tie.StartNote !== n) continue; // the tied note is held, not played again
+              const len = tie ? tie.Notes.reduce((s, x) => s + x.Length.RealValue, 0) : n.Length.RealValue;
+              events.push([q, len * 4, n.halfTone + 12, keyOf(n)]);
+              notes++;
+            }
+          }
+          cur.next();
+        }
+        cur.reset(); cur.hide();
+        events.sort((a, b) => a[0] - b[0]);
+        const endQ = events.reduce((m, e) => Math.max(m, e[0] + e[1]), 0);
+        const tracks = [];
+        insts.forEach(function (inst, p) {
+          inst.Staves.forEach(function (st, i) { tracks.push({ key: p + ":" + (i + 1), name: staffName(p, i + 1, insts.length, inst.Staves.length, inst.Name) }); });
+        });
+        timeline = { steps: steps, events: events, endQ: endQ, notes: notes, measures: measures, tracks: tracks };
+      }
+      // Re-measure the cursor positions after the score is laid out again (window size changed)
+      let resizeTimer = null, lastWidth = 0;
+      window.addEventListener("resize", function () {
+        if (!osmd || !timeline.steps.length || mode === "edit") return;
+        const w = $("score").clientWidth;
+        if (Math.abs(w - lastWidth) < 8) return;
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(function () {
+          lastWidth = $("score").clientWidth;
+          const q = playing ? currentQ() : posQ, was = playing;
+          if (was) stop();
+          osmd.zoom = clamp(lastWidth / 820, 0.6, 1.25);
+          osmd.render(); buildTimeline(); setPosition(q); drawLoop();
+          if (was) start();
+        }, 250);
+      });
+
+      // ---------- Playhead (the cursor on the staff) ----------
+      const head = $("playhead");
+      let headStep = -1;
+      function stepAt(q) {
+        const s = timeline.steps;
+        let lo = 0, hi = s.length - 1, ans = 0;
+        while (lo <= hi) { const mid = (lo + hi) >> 1; if (s[mid].q <= q + 1e-6) { ans = mid; lo = mid + 1; } else hi = mid - 1; }
+        return ans;
+      }
+      // Glides from one note to the next on the same line, and jumps to the next line
+      function drawHead(q) {
+        const s = timeline.steps;
+        if (!s.length) { head.hidden = true; return; }
+        const i = stepAt(q), a = s[i], b = s[i + 1];
+        let x = a.x;
+        // (not across a jump of the repeats, e.g. from the end of a repeat over the 1st ending to the 2nd)
+        const jump = a.m != null && b && b.m !== a.m && b.m !== a.m + 1;
+        if (b && !jump && Math.abs(b.y - a.y) < 2 && b.x > a.x && b.q > a.q) x = a.x + (b.x - a.x) * clamp((q - a.q) / (b.q - a.q), 0, 1);
+        head.hidden = false;
+        head.style.height = a.h + "px";
+        head.style.transform = "translate(" + x.toFixed(1) + "px," + a.y.toFixed(1) + "px)";
+        if (i !== headStep) { headStep = i; if (playing) keepInView(a); }
+      }
+      // The page follows the cursor while playing, unless the reader scrolls (touch, wheel, keys, scroll bar):
+      // then it stays where they scrolled. It follows again when they bring the cursor's line back on screen
+      // (and leave it a moment), and when they press Play or tap a note.
+      let follow = true, userScrollT = 0;
+      function userScrolled() { userScrollT = performance.now(); if (playing) follow = false; }
+      function followAgain() { follow = true; userScrollT = 0; }
+      window.addEventListener("wheel", userScrolled, { passive: true });
+      // Not a drag on the tempo slider or the other controls
+      window.addEventListener("touchmove", function (e) { if (!(e.target.closest && e.target.closest("input, button, .ed-scroll"))) userScrolled(); }, { passive: true });
+      // (Space, Home and the up / down arrows are play, stop and tempo shortcuts)
+      window.addEventListener("keydown", function (e) { if (e.key === "PageUp" || e.key === "PageDown" || e.key === "End") userScrolled(); });
+      // A press on the page's scroll bar (outside the html element's client area)
+      window.addEventListener("pointerdown", function (e) { if (e.target === document.documentElement && e.clientX >= document.documentElement.clientWidth) userScrolled(); });
+      // The sticky player at the top of the screen: the bar on wide screens, the play / stop row on phones
+      const stickyPlayer = () => $("player").offsetHeight ? $("player") : $("playerBar");
+      function stickyBottom() {
+        const el = stickyPlayer();
+        return (parseFloat(getComputedStyle(el).top) || 0) + el.offsetHeight;
+      }
+      function keepInView(a) {
+        const r = $("score").getBoundingClientRect();
+        const top = r.top + a.y, bottom = top + a.h, pad = stickyBottom() + 24, vh = window.innerHeight;
+        if (!follow) {
+          // Back on screen (and not just scrolled): follow again from the next line
+          if (top >= pad - 4 && bottom <= vh - 4 && performance.now() - userScrollT > 1500) follow = true;
+          return;
+        }
+        if (top < pad || bottom > vh - 24) window.scrollBy({ top: top - pad - 40, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+        const wrap = $("scoreWrap");
+        if (a.x < wrap.scrollLeft + 20 || a.x > wrap.scrollLeft + wrap.clientWidth - 40) wrap.scrollLeft = a.x - 60;
+      }
+      // Phones: once a score has been read, scroll so that the play / stop row is at the top of the screen
+      const compactLayout = matchMedia("(max-width: 900px), (max-height: 520px)");
+      function scrollToPlayer() {
+        if (!compactLayout.matches) return;
+        requestAnimationFrame(function () {
+          const panel = $("playerBar").closest(".panel");
+          const y = panel.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle($("player")).top) || 0);
+          window.scrollTo({ top: Math.max(0, y), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+        });
+      }
+      // Click a note (or anywhere on a line) to move the cursor there (playing carries on from there).
+      // While choosing a loop, the click picks a measure instead.
+      $("score").addEventListener("click", function (e) {
+        if (busy || !timeline.steps.length) return;
+        const r = this.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+        let best = -1, bestD = Infinity;
+        timeline.steps.forEach(function (s, i) {
+          const dy = y < s.y ? s.y - y : (y > s.y + s.h ? y - s.y - s.h : 0);
+          const d = dy * 4 + Math.abs(x - s.x);
+          if (d < bestD) { bestD = d; best = i; }
+        });
+        if (best < 0 || bestD > 400) return;
+        const q = timeline.steps[best].q;
+        if (loopPick) { const ms = timeline.measures; if (ms.length) pickLoopMeasure(ms[measureAt(ms, q)].m); return; }
+        // Only move the cursor; while playing, carry on from there
+        if (playing) { stop(); setPosition(q); start(); } else setPosition(q);
+      });
+
+      // ---------- Loop (a range of measures, played over and over) ----------
+      // loop: { m1, m2 } first and last measure (0-based) · loopPick: choosing them on the score
+      let loop = null, loopPick = null;
+      function measureAt(ms, q) {
+        let lo = 0, hi = ms.length - 1;
+        if (hi < 0) return 0;
+        while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (ms[mid].q <= q + 1e-6) lo = mid; else hi = mid - 1; }
+        return lo;
+      }
+      // The loop in quarter notes, for the measures of what is played now: from the first time its first
+      // measure is played to the first time its last measure is played after that (with the repeats between)
+      function loopRange(src) {
+        src = src || playSrc;
+        const ms = src.measures || [];
+        if (!loop || !ms.length) return null;
+        const last = Math.max.apply(null, ms.map((x) => x.m));
+        const m1 = Math.min(loop.m1, last), m2 = Math.min(loop.m2, last);
+        const ai = Math.max(0, ms.findIndex((x) => x.m >= m1));
+        let bi = ms.findIndex((x, i) => i >= ai && x.m >= m2);
+        if (bi < 0) bi = ms.length - 1;
+        const a = ms[ai], b = ms[bi];
+        return { a: a.q, b: Math.min(b.q + b.len, src.endQ || b.q + b.len) };
+      }
+      function pickLoopMeasure(m) {
+        if (loopPick.first < 0) { loopPick.first = m; drawLoop(); renderLoop(); return; }
+        loop = { m1: Math.min(loopPick.first, m), m2: Math.max(loopPick.first, m) };
+        loopPick = null;
+        // Start the loop from its beginning (when playing, the loop takes over at its end)
+        if (!playing) setPosition(loop ? loopRange(timeline).a : 0);
+        drawLoop(); renderLoop();
+      }
+      function clearLoop() {
+        loop = null; loopPick = null; loopWrapped = false;
+        drawLoop(); renderLoop();
+      }
+      $("loopBtn").onclick = function () {
+        if (loop || loopPick) clearLoop();
+        else { loopPick = { first: -1 }; renderLoop(); }
+      };
+      function renderLoop() {
+        const b = $("loopBtn"), label = b.querySelector("span");
+        b.setAttribute("aria-pressed", !!loop);
+        b.classList.toggle("picking", !!loopPick);
+        label.textContent = loopPick ? t(loopPick.first < 0 ? "loop.pick1" : "loop.pick2")
+          : loop ? (loop.m1 === loop.m2 ? t("loop.one", { a: loop.m1 + 1 }) : t("loop.range", { a: loop.m1 + 1, b: loop.m2 + 1 })) : t("loop");
+        $("loopInfo").textContent = loopPick ? t("loop.hint") : "";
+      }
+      // Shade the measures of the loop on the score (OSMD's layout units are 10 px at zoom 1)
+      function drawLoop() {
+        const box = $("score");
+        box.querySelectorAll(".loop-box").forEach((el) => el.remove());
+        const range = loop ? [loop.m1, loop.m2] : loopPick && loopPick.first >= 0 ? [loopPick.first, loopPick.first] : null;
+        if (!range || !osmd || !osmd.GraphicSheet || mode === "edit") return;
+        const svg = box.querySelector("svg");
+        if (!svg) return;
+        const host = box.getBoundingClientRect(), sr = svg.getBoundingClientRect();
+        const unit = 10 * osmd.zoom, ox = sr.left - host.left, oy = sr.top - host.top;
+        const list = osmd.GraphicSheet.MeasureList || [];
+        const rows = [];
+        for (let m = range[0]; m <= range[1] && m < list.length; m++) {
+          let x1 = Infinity, x2 = -Infinity, y1 = Infinity, y2 = -Infinity;
+          (list[m] || []).forEach(function (gm) {
+            if (!gm || !gm.PositionAndShape) return;
+            const ps = gm.PositionAndShape, p = ps.AbsolutePosition;
+            x1 = Math.min(x1, p.x + ps.BorderLeft); x2 = Math.max(x2, p.x + ps.BorderRight);
+            y1 = Math.min(y1, p.y + ps.BorderTop); y2 = Math.max(y2, p.y + ps.BorderBottom);
+          });
+          if (!isFinite(x1)) continue;
+          // Measures on the same line make one box
+          const last = rows[rows.length - 1];
+          if (last && Math.abs(last.y1 - y1) < 1 && x1 <= last.x2 + 1) { last.x2 = Math.max(last.x2, x2); last.y2 = Math.max(last.y2, y2); }
+          else rows.push({ x1: x1, x2: x2, y1: y1, y2: y2 });
+        }
+        rows.forEach(function (r) {
+          const d = document.createElement("div");
+          d.className = "loop-box";
+          d.style.left = (ox + r.x1 * unit) + "px"; d.style.top = (oy + r.y1 * unit - 6) + "px";
+          d.style.width = ((r.x2 - r.x1) * unit) + "px"; d.style.height = ((r.y2 - r.y1) * unit + 12) + "px";
+          box.appendChild(d);
+        });
+      }
+
+      // ---------- Sound (Web Audio API, a simple piano-like synthesizer) ----------
+      // bus: one gain node per playback, so Stop can silence the notes already scheduled
+      let ctx = null, master = null, bus = null, ctxStale = false;
+      // The cursor follows the audio clock (ctx.currentTime), so a stopped context freezes both the
+      // sound and the cursor. Safari on iPhone / iPad puts the context in "interrupted" when another
+      // app takes the audio (e.g. the camera opened to photograph the next score), and it may not
+      // come back with resume(): make a new one then (this runs from a tap, so it is allowed to start).
+      function ensureCtx() {
+        if (ctx && (ctxStale || ctx.state === "interrupted" || ctx.state === "closed")) {
+          const old = ctx; ctx = null; master = null; bus = null; ctxStale = false;
+          try { old.close().catch(() => {}); } catch (e) {}
+        }
+        if (!ctx) {
+          const c = ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 6;
+          master = ctx.createGain(); master.gain.value = 0.7;
+          master.connect(comp); comp.connect(ctx.destination);
+          // Interrupted while playing (a call, another app): stop, so Play starts again with a working clock
+          c.onstatechange = function () { if (c === ctx && playing && c.state === "interrupted") stop(); };
+        }
+        if (ctx.state !== "running") { try { ctx.resume().catch(() => {}); } catch (e) {} }
+      }
+      // One note on any audio context (also used to render the MP3)
+      function voice(ac, dest, midi, t0, dur, vol) {
+        const f = 440 * Math.pow(2, (midi - 69) / 12);
+        const g = ac.createGain(), lp = ac.createBiquadFilter();
+        lp.type = "lowpass"; lp.frequency.setValueAtTime(Math.min(9000, f * 8), t0); lp.frequency.exponentialRampToValueAtTime(Math.max(400, f * 2), t0 + 0.6);
+        const peak = 0.22 * Math.pow(440 / Math.max(f, 110), 0.25) * (vol == null ? 1 : vol); // keep low notes from sounding weak
+        const end = t0 + Math.max(0.12, dur);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(peak, t0 + 0.008);
+        g.gain.exponentialRampToValueAtTime(peak * 0.35, t0 + 0.35);
+        g.gain.setTargetAtTime(peak * 0.2, t0 + 0.35, 0.8);
+        g.gain.setTargetAtTime(0.0001, end, 0.08);
+        lp.connect(g); g.connect(dest);
+        [["triangle", 1, 1], ["sine", 2, 0.35], ["sine", 3, 0.12]].forEach(function (o) {
+          const osc = ac.createOscillator(), og = ac.createGain();
+          osc.type = o[0]; osc.frequency.value = f * o[1]; og.gain.value = o[2];
+          osc.connect(og); og.connect(lp); osc.start(t0); osc.stop(end + 0.6);
+        });
+      }
+      function playNote(midi, t0, dur, vol) { voice(ctx, bus || master, midi, t0, dur, vol); }
+      // Metronome click: higher on the first beat of the measure
+      function click(t0, accent) {
+        const osc = ctx.createOscillator(), g = ctx.createGain();
+        osc.type = "square"; osc.frequency.value = accent ? 1760 : 1175;
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(accent ? 0.16 : 0.1, t0 + 0.002);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.05);
+        osc.connect(g); g.connect(bus || master); osc.start(t0); osc.stop(t0 + 0.06);
+      }
+
+      // ---------- Parts (louder / normal / muted, per staff) ----------
+      // partModes[key]: "solo" (the others are played softly), "mute", or normal (missing)
+      let partModes = {};
+      const PART_ORDER = ["normal", "solo", "mute"];
+      function gainOf(key) {
+        const m = partModes[key] || "normal";
+        if (m === "mute") return 0;
+        const anySolo = Object.keys(partModes).some((k) => partModes[k] === "solo");
+        return anySolo && m !== "solo" ? 0.22 : 1;
+      }
+      function renderParts() {
+        const list = $("partsList"), tracks = (mode === "edit" && model ? source() : timeline).tracks || [];
+        list.textContent = "";
+        $("partsGrp").hidden = tracks.length < 2;
+        tracks.forEach(function (tr) {
+          const m = partModes[tr.key] || "normal";
+          const b = document.createElement("button");
+          b.type = "button"; b.className = "chip part"; b.dataset.mode = m;
+          b.setAttribute("aria-label", t("part.aria", { name: tr.name, state: t("part." + m) }));
+          b.textContent = tr.name;
+          if (m !== "normal") { const st = document.createElement("span"); st.className = "st"; st.textContent = "· " + t("part." + m); b.appendChild(st); }
+          b.onclick = function () {
+            partModes[tr.key] = PART_ORDER[(PART_ORDER.indexOf(m) + 1) % PART_ORDER.length];
+            if (partModes[tr.key] === "normal") delete partModes[tr.key];
+            renderParts();
+          };
+          list.appendChild(b);
+        });
+      }
+
+      // ---------- Edit mode (score-model.mjs + editor.mjs) ----------
+      // The notes are edited as boxes on a piano roll. Going back to Score (or saving) turns them
+      // back into MusicXML and draws the score again. The editor shows (and plays) the notes as
+      // written, before the transposition.
+      let mode = "score", SM = null, model = null, modelXml = null, editor = null, dirty = false, staleScore = false;
+      function trackName(i) {
+        const tr = model.tracks[i], part = model.parts[tr.part];
+        return staffName(tr.part, tr.staff, model.parts.length, part.staves, "");
+      }
+      function preview(midi) { try { ensureCtx(); playNote(midi, ctx.currentTime + 0.01, 0.3); } catch (e) {} }
+      function onModelChange() {
+        dirty = true;
+        state.notes = model.notes.length;
+        // Playing while editing: play the edited notes from the current position on
+        if (playing && mode === "edit") {
+          const q = currentQ(); playSrc = source();
+          evIdx = firstAt(playSrc.events, q); beatIdx = firstBeat(q);
+        }
+        renderPlayer();
+      }
+      // render: false while the editor is shown (the score is drawn when going back to it)
+      async function commitEdits(render) {
+        if (!dirty || !model) return;
+        const xml = SM.buildXml(model, modelXml, state.tempoSource !== "none" ? state.scoreBpm : null);
+        dirty = false;
+        state.xml = xml; modelXml = xml;
+        model.measures.forEach((m, i) => { m.src = i; });
+        state.notes = model.notes.length; saveState();
+        if (render === false) staleScore = true;
+        else await showCurrent();
+      }
+      function resetEditor() {
+        if (editor) editor.destroy();
+        editor = null; model = null; modelXml = null; dirty = false;
+        if (mode === "edit") showMode("score");
+      }
+      function showMode(m) {
+        mode = m;
+        $("scoreWrap").hidden = m === "edit"; $("editWrap").hidden = m !== "edit"; $("keys").hidden = m === "edit";
+        $("pageWarn").hidden = m === "edit" || !$("pageWarn").textContent;
+        playSrc = source(); posQ = 0;
+        renderPlayer();
+      }
+      async function setMode(m) {
+        if (m === mode || busy || !state.xml) return;
+        stop(); clearLoop();
+        if (m === "edit") {
+          SM = SM || await importApp("score-model.mjs");
+          if (!model || modelXml !== state.xml) {
+            if (editor) { editor.destroy(); editor = null; }
+            modelXml = state.xml; model = SM.parseScore(state.xml); dirty = false;
+          }
+          showMode("edit");
+          if (!editor) {
+            const E = await importApp("editor.mjs");
+            // The editor shows and plays the notes transposed (the model keeps them as written).
+            // Taps on the player keep a selected measure (Play starts from it)
+            editor = E.createEditor($("editWrap"), { model: model, t: t, trackName: trackName, preview: preview, onChange: onModelChange, transpose: state.transpose || 0, keepSelectionIn: "#playerBar" });
+          } else editor.setTranspose(state.transpose || 0);
+          editor.focus();
+        } else {
+          showMode("score");
+          try { if (dirty) await commitEdits(); else if (staleScore) await showCurrent(); } catch (e) { showError(t("err.render")); console.error(e); }
+          setPosition(0);
+        }
+        renderParts();
+      }
+      $("modeScore").onclick = () => setMode("score");
+      $("modeEdit").onclick = () => setMode("edit");
+
+      // ---------- Player ----------
+      // Notes are scheduled on the audio clock a little ahead, in quarter notes, so the tempo can change at any time
+      let playing = false, posQ = 0, timer = null, raf = 0, wake = null;
+      let schedQ = 0, schedT = 0, evIdx = 0, beatIdx = 0, startQ = 0, loopWrapped = false;
+      let metronome = false, countIn = false, beats = [], countBeats = [], countIdx = 0;
+      // Watchdog: the audio clock at the last tick, and when it last moved (performance.now())
+      let clockT = 0, clockMoved = 0;
+      // What is played: the score's timeline, or (in Edit) the notes being edited, moved by the transposition
+      let playSrc = timeline;
+      function source() {
+        if (!(mode === "edit" && model)) return timeline;
+        const keys = model.tracks.map((tr) => tr.part + ":" + tr.staff), tr = state.transpose || 0;
+        return {
+          events: SM.modelEvents(model).map((e) => [e[0], e[1], e[2] + tr, keys[e[3]]]),
+          endQ: SM.modelEnd(model) / SM.PPQ,
+          measures: model.measures.map((m, i) => ({ q: m.start / SM.PPQ, len: m.len / SM.PPQ, beats: m.beats, beatType: m.beatType, m: i })),
+          tracks: model.tracks.map((tr, i) => ({ key: keys[i], name: trackName(i) })),
+        };
+      }
+      const bpm = () => state.bpm;
+      const firstAt = (ev, q) => { const i = ev.findIndex((e) => e[0] >= q - 1e-6); return i < 0 ? ev.length : i; };
+      // The beat in quarter notes: the dotted quarter in 6/8, 9/8, 12/8, otherwise the bottom number of the time signature
+      const beatLen = (m) => (m.beatType === 8 && m.beats % 3 === 0 && m.beats > 3 ? 1.5 : 4 / (m.beatType || 4));
+      function buildBeats(ms) {
+        const out = [];
+        ms.forEach(function (m) {
+          const u = beatLen(m);
+          for (let k = 0; m.q + k * u < m.q + m.len - 1e-6; k++) out.push({ q: m.q + k * u, accent: k === 0 });
+        });
+        return out;
+      }
+      function firstBeat(q) { const i = beats.findIndex((b) => b.q >= q - 1e-6); return i < 0 ? beats.length : i; }
+      function currentQ() {
+        if (!playing) return posQ;
+        let q = schedQ - Math.max(0, schedT - ctx.currentTime) * bpm() / 60;
+        const lr = loopRange();
+        if (lr && loopWrapped && q < lr.a) q += lr.b - lr.a;   // the clock has already gone round the loop
+        return Math.max(q, loopWrapped ? -Infinity : startQ); // during the count-in, stay on the first note
+      }
+      function tick() {
+        if (!playing) return;
+        // The audio clock has not moved for 2 s (the context never really started): stop, and use a
+        // new context on the next Play
+        const now = performance.now();
+        if (ctx.currentTime !== clockT) { clockT = ctx.currentTime; clockMoved = now; }
+        else if (now - clockMoved > 2000) { ctxStale = true; stop(); return; }
+        const ev = playSrc.events, horizon = ctx.currentTime + 0.15;
+        let guard = 0;
+        while (schedT < horizon && guard++ < 1000) {
+          const lr = loopRange(), endQ = lr ? lr.b : playSrc.endQ + 0.01;
+          if (schedQ >= endQ - 1e-9) {
+            if (!lr) break;
+            // Round the loop
+            schedQ = lr.a; posQ = lr.a; loopWrapped = true;
+            evIdx = firstAt(ev, lr.a); beatIdx = firstBeat(lr.a);
+            continue;
+          }
+          const b = bpm(), nextQ = Math.min(endQ, schedQ + Math.max(0.01, Math.min(0.25, (horizon - schedT) * b / 60)));
+          const at = (q) => schedT + (q - schedQ) * 60 / b;
+          while (countIdx < countBeats.length && countBeats[countIdx].q < nextQ) { const c = countBeats[countIdx++]; if (c.q >= schedQ - 1e-6) click(at(c.q), c.accent); }
+          while (beatIdx < beats.length && beats[beatIdx].q < nextQ) { const c = beats[beatIdx++]; if (metronome && c.q >= posQ - 1e-6) click(at(c.q), c.accent); }
+          while (evIdx < ev.length && ev[evIdx][0] < nextQ) {
+            const e = ev[evIdx], g = gainOf(e[3]);
+            const len = lr ? Math.min(e[1], lr.b - e[0]) : e[1];
+            if (e[0] >= posQ - 1e-6 && g > 0) playNote(e[2], at(e[0]), len * 60 / b * 0.96, g);
+            evIdx++;
+          }
+          schedT += (nextQ - schedQ) * 60 / b; schedQ = nextQ;
+        }
+        if (!loopRange() && schedQ >= playSrc.endQ + 0.01 && ctx.currentTime > schedT) { stop(); setPosition(0); }
+      }
+      function frame() {
+        if (!playing) return;
+        if (mode === "edit" && editor) editor.setPlayhead(currentQ(), true); else drawHead(currentQ());
+        raf = requestAnimationFrame(frame);
+      }
+      function start() {
+        playSrc = source();
+        if (!playSrc.events.length || busy) return;
+        ensureCtx();
+        if (mode === "edit" && editor && editor.positionQ() != null) posQ = editor.positionQ();
+        if (posQ >= playSrc.endQ - 1e-6) posQ = 0;
+        const lr = loopRange();
+        if (lr && (posQ < lr.a - 1e-6 || posQ >= lr.b - 1e-6)) posQ = lr.a;
+        playing = true; loopWrapped = false; startQ = posQ; followAgain();
+        bus = ctx.createGain(); bus.connect(master);
+        beats = buildBeats(playSrc.measures || []); beatIdx = firstBeat(posQ);
+        // Count-in: one measure of clicks (in the time signature where playing starts) before the first note
+        countBeats = []; countIdx = 0;
+        if (countIn && playSrc.measures && playSrc.measures.length) {
+          const m = playSrc.measures[measureAt(playSrc.measures, posQ)], u = beatLen(m), n = Math.max(1, Math.round(m.len / u));
+          for (let k = n; k >= 1; k--) countBeats.push({ q: posQ - k * u, accent: k === n });
+        }
+        schedQ = countBeats.length ? countBeats[0].q : posQ; schedT = ctx.currentTime + 0.06;
+        clockT = ctx.currentTime; clockMoved = performance.now();
+        evIdx = firstAt(playSrc.events, posQ);
+        tick(); timer = setInterval(tick, 25);
+        raf = requestAnimationFrame(frame);
+        if (window.smpPlaying) window.smpPlaying(true);
+        try { if (navigator.wakeLock) navigator.wakeLock.request("screen").then((w) => { wake = w; }).catch(() => {}); } catch (e) {}
+        renderPlayer();
+      }
+      // Pause: stops the sound and keeps the position (Play carries on from there)
+      function stop() {
+        if (!playing) return;
+        posQ = currentQ();
+        playing = false; clearInterval(timer); cancelAnimationFrame(raf);
+        if (window.smpPlaying) window.smpPlaying(false);
+        // Silence the notes that are already scheduled
+        const old = bus; bus = null;
+        if (old) { old.gain.setTargetAtTime(0, ctx.currentTime, 0.02); setTimeout(() => { try { old.disconnect(); } catch (e) {} }, 400); }
+        try { if (wake) wake.release(); } catch (e) {} wake = null;
+        // Snap the cursor to the note it stopped on
+        if (mode === "edit") { if (editor) editor.setPlayhead(posQ); }
+        else { const s = timeline.steps[stepAt(posQ)]; if (s) { posQ = s.q; drawHead(posQ); } }
+        renderPlayer();
+      }
+      // Stop (■): stops and goes back to the beginning (of the loop, when there is one)
+      function stopToStart() {
+        stop();
+        const lr = loopRange();
+        setPosition(lr ? lr.a : 0);
+        if (mode === "edit" && editor && !lr) editor.setPlayhead(null);
+        renderPlayer();
+      }
+      function setPosition(q) {
+        posQ = clamp(q, 0, source().endQ); headStep = -1;
+        if (mode === "edit") { if (editor) editor.setPlayhead(posQ ? posQ : null); } else drawHead(posQ);
+      }
+
+      // ---------- Player UI ----------
+      const ICON_PLAY = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.2v11.6l9.8-5.8z" fill="currentColor"></path></svg>';
+      const ICON_PAUSE = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2.5" width="3.6" height="11" rx="1" fill="currentColor"></rect><rect x="9.4" y="2.5" width="3.6" height="11" rx="1" fill="currentColor"></rect></svg>';
+      function renderPlayer() {
+        const ready = mode === "edit" ? !!(model && model.notes.length) : timeline.events.length > 0;
+        $("playBtn").disabled = !ready || busy; $("stopBtn").disabled = !ready || busy;
+        $("clearBtn").disabled = !state.xml || busy;
+        ["actShare", "actMp3", "actMidi", "actXml"].forEach((id) => { $(id).disabled = !state.xml || busy || exporting; });
+        $("loopBtn").disabled = !ready || busy || mode === "edit";
+        $("modeEdit").disabled = !state.xml || busy || !timeline.events.length;
+        $("modeScore").setAttribute("aria-pressed", mode === "score"); $("modeEdit").setAttribute("aria-pressed", mode === "edit");
+        $("playBtn").innerHTML = playing ? ICON_PAUSE : ICON_PLAY;
+        $("playBtn").setAttribute("aria-label", t(playing ? "pause" : "play"));
+        $("playBtn").title = t(playing ? "pause" : "play");
+        $("stopBtn").title = t("stop");
+        $("metroBtn").setAttribute("aria-pressed", metronome);
+        $("countBtn").setAttribute("aria-pressed", countIn);
+        $("trDown").disabled = $("trUp").disabled = !state.xml || busy;
+        renderTempo();
+      }
+      function renderTempo() {
+        if (document.activeElement !== $("bpmInput")) $("bpmInput").value = state.bpm;
+        $("bpmSlider").value = state.bpm;
+      }
+      function setBpm(v) {
+        state.bpm = clamp(Math.round(v), 20, 300);
+        // While playing, keep the cursor where it is: re-anchor the clock at the current position
+        if (playing) {
+          const q = currentQ(); schedQ = q; schedT = ctx.currentTime;
+          evIdx = firstAt(playSrc.events, q); beatIdx = firstBeat(q); countIdx = countBeats.length;
+          posQ = Math.min(posQ, q);
+        }
+        renderTempo(); saveState();
+      }
+      $("playBtn").onclick = () => (playing ? stop() : start());
+      $("stopBtn").onclick = stopToStart;
+      $("metroBtn").onclick = () => { metronome = !metronome; renderPlayer(); };
+      $("countBtn").onclick = () => { countIn = !countIn; renderPlayer(); };
+      document.querySelectorAll("[data-bpm]").forEach((b) => { b.onclick = () => setBpm(state.bpm + +b.dataset.bpm); });
+      $("bpmSlider").oninput = (e) => setBpm(+e.target.value);
+      $("bpmInput").onchange = (e) => { const v = +e.target.value; if (v) setBpm(v); else renderTempo(); };
+      $("bpmInput").onblur = () => renderTempo();
+      $("bpmInput").onkeydown = (e) => { if (e.key === "Enter") e.target.blur(); };
+
+      // ---------- Title ----------
+      function renderTitle() {
+        $("titleRow").hidden = !state.xml;
+        $("actions").hidden = !state.xml;
+        if (document.activeElement !== $("titleInput")) $("titleInput").value = state.title || "";
+      }
+      $("titleInput").onchange = function () {
+        state.title = this.value.trim().slice(0, 200) || defaultTitle(state.created);
+        this.value = state.title;
+        saveState();
+      };
+      $("titleInput").onkeydown = (e) => { if (e.key === "Enter") e.target.blur(); else if (e.key === "Escape") { e.target.value = state.title; e.target.blur(); } };
+
+      // ---------- Transposition ----------
+      function renderTranspose() {
+        const n = state.transpose || 0;
+        $("trVal").textContent = t("tr.val", { n: (n > 0 ? "+" : n < 0 ? "−" : "±") + Math.abs(n) });
+      }
+      async function setTranspose(n) {
+        n = clamp(Math.round(n), -12, 12);
+        if (busy || !state.xml || n === state.transpose) return;
+        const was = playing, q = playing ? currentQ() : posQ;
+        stop();
+        state.transpose = n; saveState(); renderTranspose();
+        if (mode === "edit") {
+          staleScore = true;
+          if (editor) editor.setTranspose(n);
+          playSrc = source();
+          if (was) { posQ = q; start(); }
+          return;
+        }
+        busy = true;
+        try { await showCurrent(); setPosition(q); }
+        catch (e) { showError(t("err.render")); console.error(e); }
+        finally { busy = false; renderPlayer(); }
+        if (was) start();
+      }
+      $("trDown").onclick = () => setTranspose(state.transpose - 1);
+      $("trUp").onclick = () => setTranspose(state.transpose + 1);
+
+      // ---------- Save / share under the score (MusicXML, MIDI, MP3) ----------
+      let exporting = false, exportCancelled = false;
+      const fileBase = () => (state.title || state.name || "score").replace(/\.[^.]+$/, "").replace(/[\\/:*?"<>|]+/g, "_").trim().slice(0, 80) || "score";
+      function download(blob, name) {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = name; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      }
+      // The score as shown (transposed), with its title, as a MusicXML file
+      async function exportXml() {
+        await commitEdits(mode !== "edit");
+        SM = SM || await importApp("score-model.mjs");
+        return SM.withTitle(shownXml(), state.title);
+      }
+      // The notes as they are heard: the score (transposed), or in Edit the edited notes (source() transposes them)
+      async function exportNotes() {
+        if (mode === "edit" && model) return source();
+        if (staleScore) await showCurrent();
+        return timeline;
+      }
+      $("actXml").onclick = async function () {
+        if (!state.xml) return;
+        download(new Blob([await exportXml()], { type: "application/vnd.recordare.musicxml+xml" }), fileBase() + ".musicxml");
+        track("ppp_export", { type: "musicxml", result: "ok" });
+      };
+      $("actMidi").onclick = async function () {
+        if (!state.xml) return;
+        const X = await importApp("export.mjs");
+        const s = await exportNotes(), m0 = s.measures && s.measures[0];
+        const bytes = X.midiFile({ events: s.events, tracks: s.tracks, bpm: state.bpm, timeSig: m0 ? [m0.beats, m0.beatType] : null, title: state.title });
+        download(new Blob([bytes], { type: "audio/midi" }), fileBase() + ".mid");
+        track("ppp_export", { type: "midi", result: "ok" });
+      };
+      let lameLoading = null;
+      function loadLame() {
+        if (window.lamejs) return Promise.resolve(window.lamejs);
+        lameLoading = lameLoading || new Promise(function (resolve, reject) {
+          const s = document.createElement("script"); s.src = "vendor/lame.min.js";
+          s.onload = () => resolve(window.lamejs); s.onerror = () => { lameLoading = null; reject(new Error("lame.min.js")); };
+          document.head.appendChild(s);
+        });
+        return lameLoading;
+      }
+      $("actMp3").onclick = async function () {
+        if (!state.xml || exporting || busy) return;
+        exporting = true; exportCancelled = false; renderPlayer();
+        showError("");
+        showStatus(t("st.mp3"), { ratio: 0, num: "0%", cancel: true });
+        try {
+          const [X, lame] = await Promise.all([importApp("export.mjs"), loadLame()]);
+          const s = await exportNotes();
+          const blob = await X.renderMp3({
+            events: s.events, endQ: s.endQ, bpm: state.bpm, gainOf: gainOf, voice: voice, lame: lame,
+            onProgress: (r) => { if (!exportCancelled) showStatus(t("st.mp3"), { ratio: r, num: Math.floor(r * 100) + "%", cancel: true }); },
+            isCancelled: () => exportCancelled,
+          });
+          if (blob) { download(blob, fileBase() + ".mp3"); showStatus(t("st.mp3.done"), { bar: false }); }
+          else hideStatus();
+          track("ppp_export", { type: "mp3", result: blob ? "ok" : "cancel" });
+        } catch (e) {
+          hideStatus(); console.error(e);
+          track("ppp_export", { type: "mp3", result: "error" });
+          showError(t("err.mp3", { msg: String((e && e.message) || e).slice(0, 120) }));
+        } finally { exporting = false; renderPlayer(); }
+      };
+      // Share: the app's link and the MusicXML file (when the browser can attach it); otherwise the file is
+      // saved and the link is shared (or copied) on its own
+      const appUrl = () => new URL(lang === "ja" ? "ja/" : "./", document.baseURI).href;
+      $("actShare").onclick = async function () {
+        if (!state.xml) return;
+        const xml = await exportXml(), name = fileBase() + ".musicxml", url = appUrl();
+        const text = t("share.text", { title: state.title });
+        let file = null;
+        if (navigator.canShare) {
+          for (const type of ["application/vnd.recordare.musicxml+xml", "application/xml", "text/xml"]) {
+            const f = new File([xml], name, { type: type });
+            try { if (navigator.canShare({ files: [f] })) { file = f; break; } } catch (e) {}
+          }
+        }
+        try {
+          if (file) { await navigator.share({ title: state.title, text: text, url: url, files: [file] }); track("ppp_export", { type: "share", result: "file" }); return; }
+          download(new Blob([xml], { type: "application/vnd.recordare.musicxml+xml" }), name);
+          if (navigator.share) { showStatus(t("share.saved"), { bar: false }); await navigator.share({ title: state.title, text: text, url: url }); track("ppp_export", { type: "share", result: "link" }); }
+          else { await navigator.clipboard.writeText(text + "\n" + url); showStatus(t("share.copied"), { bar: false }); track("ppp_export", { type: "share", result: "copied" }); }
+        } catch (e) {
+          track("ppp_export", { type: "share", result: e && e.name === "AbortError" ? "cancel" : "error" });
+          if (!e || e.name !== "AbortError") { console.error(e); showStatus(t("share.saved"), { bar: false }); }
+        }
+      };
+
+      // Tap feedback: buttons that don't stay on get .is-pressed for at least 150 ms
+      const PRESSABLE = ".chip:not([aria-pressed]), .play, .big, .primary, #settingsBtn";
+      document.addEventListener("pointerdown", function (e) {
+        const el = e.target.closest && e.target.closest(PRESSABLE);
+        if (!el || el.disabled || e.button > 0) return;
+        const t0 = performance.now();
+        el.classList.add("is-pressed");
+        const release = function () {
+          document.removeEventListener("pointerup", release); document.removeEventListener("pointercancel", release);
+          setTimeout(() => el.classList.remove("is-pressed"), Math.max(0, 150 - (performance.now() - t0)));
+        };
+        document.addEventListener("pointerup", release); document.addEventListener("pointercancel", release);
+      });
+
+      // Keyboard shortcuts (not while typing, or while a menu or dialog is open)
+      document.addEventListener("keydown", function (e) {
+        const el = e.target, tag = el && el.tagName;
+        if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+        if (!$("settingsMenu").hidden || document.querySelector("dialog[open]")) return;
+        if ((tag === "INPUT" && el.type !== "range") || tag === "SELECT" || tag === "TEXTAREA") return;
+        if (e.key === " ") { if (tag === "BUTTON") return; e.preventDefault(); if (playing) stop(); else start(); }
+        else if (tag === "INPUT") return;
+        else if (e.key === "Home") { e.preventDefault(); if (!$("stopBtn").disabled) stopToStart(); }
+        else if (e.key === "ArrowUp") { e.preventDefault(); setBpm(state.bpm + (e.shiftKey ? 5 : 1)); }
+        else if (e.key === "ArrowDown") { e.preventDefault(); setBpm(state.bpm - (e.shiftKey ? 5 : 1)); }
+      });
+
+      // ---------- Settings (gear) menu: How to use / Guides (a link to the articles) / Privacy / About ----------
+      const settingsBtn = $("settingsBtn"), settingsMenu = $("settingsMenu");
+      const helpDlg = $("helpDlg"), privacyDlg = $("privacyDlg"), aboutDlg = $("aboutDlg");
+      function closeMenu(returnFocus) {
+        if (settingsMenu.hidden) return;
+        settingsMenu.hidden = true; settingsBtn.setAttribute("aria-expanded", "false");
+        if (returnFocus) settingsBtn.focus();
+      }
+      function openMenu() {
+        const r = settingsBtn.getBoundingClientRect();
+        settingsMenu.style.top = r.bottom + 6 + "px";
+        settingsMenu.style.right = Math.max(8, document.documentElement.clientWidth - r.right) + "px";
+        settingsMenu.hidden = false; settingsBtn.setAttribute("aria-expanded", "true");
+        $("menuHelp").focus();
+      }
+      settingsBtn.addEventListener("click", function () { if (settingsMenu.hidden) openMenu(); else closeMenu(true); });
+      document.addEventListener("click", function (e) {
+        if (!settingsMenu.hidden && !settingsMenu.contains(e.target) && !settingsBtn.contains(e.target)) closeMenu(false);
+      });
+      document.addEventListener("keydown", function (e) {
+        if (settingsMenu.hidden) return;
+        if (e.key === "Escape") { closeMenu(true); return; }
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+          e.preventDefault();
+          const items = Array.prototype.slice.call(settingsMenu.querySelectorAll('[role="menuitem"]'));
+          const i = items.indexOf(document.activeElement);
+          items[e.key === "ArrowDown" ? (i + 1) % items.length : (i - 1 + items.length) % items.length].focus();
+        }
+      }, true);
+      window.addEventListener("resize", function () { closeMenu(false); });
+
+      let licenseLoaded = false;
+      async function loadLicenses() {
+        if (licenseLoaded) return;
+        const el = $("licenseText");
+        el.textContent = t("loading");
+        try {
+          const res = await fetch("THIRD_PARTY_LICENSES.md");
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          el.textContent = (await res.text()).replace(/<!--[\s\S]*?-->\n?/g, "");
+          licenseLoaded = true;
+        } catch (e) { el.textContent = t("err.license"); }
+      }
+      // Focus the dialog itself, not its first link, so no link looks selected on open
+      let opener = null;
+      function openDlg(dlg) {
+        if (typeof dlg.showModal !== "function") return;
+        opener = document.activeElement;
+        dlg.showModal(); dlg.focus();
+      }
+      $("menuHelp").addEventListener("click", function () { closeMenu(false); openDlg(helpDlg); opener = settingsBtn; });
+      $("menuPrivacy").addEventListener("click", function () { closeMenu(false); openDlg(privacyDlg); opener = settingsBtn; });
+      $("menuAbout").addEventListener("click", function () { closeMenu(false); loadLicenses(); openDlg(aboutDlg); opener = settingsBtn; });
+      [[helpDlg, "helpClose"], [privacyDlg, "privacyClose"], [aboutDlg, "aboutClose"], [$("camDlg"), null], [$("previewDlg"), "previewClose"]].forEach(function (pair) {
+        const dlg = pair[0];
+        if (pair[1]) $(pair[1]).addEventListener("click", function () { dlg.close(); });
+        dlg.addEventListener("close", function () { if (opener && opener.focus) opener.focus(); opener = null; });
+        dlg.addEventListener("click", function (e) {
+          const r = dlg.getBoundingClientRect();
+          if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dlg.close();
+        });
+      });
+
+      // ---------- Start ----------
+      applyI18n();
+      renderPlayer();
+      if (!supported) { $("firstNote").hidden = true; showError(t("err.unsupported")); }
+      // The engine is already downloaded: the first-time note is not needed
+      if (self.caches) caches.has("partpracticeplayer-engine-v3").then((has) => { if (has) $("firstNote").hidden = true; }).catch(() => {});
+      function showFileCard() {
+        $("fileCard").hidden = !state.xml; $("fileName").textContent = state.name || state.title; $("fileSub").textContent = t("file.saved", { n: state.notes });
+        $("thumb").removeAttribute("src"); $("thumb").hidden = true;
+      }
+      renderTitle(); renderTranspose(); renderLoop();
+      if (state.xml) {
+        showFileCard();
+        showCurrent().catch(function () { state = Object.assign({}, EMPTY); saveState(); renderTitle(); $("fileCard").hidden = true; $("empty").hidden = false; renderPlayer(); });
+        saveState(); // a score saved before the recent scores existed is added to them
+      } else renderHistory();
+      $("thumb").addEventListener("load", function () { this.hidden = false; });
+    })();
+  </script>
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    });
+  }
+</script>
+<!-- Cloudflare Web Analytics (page views; no cookies) -->
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "5c53079cb9a64d819d1ca53e8533ca63"}'></script>
+</body>
+</html>
