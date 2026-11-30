@@ -194,3 +194,25 @@ test("a tenor read on a treble clef (its 8 is not read) is played an octave lowe
   const r2 = P.splitParts(score([voice([72, 74, 76, 77]), voice([65, 67, 67, 65]), voice([69, 71, 72, 72]), voice([48, 43, 48, 41], "F")]), { lang: "en", fromOmr: false });
   assert.deepEqual(notesOfPart(r2.xml, 2), ["0:69", "1:71", "2:72", "3:72"]);
 });
+
+test("choir staves read as a two-staff part (S.A. bracketed with T.) above the piano: soprano, alto, tenor, accompaniment", () => {
+  // What homr makes of a 混声三部 score: the bracketed S.A. and T. staves as one two-staff "Piano" part
+  const sa = [[72, 2], [69, 2], [65, 1, { voice: 2, backup: true }], [65, 1, { voice: 2 }], [64, 1, { voice: 2 }], [65, 1, { voice: 2 }]];
+  const choir = [...sa.map((n) => [n[0], n[1], { ...(n[2] || {}), staff: 1 }]), ...back(q4([53, 55, 57, 58], { staff: 2, voice: 5 }))];
+  const piano = [[72, 1, { staff: 1 }], [76, 1, { staff: 1, chord: true }], [79, 1, { staff: 1, chord: true }], [74, 1, { staff: 1 }], [77, 1, { staff: 1, chord: true }], [81, 1, { staff: 1, chord: true }],
+    [72, 2, { staff: 1 }], [76, 2, { staff: 1, chord: true }], [79, 2, { staff: 1, chord: true }], [29, 4, { staff: 2, voice: 5, backup: true }], [41, 4, { staff: 2, voice: 5, chord: true }]];
+  const xml = score([{ name: "Piano", staves: 2, measures: [choir, choir] }, { name: "Piano", staves: 2, measures: [piano, piano] }]);
+  const r = P.splitParts(xml, { lang: "ja", fromOmr: true });
+  assert.deepEqual(r.parts.map((p) => p.name), ["ソプラノ", "アルト", "テノール", "伴奏"]);
+  assert.deepEqual(r.parts.map((p) => p.role), ["voice", "voice", "voice", "accompaniment"]);
+  assert.deepEqual(notesOfPart(r.xml, 1).slice(0, 4), ["0:65", "1:65", "2:64", "3:65"]);
+  assert.deepEqual(notesOfPart(r.xml, 2).slice(0, 4), ["0:53", "1:55", "2:57", "3:58"]);
+});
+
+test("two piano parts (piano four hands) are not taken for choir staves", () => {
+  const piano = [[72, 1, { staff: 1 }], [76, 1, { staff: 1, chord: true }], [79, 1, { staff: 1, chord: true }], [74, 3, { staff: 1 }], [77, 3, { staff: 1, chord: true }], [81, 3, { staff: 1, chord: true }],
+    [36, 4, { staff: 2, voice: 5, backup: true }], [43, 4, { staff: 2, voice: 5, chord: true }]];
+  const r = P.splitParts(score([{ name: "Piano", staves: 2, measures: [piano, piano] }, { name: "Piano", staves: 2, measures: [piano, piano] }]), { lang: "en", fromOmr: true });
+  assert.equal(r.parts.length, 2);
+  assert.ok(r.parts.every((p) => p.role !== "accompaniment" || r.parts.length === 2));
+});

@@ -238,6 +238,16 @@ function hymnLike(staves) {
   return twoAtATime(a, hi) && twoAtATime(b, lo) && range(hi, 53, 84) && range(lo, 36, 69) && shared >= 0.5;
 }
 
+// Could a choir sing this staff? At most two notes at a time (rarely more) and in singing ranges. homr
+// reads the bracketed choir staves of a choral score (S.A. and T. …) as a two-staff part, like a piano
+function vocalStaff(ns) {
+  if (ns.length < 4) return false;
+  const starts = new Map();
+  ns.forEach((n) => starts.set(n.start, (starts.get(n.start) || 0) + 1));
+  const counts = [...starts.values()];
+  return counts.filter((c) => c > 2).length <= counts.length * 0.1 && ns.every((n) => n.midi >= 38 && n.midi <= 84);
+}
+
 // Does this staff hold two voices? Two written voices, or chords on most of its notes
 function hasTwoVoices(notes) {
   if (notes.length < 4) return false;
@@ -264,16 +274,23 @@ export function splitParts(xml, opts = {}) {
   const notesOf = (track) => model.notes.filter((n) => n.track === track);
   const mean = (ns) => (ns.length ? ns.reduce((s, n) => s + n.midi, 0) / ns.length : null);
   const grand = model.parts.map((p) => p.staves >= 2);
-  const singles = model.parts.filter((p, i) => !grand[i]).length;
-  const singleStaves = model.parts.reduce((s, p, i) => s + (grand[i] ? 0 : 1), 0);
   const fromOmr = !!opts.fromOmr;
+  // Two-staff parts that are choir staves, not a piano: with several two-staff parts, every one but the
+  // lowest (the piano of a choral score is at the bottom) whose staves a choir could sing. homr names
+  // every two-staff part "Piano", so that name counts only in a MusicXML file
+  const grandParts = model.parts.map((_, i) => i).filter((i) => grand[i]);
+  const vocalGrand = new Set(grandParts.filter((p, k) => k < grandParts.length - 1
+    && !(nameKind(srcNames[p]).piano && !fromOmr)
+    && model.tracks.every((tr, i) => tr.part !== p || vocalStaff(notesOf(i)))));
+  const singles = model.parts.filter((p, i) => !grand[i]).length + vocalGrand.size;
+  const singleStaves = model.parts.reduce((s, p, i) => s + (grand[i] && !vocalGrand.has(i) ? 0 : grand[i] ? p.staves : 1), 0);
 
   // The practice parts: { tracks: [{ src (track), notes }], clefs, role, kind, srcName, mean }
   const out = [];
   model.parts.forEach((part, p) => {
     const tracks = model.tracks.map((tr, i) => ({ ...tr, i })).filter((tr) => tr.part === p);
     const kind = nameKind(srcNames[p]);
-    if (grand[p]) {
+    if (grand[p] && !vocalGrand.has(p)) {
       const all = tracks.flatMap((tr) => notesOf(tr.i));
       if (singles === 0 && model.parts.length === 1 && tracks.length === 2 && (kind.choir || hymnLike(tracks.map((tr) => notesOf(tr.i))))) {
         // A hymn-style choral score (soprano and alto on the upper staff, tenor and bass on the lower):
@@ -291,18 +308,20 @@ export function splitParts(xml, opts = {}) {
       }
       return;
     }
+    // Choir staves read as one two-staff part: each staff on its own, and homr's "Piano" is no name
+    const srcName = vocalGrand.has(p) && fromOmr ? "" : srcNames[p];
     tracks.forEach((tr) => {
-      const ns = notesOf(tr.i), clefs = { 1: part.clefs[tr.staff] || { sign: "G", line: 2 } };
-      const voiceRole = fromOmr || kind.single || kind.pair || kind.generic;
+      const ns = notesOf(tr.i), clefs = { 1: part.clefs[tr.staff] || (tr.staff === 2 ? { sign: "F", line: 4 } : { sign: "G", line: 2 }) };
+      const voiceRole = fromOmr || vocalGrand.has(p) || kind.single || kind.pair || kind.generic;
       const role = voiceRole ? "voice" : kind.piano ? "instrument" : "instrument";
       const two = voiceRole && !kind.single ? hasTwoVoices(ns) : false;
       // Split: the name says two voices, two voices are written, or (with other staves) chords throughout
       const split = two && (kind.pair || two.written || (two.chordy && singleStaves + (grand.some(Boolean) ? 1 : 0) >= 2));
       if (split) {
         const { upper, lower } = splitStaff(ns, model.measures);
-        out.push({ tracks: [{ notes: upper }], clefs, role, voicePos: "upper", pair: kind.pair, srcName: srcNames[p], mean: mean(upper) });
-        out.push({ tracks: [{ notes: lower }], clefs, role, voicePos: "lower", pair: kind.pair, srcName: srcNames[p], mean: mean(lower) });
-      } else out.push({ whole: tracks.length === 1 ? p : null, tracks: [{ notes: ns }], clefs, role, srcName: srcNames[p], mean: mean(ns), single: kind.single });
+        out.push({ tracks: [{ notes: upper }], clefs, role, voicePos: "upper", pair: kind.pair, srcName, mean: mean(upper) });
+        out.push({ tracks: [{ notes: lower }], clefs, role, voicePos: "lower", pair: kind.pair, srcName, mean: mean(lower) });
+      } else out.push({ whole: tracks.length === 1 ? p : null, tracks: [{ notes: ns }], clefs, role, srcName, mean: mean(ns), single: kind.single });
     });
   });
 
@@ -314,7 +333,18 @@ export function splitParts(xml, opts = {}) {
     const means = voices.map((o) => (o.mean == null ? 60 : o.mean));
     let keys;
     const n = voices.length, lowest = Math.min(...means);
-    if (n === 4) keys = ["S", "A", "T", "B"];
+    const bassClef = (o) => o.clefs[1] && o.clefs[1].sign === "F";
+    if (voices.some((o) => o.voicePos)) {
+      // Some staves hold two voices: a treble staff's are soprano and alto, a bass staff's tenor and bass;
+      // a staff of its own takes what is left (a bass staff: tenor unless the bass is taken … )
+      keys = voices.map((o) => (o.voicePos ? (bassClef(o) ? (o.voicePos === "upper" ? "T" : "B") : o.voicePos === "upper" ? "S" : "A") : null));
+      voices.forEach((o, i) => {
+        if (keys[i]) return;
+        const has = (k) => keys.includes(k), m = means[i];
+        if (bassClef(o)) keys[i] = has("B") ? "T" : has("T") ? "B" : m >= 50 ? "T" : "B";
+        else keys[i] = !has("S") && !has("A") ? byRange(m) : !has("S") ? "S" : !has("A") ? "A" : byRange(m);
+      });
+    } else if (n === 4) keys = ["S", "A", "T", "B"];
     else if (n === 3) keys = lowest < 56 ? ["S", "A", "M"] : ["S", "Mz", "A"];
     else if (n === 2) keys = means.every((m) => m >= 58) ? ["S", "A"] : means.every((m) => m < 58) ? ["T", "B"] : ["W", "M"];
     else if (n === 1) keys = [out.length === 1 ? "mel" : "mel"];
