@@ -257,7 +257,8 @@ function hasTwoVoices(notes) {
   const written = sizes.length >= 2 && sizes[1] >= notes.length * 0.15;
   const starts = new Map();
   notes.forEach((n) => starts.set(n.start, (starts.get(n.start) || 0) + 1));
-  const chordy = [...starts.values()].filter((c) => c >= 2).length >= starts.size * 0.3;
+  // Chords on most notes: two voices on one stem (a divisi passage has them only here and there)
+  const chordy = [...starts.values()].filter((c) => c >= 2).length >= starts.size * 0.6;
   return { written, chordy };
 }
 
@@ -315,8 +316,9 @@ export function splitParts(xml, opts = {}) {
       const voiceRole = fromOmr || vocalGrand.has(p) || kind.single || kind.pair || kind.generic;
       const role = voiceRole ? "voice" : kind.piano ? "instrument" : "instrument";
       const two = voiceRole && !kind.single ? hasTwoVoices(ns) : false;
-      // Split: the name says two voices, two voices are written, or (with other staves) chords throughout
-      const split = two && (kind.pair || two.written || (two.chordy && singleStaves + (grand.some(Boolean) ? 1 : 0) >= 2));
+      // Split: the name says two voices, two voices are written, or (with other staves) chords on most notes.
+      // With four or more voice staves (S, A, T, B each on its own), chords are a divisi: not split
+      const split = two && (kind.pair || (singleStaves < 4 && (two.written || (two.chordy && singleStaves + (grand.some(Boolean) ? 1 : 0) >= 2))));
       if (split) {
         const { upper, lower } = splitStaff(ns, model.measures);
         out.push({ tracks: [{ notes: upper }], clefs, role, voicePos: "upper", pair: kind.pair, srcName, mean: mean(upper) });

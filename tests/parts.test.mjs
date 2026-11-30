@@ -216,3 +216,13 @@ test("two piano parts (piano four hands) are not taken for choir staves", () => 
   assert.equal(r.parts.length, 2);
   assert.ok(r.parts.every((p) => p.role !== "accompaniment" || r.parts.length === 2));
 });
+
+test("SATB on four staves with a divisi in the alto (chords in some measures): the alto stays one part", () => {
+  const voice = (name, m, clef) => ({ name, clef, measures: m });
+  const div = [[65, 1], [62, 1, { chord: true }], [65, 1], [62, 1, { chord: true }], [64, 1], [60, 1, { chord: true }], [65, 1]];
+  const xml = score([voice("Voice", [q4([72, 74, 76, 77]), q4([72, 74, 76, 77])]), voice("Voice", [q4([65, 67, 67, 65]), div]),
+    voice("Voice", [q4([69, 71, 72, 72]), q4([69, 71, 72, 72])]), voice("Voice", [q4([50, 50, 50, 50]), q4([50, 50, 50, 50])], "F")]);
+  const r = P.splitParts(xml, { lang: "ja", fromOmr: true });
+  assert.deepEqual(r.parts.map((p) => p.name), ["ソプラノ", "アルト", "テノール", "バス"]);
+  assert.equal(notesOfPart(r.xml, 1).length, 11, "both notes of the divisi stay in the alto");
+});
