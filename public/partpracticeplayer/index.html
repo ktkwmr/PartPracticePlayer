@@ -1060,7 +1060,11 @@
       const EMPTY = { id: "", title: "", xml: "", name: "", bpm: DEFAULT_BPM, scoreBpm: DEFAULT_BPM, tempoSource: "none", tempoTerm: "", notes: 0, transpose: 0, created: 0,
         parts: [], mine: -1, preset: "emph", acc: true, rate: 100, names: "off", picked: false };
       const ROLES = ["voice", "accompaniment", "instrument"], INSTS = ["piano", "organ", "flute", "voice"], PRESETS = ["emph", "only", "minus", "all"], NAME_MODES = ["off", "fixed", "movable"];
-      const partState = (role) => ({ role: ROLES.includes(role) ? role : "voice", inst: "piano", vol: 1, mute: false, solo: false });
+      // Sung parts get a held, voice-like sound and the accompaniment the piano: the different sounds keep the voices
+      // apart from the piano, and a held note is about as loud as a piano chord of 4–5 notes (a piano note decays
+      // and was about 8 dB under the chords of the accompaniment)
+      const DEFAULT_INST = { voice: "voice", accompaniment: "piano", instrument: "piano" };
+      const partState = (role) => { role = ROLES.includes(role) ? role : "voice"; return { role: role, inst: DEFAULT_INST[role], vol: 1, mute: false, solo: false }; };
       const newScoreId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
       const fmtDate = (ms) => { try { return new Intl.DateTimeFormat(lang, { dateStyle: "medium", timeStyle: "short" }).format(new Date(ms)); } catch (e) { return new Date(ms).toLocaleString(); } };
       const defaultTitle = (ms) => t("title.default", { date: fmtDate(ms || Date.now()) });
@@ -2271,7 +2275,8 @@
       function voiceSustained(ac, dest, midi, t0, dur, vol, inst) {
         const f = 440 * Math.pow(2, (midi - 69) / 12);
         const v = vol == null ? 1 : vol, end = t0 + Math.max(0.12, dur);
-        const peak = (inst === "organ" ? 0.12 : inst === "flute" ? 0.2 : 0.2) * Math.pow(440 / Math.max(f, 110), 0.2) * v;
+        // About the same loudness for the three held sounds (the organ has more partials at a lower level)
+        const peak = (inst === "organ" ? 0.17 : 0.2) * Math.pow(440 / Math.max(f, 110), 0.2) * v;
         const attack = inst === "organ" ? 0.015 : inst === "flute" ? 0.05 : 0.08;
         const g = ac.createGain(), lp = ac.createBiquadFilter();
         lp.type = "lowpass"; lp.frequency.value = inst === "voice" ? Math.min(2400, f * 4) : inst === "flute" ? Math.min(6000, f * 6) : Math.min(8000, f * 10);
@@ -2320,8 +2325,9 @@
         const acc = ps.role === "accompaniment";
         if (acc && !state.acc) return 0;
         const me = state.mine === p, chosen = state.mine >= 0 && state.mine < state.parts.length;
-        let g = 1;
-        if (chosen && state.preset === "emph") g = me ? 1 : acc ? 0.35 : 0.22;
+        // The accompaniment a little under the voices, so they stay easy to hear
+        let g = acc ? 0.7 : 1;
+        if (chosen && state.preset === "emph") g = me ? 1 : acc ? 0.3 : 0.22;
         else if (chosen && state.preset === "only") g = me ? 1 : 0;
         else if (chosen && state.preset === "minus") g = me ? 0 : 1;
         return g * vol;

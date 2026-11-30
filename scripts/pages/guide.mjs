@@ -58,7 +58,7 @@ export default {
   <li><b>All but mine</b>: everything except your part (a “minus one”). Sing your part against the others to check that you can hold it.</li>
   <li><b>All</b>: every part at the same volume.</li>
 </ul>
-<p><b>Accompaniment</b> turns the piano on or off. <b>Mixer</b> opens one row per part with its volume, its sound (piano, organ, flute, or a soft voice; a sustained sound such as the organ is easier to sing along with), and mute (M) and solo (S) buttons.</p>
+<p><b>Accompaniment</b> turns the piano on or off. <b>Mixer</b> opens one row per part with its volume, its sound (piano, organ, flute, or a soft voice), and mute (M) and solo (S) buttons. The sung parts start with the soft voice, a held sound that is easy to sing along with, and the accompaniment with the piano, so the voices stand out from the piano.</p>
 
 <h2 id="speed">5. Speed, loop, and note names</h2>
 <ul>
@@ -154,7 +154,7 @@ export default {
   <li><b>自分以外</b>：自分のパート以外（マイナスワン）。ほかのパートに合わせて歌い、自分のパートを保てるか確かめます。</li>
   <li><b>全体</b>：すべてのパートを同じ音量で。</li>
 </ul>
-<p>「伴奏」でピアノ伴奏のあり・なしを切り替えます。「ミキサー」を開くと、パートごとに音量、音色（ピアノ・オルガン・フルート・やわらかい声。オルガンのように音が伸びる音色のほうが歌に合わせやすいことがあります）、消音（M）、ソロ（S）を設定できます。</p>
+<p>「伴奏」でピアノ伴奏のあり・なしを切り替えます。「ミキサー」を開くと、パートごとに音量、音色（ピアノ・オルガン・フルート・やわらかい声）、消音（M）、ソロ（S）を設定できます。最初は、歌のパートが音の伸びる「やわらかい声」、伴奏がピアノなので、ピアノの中でも声のパートが聞き取りやすくなっています。</p>
 
 <h2 id="speed">5. 速さ・ループ・階名</h2>
 <ul>

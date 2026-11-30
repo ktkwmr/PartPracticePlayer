@@ -29,7 +29,7 @@ export default {
 <p>Choose <b>Mine louder</b> and listen to the whole piece two or three times while following the score. You do not need to sing yet. Notice where your part goes up and down, where it holds a long note, and where it is silent. Your part in color helps you keep your place.</p>
 
 <h2 id="alone">Step 2: sing it alone, slowly</h2>
-<p>Switch to <b>Mine only</b> and lower the speed to about ${RATE_RANGE[0] + 20}%. Sing along softly on “loo” or “la” first, then with the words. A sustained sound (organ, or soft voice, in the <b>Mixer</b>) is easier to match than the piano, whose notes fade. Turn on the <b>Count-in</b> so you hear one measure of clicks before you start.</p>
+<p>Switch to <b>Mine only</b> and lower the speed to about ${RATE_RANGE[0] + 20}%. Sing along softly on “loo” or “la” first, then with the words. The sung parts play with a held, voice-like sound, which is easier to match than a piano note that fades (change it in the <b>Mixer</b> if you prefer the organ or the flute). Turn on the <b>Count-in</b> so you hear one measure of clicks before you start.</p>
 
 <h2 id="hard">Step 3: loop the hard measures</h2>
 <p>Every part has a few measures that do not stick: a leap, a chromatic note, an entry after a long rest. Tap <b>Loop</b>, then the first and last measure of the passage, and repeat it until you can sing it without the track. Start slow, then raise the speed in steps of 5% until you reach 100%.</p>
@@ -74,7 +74,7 @@ export default {
 <p>「自分を強調」にして、楽譜を目で追いながら 2〜3 回通して聴きます。まだ歌わなくてかまいません。自分のパートがどこで上がり、どこで下がり、どこで伸ばし、どこで休むのかをつかみます。楽譜の自分のパートに色が付くので、いまどこを歌っているかを見失いにくくなります。</p>
 
 <h2 id="alone">ステップ 2：ゆっくり一人で歌う</h2>
-<p>「自分のみ」にして、速さを ${RATE_RANGE[0] + 20}% くらいに落とします。最初は「ルー」や「ラー」で小さく一緒に歌い、慣れたら歌詞で歌います。ピアノの音はすぐ消えていくので、「ミキサー」で音色をオルガンや「やわらかい声」にすると、音の高さを合わせやすくなります。「カウントイン」をオンにすると、歌い出す前に 1 小節ぶんのクリックが入ります。</p>
+<p>「自分のみ」にして、速さを ${RATE_RANGE[0] + 20}% くらいに落とします。最初は「ルー」や「ラー」で小さく一緒に歌い、慣れたら歌詞で歌います。歌のパートは、すぐ消えていくピアノの音ではなく、音の伸びる「やわらかい声」で鳴るので、音の高さを合わせやすくなっています（「ミキサー」でオルガンやフルートにも変えられます）。「カウントイン」をオンにすると、歌い出す前に 1 小節ぶんのクリックが入ります。</p>
 
 <h2 id="hard">ステップ 3：難しい小節をくり返す</h2>
 <p>どのパートにも、なかなか覚えられない小節があります。音が跳ぶところ、♯や♭の付いた音、長い休みのあとの入りなどです。「ループ」を押して、その部分の最初と最後の小節をタップし、音源なしで歌えるまでくり返します。最初はゆっくり、できたら 5% ずつ速くして 100% まで戻します。</p>
