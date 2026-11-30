@@ -42,7 +42,7 @@ import tarfile
 import zipfile
 from pathlib import Path
 
-VERSION = "v3"
+VERSION = "v4"
 PYODIDE = "314.0.7"
 HOMR = "0.7.0"
 ORT_WEB = "1.30.0"

@@ -257,8 +257,9 @@ function hasTwoVoices(notes) {
   const written = sizes.length >= 2 && sizes[1] >= notes.length * 0.15;
   const starts = new Map();
   notes.forEach((n) => starts.set(n.start, (starts.get(n.start) || 0) + 1));
-  // Chords on most notes: two voices on one stem (a divisi passage has them only here and there)
-  const chordy = [...starts.values()].filter((c) => c >= 2).length >= starts.size * 0.6;
+  // Chords on a good part of the notes: two voices on one stem. (A divisi in a staff of its own looks the
+  // same, so splitParts does not use this when every voice has a staff of its own)
+  const chordy = [...starts.values()].filter((c) => c >= 2).length >= starts.size * 0.3;
   return { written, chordy };
 }
 

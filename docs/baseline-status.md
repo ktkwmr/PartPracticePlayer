@@ -37,7 +37,7 @@
 | 2-7 | README（英日） | ✅ | 動作環境・仕組み・エンジンの作り直しも記載 |
 | 2-8 | LICENSE | ✅ | AGPL-3.0（homr のライセンス本文） |
 | 2-9 | CLAUDE.md | ✅ | |
-| 2-10 | バージョン番号なし・キャッシュ名固定 | ✅ | 画面にバージョンは出さない。エンジンだけはフォルダ名でバージョン管理（`engine/v3/`、中身を変えたら上げる） |
+| 2-10 | バージョン番号なし・キャッシュ名固定 | ✅ | 画面にバージョンは出さない。エンジンだけはフォルダ名でバージョン管理（`engine/v4/`、中身を変えたら上げる） |
 | 2-11 | Cloudflare に接続・ルート設定 | ⚠️ | 2026-11-30 に Workers Builds に接続。`main` は空の最初のコミットだけなので、最初の本番ビルドは失敗する想定。ルート `ktkwmr.com/partpracticeplayer*` は PR #1 をマージした本番デプロイで登録される（未確認） |
 | 2-13 | 自動デプロイの確認 | 👤 待ち | PR #1 のマージ後に Deployments の Active deployment を確かめる |
 | 2-14 | 2 つ目以降のアプリの設定 | ✅ | sitemap は `public/partpracticeplayer/sitemap.xml`。`Sitemap:` 行は `ktkwmr/ktkwmr.com` の `robots.txt` に記載済み |

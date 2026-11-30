@@ -206,10 +206,87 @@ def system_groups(multi_staffs, page):
     kept = staff_parsing._ensure_same_number_of_staffs(multi_staffs, page)
     if len(kept) < len(multi_staffs) and staff_parsing._have_all_the_same_number_of_staffs(kept):
         return [kept]
+    # homr's groups (staves joined by a brace or bracket it found) are not always whole systems: on a choral
+    # score the bracket of the voices is found in one system and missed in the next, so one system came out as
+    # [S], [A+T], [piano] and the next as [S], [A], [T, piano RH, piano LH]. Group the staves into the rows of
+    # the page instead, and give every row the same two-staff pairs
+    rows = page_rows(multi_staffs)
+    same = same_pairs(rows)
+    if same is not None:
+        return [same]
     groups = []
-    for system in multi_staffs:
-        if groups and len(groups[-1][0].staffs) == len(system.staffs):
-            groups[-1].append(system)
+    for row in rows:
+        ms = MultiStaff(row, [])
+        if groups and _slots(groups[-1][0].staffs) == _slots(row):
+            groups[-1].append(ms)
         else:
-            groups.append([system])
+            groups.append([ms])
     return groups
+
+
+from homr.model import MultiStaff  # noqa: E402
+
+
+def _slots(staffs):
+    """Number of staves, counting a two-staff (grand) staff as two."""
+    return sum(2 if s.is_grandstaff else 1 for s in staffs)
+
+
+def page_rows(multi_staffs):
+    """The staves of the page, top to bottom, cut into rows (systems) where the space between two staves
+    is clearly larger than the others (the largest jump between the sorted gaps, at least 1.3 times)."""
+    staffs = sorted((s for m in multi_staffs for s in m.staffs), key=lambda s: s.min_y)
+    if len(staffs) < 2:
+        return [staffs]
+    gaps = [staffs[i + 1].min_y - staffs[i].max_y for i in range(len(staffs) - 1)]
+    ordered = sorted(gaps)
+    best, threshold = 1.0, None
+    for i in range(len(ordered) - 1):
+        ratio = ordered[i + 1] / max(ordered[i], 1.0)
+        if ratio > best:
+            best, threshold = ratio, ordered[i + 1]
+    if threshold is None or best < 1.3:
+        return [staffs]
+    rows = [[staffs[0]]]
+    for i, gap in enumerate(gaps):
+        if gap >= threshold:
+            rows.append([staffs[i + 1]])
+        else:
+            rows[-1].append(staffs[i + 1])
+    return rows
+
+
+def same_pairs(rows):
+    """Rows with the same number of staves, made into systems with the same two-staff pairs (two staves
+    are paired in every row when homr paired them in any row). None when the rows do not fit together."""
+    if len(rows) < 2 or len({_slots(r) for r in rows}) != 1:
+        return None
+    pairs = set()
+    for row in rows:
+        k = 0
+        for s in row:
+            if s.is_grandstaff:
+                pairs.add(k)
+            k += 2 if s.is_grandstaff else 1
+    if any(k + 1 in pairs for k in pairs):
+        return None  # overlapping pairs: the rows disagree
+    systems = []
+    for row in rows:
+        slots = []  # (slot index, staff)
+        k = 0
+        for s in row:
+            slots.append((k, s))
+            k += 2 if s.is_grandstaff else 1
+        result, i = [], 0
+        while i < len(slots):
+            k, s = slots[i]
+            if s.is_grandstaff or k not in pairs:
+                result.append(s)
+                i += 1
+            elif i + 1 < len(slots) and not slots[i + 1][1].is_grandstaff:
+                result.append(s.merge(slots[i + 1][1]))
+                i += 2
+            else:
+                return None
+        systems.append(MultiStaff(result, []))
+    return systems
