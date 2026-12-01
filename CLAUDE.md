@@ -5,6 +5,7 @@
 
 ## 流用元
 - ktkwmr/SheetMusicPlayer の main（コミット `9c3e6f4`）をファイルだけコピーして作った（git の履歴は引き継いでいない）。読み取りエンジン・補正処理（`score-model.mjs`）・編集画面・再生は Sheet Music Player・Note Namer と 3 か所で維持する。どれかで直した不具合は、ほかにも移植する案を PR で出す。
+- 2026-12-01 に、ここで直した読み取りの不具合（`score-model.mjs` の弱起・`fixShortRests`・`fixSameLengthTimes`・`guessEndings`、エンジン v4 の `system_groups`）と再生の不具合（▶ の待ち・`requestPlay`・`unmuteIOS`）を Sheet Music Player と Note Namer に移植した。`score-model.mjs` は 3 つで同じファイル、`parts.mjs` の `splitFragments`・`mergeFragments` はそちらの `fragments.mjs` にコピーしている。
 - `note-names.mjs` は ktkwmr/NoteNamer からコピーし、`addNoteNames` に `onlyPart`（自分のパートだけに音名を付ける）を足した。
 - 内部の名前（`engine/python/smp_omr.py` など）は流用元のまま残している。
 
