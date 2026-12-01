@@ -38,11 +38,11 @@
 | 2-8 | LICENSE | ✅ | AGPL-3.0（homr のライセンス本文） |
 | 2-9 | CLAUDE.md | ✅ | |
 | 2-10 | バージョン番号なし・キャッシュ名固定 | ✅ | 画面にバージョンは出さない。エンジンだけはフォルダ名でバージョン管理（`engine/v4/`、中身を変えたら上げる） |
-| 2-11 | Cloudflare に接続・ルート設定 | ⚠️ | 2026-11-30 に Workers Builds に接続。`main` は空の最初のコミットだけなので、最初の本番ビルドは失敗する想定。ルート `ktkwmr.com/partpracticeplayer*` は PR #1 をマージした本番デプロイで登録される（未確認） |
-| 2-13 | 自動デプロイの確認 | 👤 待ち | PR #1 のマージ後に Deployments の Active deployment を確かめる |
+| 2-11 | Cloudflare に接続・ルート設定 | ✅ | 2026-11-30 に Workers Builds に接続。ルート `ktkwmr.com/partpracticeplayer*` は本番デプロイで登録（2026-12-01 に本番で開けることを確認） |
+| 2-13 | 自動デプロイの確認 | ✅ | 2026-12-01、PR #1・#2 のマージ後の本番デプロイを人が確認 |
 | 2-14 | 2 つ目以降のアプリの設定 | ✅ | sitemap は `public/partpracticeplayer/sitemap.xml`。`Sitemap:` 行は `ktkwmr/ktkwmr.com` の `robots.txt` に記載済み |
 | 2-15 | トップページ | — | `ktkwmr/ktkwmr.com`（ChordTransposer から分離） |
-| 2-16 | トップページへのアプリの追加 | ✅ | `ktkwmr/ktkwmr.com` の `home.mjs` に `ICON`・`APPS` を記載（そのリポジトリの公開・デプロイは 👤 待ち） |
+| 2-16 | トップページへのアプリの追加 | ✅ | `ktkwmr/ktkwmr.com` の `home.mjs` に `ICON`・`APPS` を記載（2026-12-01 に ktkwmr.com #22 をマージ） |
 
 ## 3. PWA
 
@@ -64,7 +64,7 @@
 | 4-1 | I18N と data-i18n | ✅ | |
 | 4-2 | 言語の決め方 | ✅ | |
 | 4-3 | 日本語ページの自動生成 | ✅ | |
-| 4-4 | 日本語の検索用タイトル・説明 | 👤 確認待ち | `scripts/build-ja.mjs` の冒頭。案: 「Part Practice Player – 楽譜の写真・PDFを読み取って再生する無料アプリ」 |
+| 4-4 | 日本語の検索用タイトル・説明 | ✅ | 「合唱の楽譜を撮るだけで音取り・パート練習（無料・スマホ対応）― パート練習プレイヤー」（`scripts/build-ja.mjs`。2026-12-01 に人が確認） |
 | 4-5 | 和文の lang 固定 | — | 和文を表示する部分はない |
 
 ## 5. SEO と SNS 表示
@@ -132,18 +132,18 @@
 | # | 項目 | 状態 | メモ |
 |---|---|---|---|
 | 10-1 | 生成の仕組み | ✅ | `scripts/pages/<slug>.mjs`（英日を別々に書く）、共通部品は `parts.mjs` |
-| 10-2 | 最初の記事 | ✅ | 使い方ガイド・合唱の音取りのやり方・FAQ（3 本）。人の内容確認は PR のプレビューで（👤） |
+| 10-2 | 最初の記事 | ✅ | 使い方ガイド・合唱の音取りのやり方・FAQ（3 本）。人の内容確認は PR のプレビューで（2026-12-01 に確認済み） |
 | 10-3 | 表は計算で | ✅ | 速度記号の表はアプリの `TEMPO_TERMS` から（範囲外ならビルドが止まる）。撮り方の比較表は実測（`photo-results.json`） |
 | 10-4 | 画面写真 | ❌ | まだない（Sheet Music Player の `render-guide-images.mjs` は持ってきていない） |
 | 10-5 | 導線 | ✅ | 記事末尾の「アプリを開く」、フッターに全記事、日英切り替え。アプリ側は設定メニューと「使い方」の 2 か所 |
 | 10-6 | 公開前の UX レビュー | ⚠️ | アプリは 390px（Playwright の Chromium）で確認。記事は未確認 |
-| 10-7 | 人間の内容確認 | 👤 待ち | PR のプレビューで確認（`docs/article-review.md`） |
+| 10-7 | 人間の内容確認 | ✅ | 2026-12-01、PR #1・#2 のプレビューで人が確認してマージ（`docs/article-review.md`） |
 | 11-1〜11-3 | Web Analytics | ✅ | 同じ token |
-| 11-4 | 本番での beacon 確認 | 👤 待ち | COEP（credentialless）の下で beacon が読み込めるかも確認する |
-| （追加） | Zaraz + GA4（同意したときだけ） | ⚠️ | 実装済み・本番の確認待ち（`docs/analytics.md`）。ベースラインにはまだ項目がない |
+| 11-4 | 本番での beacon 確認 | ✅ | 2026-12-01 に人が確認（このアプリは COEP を使っていない） |
+| （追加） | Zaraz + GA4（同意したときだけ） | ✅ | 実装済み（`docs/analytics.md`、ベースライン §17）。GA4 のカスタム定義（`role`・`acc`・`split`・`parts`・`voices`）は 2026-12-01 に人が登録 |
 | 12-1, 12-2 | Actions | ✅ | |
-| 13 | 公開直前の確認 | 👤 待ち | |
-| 14 | Search Console など | 👤 待ち | |
+| 13 | 公開直前の確認 | ✅ | 2026-12-01: 本番の動作・iPhone の実機・GitHub の About（Description・Website・Topics）・SNS のカード・PWA とオフラインを人が確認 |
+| 14 | Search Console など | ✅ | 2026-12-01: Search Console と Bing に `/partpracticeplayer/sitemap.xml` を送信、`/partpracticeplayer/`・`/ja/` のインデックス登録をリクエスト、AI クローラーの設定を確認。14-5 外部での紹介・14-6 検索語を見た改善はこれから |
 | 15 | 広告 | 🚧 | 2026-11-29: AdSense のアカウント作成（パブリッシャー ID `pub-5703073140543525`、サイト `ktkwmr.com`）。アプリの画面にだけ `adsbygoogle.js` を入れ、CSP・プライバシーの説明を更新。広告の枠（他サイトの iframe）が COEP の下では出ないので COOP/COEP を外した（エンジンは 1 スレッドなので影響なし）。形式は自動広告のアンカー広告だけ（自前の固定枠は AdSense では PC の幅 300px 以下のみ、オートリフレッシュは禁止）。`ads.txt`・確認用の meta は `ktkwmr/ktkwmr.com`。審査待ち |
 
 ## このアプリで見つかった、ベースラインに足す候補
