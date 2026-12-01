@@ -19,8 +19,8 @@ Sheet Music Player（読み取り・編集・再生）と Note Namer（音名）
   自分のパート：読み取り後に「あなたのパートは？」。楽譜の自分のパートに色を付ける。聞こえ方は 自分を強調・自分のみ・自分以外（マイナスワン）・全体、伴奏のあり／なし、パートごとの音量・音色（ピアノ・オルガン・フルート・やわらかい声）・消音・ソロのミキサー
 - **Practice**: tempo −5 / +5 or any number (the score's tempo is written above the first measure), loop the measures you tap, note names on your part (fixed / movable Do), metronome, count-in, transpose
   練習：テンポの変更（楽譜のテンポは最初の小節の上に表示）、タップした小節のループ、自分のパートの階名（固定ド・移動ド）、メトロノーム、カウントイン、移調
-- **Fix notes**: piano-roll editor for pitch, timing, and length, and “Move selected notes to…” another part
-  読み取りを直す：ピアノロールで音の高さ・タイミング・長さを直し、「選んだ音符を移す先…」で別のパートへ移す
+- **Edit**: piano-roll editor for pitch, timing, and length, and “Move selected notes to…” another part
+  編集：ピアノロールで音の高さ・タイミング・長さを直し、「選んだ音符を移す先…」で別のパートへ移す
 - **Save / share**: MP3 of what you hear (your part louder, at your speed — to send to your choir), MIDI (one track per part), MusicXML. The last 10 scores are kept with your part and mix. Installable PWA, works offline after the first visit. English / Japanese
   保存・共有：聞こえているとおりの MP3（合唱団への共有に）、MIDI（パートごと）、MusicXML。最近の 10 曲をパートやミキサーの設定と一緒に保存。ホーム画面に追加でき、2 回目からはオフラインでも動く。英語・日本語
 

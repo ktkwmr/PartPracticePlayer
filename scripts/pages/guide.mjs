@@ -70,7 +70,7 @@ export default {
 <p>For a way to use these step by step, see ${link("en", "learn-your-part", "how to learn your choir part")}.</p>
 
 <h2 id="fix">6. Fix reading mistakes</h2>
-<p>Reading a photo is never perfect: a note may be a step off, a rhythm may be wrong, or a note may land in the wrong part. Listen to your part and compare it with the page. To fix it, switch to <b>Fix notes</b>:</p>
+<p>Reading a photo is never perfect: a note may be a step off, a rhythm may be wrong, or a note may land in the wrong part. Listen to your part and compare it with the page. To fix it, switch to <b>Edit</b>:</p>
 <ul>
   <li>Each note is a box on a piano roll. Drag it up or down for the pitch, sideways for the timing, and drag its right edge for the length. Click an empty spot to add a note; right-click (or select and press Delete) to remove one.</li>
   <li>Choose the part to edit with the buttons at the top. To move notes to another part, select them (drag over them) and choose the part in <b>Move selected notes to…</b>.</li>
@@ -93,7 +93,7 @@ export default {
 <h2 id="trouble">When it does not work</h2>
 <ul>
   <li><b>No staves were found</b>: take the photo again straight on, closer, in better light. Tablature and chord charts cannot be read.</li>
-  <li><b>The parts are mixed up</b>: when a system changes the number of staves (a piano-only introduction, for example), the app matches the parts by their range; check the result and move notes in <b>Fix notes</b> if needed. Reading each page separately can also help.</li>
+  <li><b>The parts are mixed up</b>: when a system changes the number of staves (a piano-only introduction, for example), the app matches the parts by their range; check the result and move notes in <b>Edit</b> if needed. Reading each page separately can also help.</li>
   <li><b>Out of memory</b> (more likely on a phone): close other tabs and read fewer pages at a time.</li>
   <li><b>No sound on an iPhone</b>: turn up the volume. The app plays even when the phone is in silent mode, but some older iOS versions may stay silent; then switch silent mode off.</li>
 </ul>
@@ -166,7 +166,7 @@ export default {
 <p>これらを使った練習の進め方は、${link("ja", "learn-your-part", "合唱の音取りのやり方")}にまとめています。</p>
 
 <h2 id="fix">6. 読み取りミスを直す</h2>
-<p>写真からの読み取りは完全ではありません。音が 1 つずれたり、リズムが違ったり、音符が違うパートに入ったりすることがあります。自分のパートを聴きながら楽譜と見比べ、違うところは「読み取りを直す」で直します。</p>
+<p>写真からの読み取りは完全ではありません。音が 1 つずれたり、リズムが違ったり、音符が違うパートに入ったりすることがあります。自分のパートを聴きながら楽譜と見比べ、違うところは「編集」で直します。</p>
 <ul>
   <li>音符はピアノロールの四角で表示されます。上下にドラッグで音の高さ、左右でタイミング、右端をドラッグで長さを変えます。空いている所をクリックで追加、右クリック（または選んで Delete）で削除します。</li>
   <li>直すパートは上のボタンで選びます。音符を別のパートに移すときは、ドラッグで囲んで選び、「選んだ音符を移す先…」でパートを選びます。</li>
@@ -189,7 +189,7 @@ export default {
 <h2 id="trouble">うまくいかないとき</h2>
 <ul>
   <li><b>五線が見つからない</b>：正面から、もっと近くで、明るい場所で撮り直してください。TAB 譜やコード譜は読み取れません。</li>
-  <li><b>パートが入れ替わる・混ざる</b>：途中で段の数が変わる楽譜（前奏がピアノだけの段など）では、音域でパートを対応づけています。結果を確かめ、必要なら「読み取りを直す」で音符を移してください。ページを 1 枚ずつ読み取ると直ることもあります。</li>
+  <li><b>パートが入れ替わる・混ざる</b>：途中で段の数が変わる楽譜（前奏がピアノだけの段など）では、音域でパートを対応づけています。結果を確かめ、必要なら「編集」で音符を移してください。ページを 1 枚ずつ読み取ると直ることもあります。</li>
   <li><b>メモリが足りない</b>（スマホで起きやすい）：ほかのタブを閉じ、一度に読み取るページを減らしてください。</li>
   <li><b>iPhone で音が出ない</b>：音量を上げてください。マナーモードでも音が出るようにしていますが、古い iOS では出ないことがあります。そのときはマナーモードを切ってください。</li>
 </ul>
