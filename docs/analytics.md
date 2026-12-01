@@ -21,7 +21,7 @@
 
 | イベント | パラメーター | いつ |
 |---|---|---|
-| `ppp_tap` | `button` | ボタン・リンクを押したとき。名前は要素の `id`（なければ `data-track`、速さの ±5% は `rate+5`、聞こえ方は `preset:emph` など、リンクは `link:/partpracticeplayer/guide/` や `link:github.com`、「Cookie の設定」は `cookie-settings`、それ以外は「上にある id:クラス名」）。アプリが自分で起こすクリック（ダウンロードなど）は数えない |
+| `ppp_tap` | `button` | ボタン・リンクを押したとき。名前は要素の `id`（なければ `data-track`、テンポの ±5 は `bpm+5`、聞こえ方は `preset:emph` など、リンクは `link:/partpracticeplayer/guide/` や `link:github.com`、「Cookie の設定」は `cookie-settings`、それ以外は「上にある id:クラス名」）。アプリが自分で起こすクリック（ダウンロードなど）は数えない |
 | `ppp_engaged` | `seconds`, `play_seconds` | ページが隠れたとき・閉じたとき。前回から、ページが見えていた秒数と再生していた秒数 |
 | `ppp_open` | `via`（file / camera）, `kind`（image / pdf / xml / mxl / other、複数は `+` でつなぐ）, `files` | ファイルを選んだとき |
 | `ppp_read` | `result`（ok / cancel / image / pdf / no-staff / unsupported / download / memory / render / xml / error）, `kind`, `files`, `pages`, `seconds`, `tempo`（テンポの取り方）、成功したときは `parts`（パートの数）, `voices`（歌のパートの数）, `acc`（伴奏あり 1）, `split`（1 段の 2 声部などを分けた 1） | 読み取り（MusicXML を開くのも含む）が終わったとき。合唱以外の楽譜がどのくらい使われているかを見る（引き継ぎ資料の未決事項） |

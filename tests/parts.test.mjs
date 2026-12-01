@@ -41,6 +41,7 @@ function score(parts, beats = 4) {
       let pos = 0;
       for (const n of m) {
         if (n[2] && n[2].backup) { body += `<backup><duration>${pos}</duration></backup>`; pos = 0; }
+        if (n[2] && n[2].forward) { body += `<forward><duration>${n[2].forward * 4}</duration></forward>`; pos += n[2].forward * 4; }
         body += noteXml(n);
         if (!(n[2] && n[2].chord)) pos += n[1] * 4;
       }
@@ -237,4 +238,30 @@ test("two voices on one staff, read with a soprano note in the alto's voice and 
   assert.deepEqual(r.parts.map((p) => p.name).slice(0, 2), ["Soprano", "Alto"]);
   assert.deepEqual(notesOfPart(r.xml, 0), ["0:72", "1.5:70", "2:69", "4:69", "5.5:67", "6:65"]);
   assert.deepEqual(notesOfPart(r.xml, 1), ["0:67", "1:64", "2:65", "4:65", "5:64", "6:65"]);
+});
+
+test("a note held over the barline fills the start of the next measure (no gap to close)", () => {
+  // "Angels We Have Heard on High", m. 9–11 (T: A half, D half tied over, C half tied over, Bb): the reader writes each
+  // tied half note as a whole note on beat 3. Closing the "gap" at the start of m. 10 moved the C to beat 1, under the D
+  const m1 = [[57, 2, { voice: 1 }], [62, 4, { voice: 1 }], [53, 2, { voice: 2, backup: true }], [50, 1, { voice: 2 }], [53, 1, { voice: 2 }]];
+  const m2 = [[55, 2, { voice: 2 }], [48, 1, { voice: 2 }], [52, 1, { voice: 2 }], [60, 4, { voice: 1, backup: true, forward: 2 }]];
+  const m3 = [[53, 2, { voice: 2 }], [46, 1, { voice: 2 }], [50, 1, { voice: 2 }], [58, 2, { voice: 1, backup: true, forward: 2 }]];
+  const r = P.splitParts(score([{ name: "Men", clef: "F", measures: [m1, m2, m3] }]), { lang: "en", fromOmr: true });
+  assert.deepEqual(r.parts.map((p) => p.name), ["Tenor", "Bass"]);
+  assert.deepEqual(notesOfPart(r.xml, 0), ["0:57", "2:62", "6:60", "10:58"]);
+  assert.deepEqual(notesOfPart(r.xml, 1), ["0:53", "2:50", "3:53", "4:55", "6:48", "7:52", "8:53", "10:46", "11:50"]);
+});
+
+test("fixOctaveSlips: a note read an octave off is put back; real leaps are kept", () => {
+  const line = (pitches) => pitches.map((midi, i) => ({ start: i * 24, dur: 24, midi }));
+  const midis = (r) => (r ? r.map((n) => n.midi) : null);
+  // "Angels We Have Heard on High", m. 8–9: soprano F4 | C6 (for C5) D5 C5; alto F4 | F5 (for F4) A4 G4
+  assert.deepEqual(midis(P.fixOctaveSlips(line([65, 84, 74, 72]))), [65, 72, 74, 72]);
+  assert.deepEqual(midis(P.fixOctaveSlips(line([65, 77, 69, 67]))), [65, 65, 69, 67]);
+  // An octave leap there and back, a leap of a sixth, and a leap that stays far either way are kept
+  assert.equal(P.fixOctaveSlips(line([60, 72, 60])), null);
+  assert.equal(P.fixOctaveSlips(line([60, 69, 67, 65])), null);
+  assert.equal(P.fixOctaveSlips(line([48, 72, 79])), null);
+  // Chords (divisi) are left alone
+  assert.equal(P.fixOctaveSlips([{ start: 0, dur: 24, midi: 65 }, { start: 24, dur: 24, midi: 84 }, { start: 24, dur: 24, midi: 77 }, { start: 48, dur: 24, midi: 74 }]), null);
 });
