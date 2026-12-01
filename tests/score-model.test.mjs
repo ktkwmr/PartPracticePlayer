@@ -437,3 +437,39 @@ test("insertMeasure adds a measure without repeat signs", () => {
   SM.insertMeasure(m, 4);
   assert.deepEqual([m.measures[5].fwd, m.measures[5].back, m.measures[5].ending], [false, false, ""]);
 });
+
+// ---------- Pickup measure and short voices ----------
+const pickupScore = (first) => `<?xml version="1.0"?><score-partwise><part-list><score-part id="P1"><part-name>S</part-name></score-part></part-list>
+<part id="P1"><measure number="1"><attributes><divisions>4</divisions><key><fifths>-2</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>${first}</measure>
+<measure number="2"><note><pitch><step>F</step><octave>4</octave></pitch><duration>16</duration><voice>1</voice><type>whole</type></note></measure></part></score-partwise>`;
+
+test("a first measure shorter than its time signature is a pickup: it keeps its length and is written as measure 0", () => {
+  const xml = pickupScore('<note><pitch><step>D</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type></note><note><pitch><step>E</step><alter>-1</alter><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>16th</type></note>');
+  const m = SM.parseScore(xml);
+  assert.equal(m.measures[0].len, SM.PPQ / 2);
+  assert.equal(m.measures[0].pickup, true);
+  assert.equal(m.measures[0].flagged, false);
+  assert.equal(m.measures[1].start, SM.PPQ / 2);
+  const out = SM.buildXml(m, xml, null);
+  assert.match(out, /<measure number="0" implicit="yes">/);
+  assert.match(out, /<measure number="1">/);
+  assert.equal(key(SM.parseScore(out)), key(m));
+  // An eighth rest only (the voices of a choral score in the pickup): still a pickup
+  assert.equal(SM.parseScore(pickupScore('<note><rest/><duration>2</duration><voice>1</voice><type>eighth</type></note>')).measures[0].len, SM.PPQ / 2);
+  // A whole-measure rest is not a pickup
+  assert.equal(SM.parseScore(pickupScore('<note><rest measure="yes"/><duration>16</duration><voice>1</voice></note>')).measures[0].pickup, undefined);
+});
+
+test("fixShortRests: a voice that ends half a beat early gives the missing time to its last rest", () => {
+  const n = (step, d, type) => `<note><pitch><step>${step}</step><octave>4</octave></pitch><duration>${d}</duration><voice>1</voice><type>${type}</type></note>`;
+  const body = n("E", 2, "eighth") + n("B", 2, "eighth") + n("A", 2, "eighth") + n("E", 2, "eighth") + n("F", 2, "eighth")
+    + '<note><rest/><duration>2</duration><voice>1</voice><type>eighth</type></note>' + n("E", 1, "16th") + n("F", 1, "16th");
+  const xml = pickupScore(n("D", 2, "eighth")).replace('<measure number="2">', `<measure number="2">${body}</measure><measure number="3">`);
+  const out = SM.fixShortRests(xml);
+  const m = SM.parseScore(out);
+  const bar = m.measures[1];
+  const ns = m.notes.filter((x) => x.start >= bar.start && x.start < bar.start + bar.len).map((x) => (x.start - bar.start) / SM.PPQ);
+  assert.deepEqual(ns, [0, 0.5, 1, 1.5, 2, 3.5, 3.75]);
+  assert.match(out, /<rest\/><duration>4<\/duration><voice>1<\/voice><type>quarter<\/type>/);
+  assert.equal(SM.fixShortRests(pickupScore(n("D", 2, "eighth"))), pickupScore(n("D", 2, "eighth")), "a pickup is left alone");
+});

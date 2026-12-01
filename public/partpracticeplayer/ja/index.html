@@ -1789,7 +1789,7 @@
           // It also reads some plain notes as tuplet notes: make them plain where that fills the measure,
           // and misses some <backup>s, which puts notes past the bar line: move them back. Its repeat signs
           // and 1st / 2nd endings are written so that :| goes back to the start: put them right.
-          const fixed = SM.slursToTies(SM.fixRepeats(SM.fixVoiceOverflow(SM.fixStrayTuplets(SM.expandMultiRests(xmls.length > 1 ? P.mergeFragments(xmls) : xmls[0])))));
+          const fixed = SM.slursToTies(SM.fixRepeats(SM.fixShortRests(SM.fixVoiceOverflow(SM.fixStrayTuplets(SM.expandMultiRests(xmls.length > 1 ? P.mergeFragments(xmls) : xmls[0]))))));
           // The parts to practice: two voices on one staff become two parts, the piano of a choral score one part
           const split = P.splitParts(fixed, { lang: lang, fromOmr: true, tempo: tempo ? tempo.bpm : null });
           const xml = split.xml;
