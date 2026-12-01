@@ -246,19 +246,23 @@ function closeGaps(line, measures) {
     if (!byMeasure.has(mi)) byMeasure.set(mi, []);
     byMeasure.get(mi).push(n);
   }
-  for (const [i, ns] of byMeasure) {
+  // A note held over the barline from an earlier measure (homr writes a half note tied to the next measure as one
+  // long note) fills the start of the measure: that is not a gap ("Angels We Have Heard on High", tenor, m. 9–11)
+  let carried = -Infinity;
+  for (const [i, ns] of [...byMeasure].sort((a, b) => a[0] - b[0])) {
     const m = measures[i], end = m.start + m.len;
     const over = Math.max(...ns.map((n) => n.start + n.dur)) - end;
-    if (over <= 0) continue;
     // The last gap: a start after which nothing sounded since the line's previous note ended
-    let reach = m.start, gapAt = -1, gap = 0;
+    let reach = Math.max(m.start, carried), gapAt = -1, gap = 0;
     for (const n of ns) {
       if (n.start > reach) { gapAt = n.start; gap = n.start - reach; }
       reach = Math.max(reach, n.start + n.dur);
     }
-    if (gapAt < 0) continue;
-    const shift = Math.min(gap, over);
-    for (const n of ns) if (n.start >= gapAt) n.start -= shift;
+    if (over > 0 && gapAt >= 0) {
+      const shift = Math.min(gap, over);
+      for (const n of ns) if (n.start >= gapAt) n.start -= shift;
+    }
+    carried = Math.max(carried, ...ns.map((n) => n.start + n.dur));
   }
   return out;
 }
