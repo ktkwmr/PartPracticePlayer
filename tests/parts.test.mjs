@@ -251,3 +251,17 @@ test("a note held over the barline fills the start of the next measure (no gap t
   assert.deepEqual(notesOfPart(r.xml, 0), ["0:57", "2:62", "6:60", "10:58"]);
   assert.deepEqual(notesOfPart(r.xml, 1), ["0:53", "2:50", "3:53", "4:55", "6:48", "7:52", "8:53", "10:46", "11:50"]);
 });
+
+test("fixOctaveSlips: a note read an octave off is put back; real leaps are kept", () => {
+  const line = (pitches) => pitches.map((midi, i) => ({ start: i * 24, dur: 24, midi }));
+  const midis = (r) => (r ? r.map((n) => n.midi) : null);
+  // "Angels We Have Heard on High", m. 8–9: soprano F4 | C6 (for C5) D5 C5; alto F4 | F5 (for F4) A4 G4
+  assert.deepEqual(midis(P.fixOctaveSlips(line([65, 84, 74, 72]))), [65, 72, 74, 72]);
+  assert.deepEqual(midis(P.fixOctaveSlips(line([65, 77, 69, 67]))), [65, 65, 69, 67]);
+  // An octave leap there and back, a leap of a sixth, and a leap that stays far either way are kept
+  assert.equal(P.fixOctaveSlips(line([60, 72, 60])), null);
+  assert.equal(P.fixOctaveSlips(line([60, 69, 67, 65])), null);
+  assert.equal(P.fixOctaveSlips(line([48, 72, 79])), null);
+  // Chords (divisi) are left alone
+  assert.equal(P.fixOctaveSlips([{ start: 0, dur: 24, midi: 65 }, { start: 24, dur: 24, midi: 84 }, { start: 24, dur: 24, midi: 77 }, { start: 48, dur: 24, midi: 74 }]), null);
+});

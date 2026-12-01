@@ -266,6 +266,24 @@ function closeGaps(line, measures) {
   }
   return out;
 }
+// The notes of a sung line with octave slips put right, or null when there are none (see splitParts)
+export function fixOctaveSlips(notes) {
+  const groups = chordsOf(notes.slice().sort((a, b) => a.start - b.start));
+  let changed = false;
+  const out = notes.map((n) => ({ ...n }));
+  const byId = new Map(notes.map((n, i) => [n, out[i]]));
+  for (let i = 1; i + 1 < groups.length; i++) {
+    if (groups[i - 1].length !== 1 || groups[i].length !== 1 || groups[i + 1].length !== 1) continue;
+    const prev = byId.get(groups[i - 1][0]).midi, n = byId.get(groups[i][0]), next = groups[i + 1][0].midi;
+    const up = n.midi - prev, down = n.midi - next;
+    if (Math.sign(up) !== Math.sign(down) || Math.abs(up) < 8 || Math.abs(down) < 8) continue;
+    if (Math.abs(up) === 12 && Math.abs(down) === 12) continue; // an octave leap there and back
+    const m = n.midi - 12 * Math.sign(up);
+    if (Math.abs(m - prev) > 7 || Math.abs(m - next) > 7) continue;
+    n.midi = m; changed = true;
+  }
+  return changed ? out : null;
+}
 // Notes that start together, highest first
 function chordsOf(list) {
   const groups = new Map();
@@ -421,6 +439,14 @@ export function splitParts(xml, opts = {}) {
     o.clefs = { 1: { sign: "G", line: 2, octave: -1 } };
     o.whole = null;
     if (o.mean != null) o.mean -= 12;
+  });
+  // A note that homr read an octave off (the first notes after a |: at the start of a line, "Angels We Have Heard
+  // on High" m. 9: soprano C6 for C5, alto F5 for F4): in a sung part, a single note that leaps 8 or more semitones
+  // away from both its neighbours, in the same direction, and is within a fifth of both an octave lower (higher)
+  if (fromOmr) out.forEach((o) => {
+    if (o.role !== "voice" || o.tracks.length !== 1) return;
+    const fixed = fixOctaveSlips(o.tracks[0].notes);
+    if (fixed) { o.tracks[0].notes = fixed; o.whole = null; }
   });
   out.forEach((o, i) => {
     if (o.name) return;
