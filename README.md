@@ -17,8 +17,8 @@ Sheet Music Player（読み取り・編集・再生）と Note Namer（音名）
   パート：段ごとに 1 パート。1 段の 2 声部（SA・TB・讃美歌型）は上下 2 パートに（声部、または和音の上の音を上のパートに）。声のパートと一緒のピアノの大譜表は「伴奏」、ピアノ曲は右手・左手。名前は楽譜から（Soprano・S.・ソプラノ・女声・男声など）、読めなければパートの数と音域から推定し、変更可。写真のト音記号のテノールは 1 オクターブ下で鳴らす
 - **Your part**: “Which part do you sing?” after reading; your part is colored on the score. Four mixes: mine louder / mine only / all but mine (minus one) / all; accompaniment on / off; a mixer with volume, sound (piano, organ, flute, soft voice), mute, and solo per part
   自分のパート：読み取り後に「あなたのパートは？」。楽譜の自分のパートに色を付ける。聞こえ方は 自分を強調・自分のみ・自分以外（マイナスワン）・全体、伴奏のあり／なし、パートごとの音量・音色（ピアノ・オルガン・フルート・やわらかい声）・消音・ソロのミキサー
-- **Practice**: speed 50–150 %, loop the measures you tap, note names on your part (fixed / movable Do), metronome, count-in, transpose
-  練習：速さ 50〜150%、タップした小節のループ、自分のパートの階名（固定ド・移動ド）、メトロノーム、カウントイン、移調
+- **Practice**: tempo −5 / +5 or any number (the score's tempo is written above the first measure), loop the measures you tap, note names on your part (fixed / movable Do), metronome, count-in, transpose
+  練習：テンポの変更（楽譜のテンポは最初の小節の上に表示）、タップした小節のループ、自分のパートの階名（固定ド・移動ド）、メトロノーム、カウントイン、移調
 - **Fix notes**: piano-roll editor for pitch, timing, and length, and “Move selected notes to…” another part
   読み取りを直す：ピアノロールで音の高さ・タイミング・長さを直し、「選んだ音符を移す先…」で別のパートへ移す
 - **Save / share**: MP3 of what you hear (your part louder, at your speed — to send to your choir), MIDI (one track per part), MusicXML. The last 10 scores are kept with your part and mix. Installable PWA, works offline after the first visit. English / Japanese
@@ -192,7 +192,7 @@ The articles have no screenshots yet. / 記事の画面写真はまだありま�
 | `faq` | FAQ / よくある質問 |
 
 Values that the app also uses (the default tempo, the speed range, the number of files read at once) are read from `index.html` by `scripts/pages/parts.mjs`, so the articles follow the app. Article changes go through a pull request and are read on the preview URL before merging (`docs/article-review.md`).
-アプリと共通の値（既定のテンポ・速さの範囲・一度に読み取れるファイル数）は `index.html` から読み込みます。記事の変更は PR のプレビューで人が読んでからマージします（`docs/article-review.md`）。
+アプリと共通の値（既定のテンポ・テンポのスライダーの範囲・一度に読み取れるファイル数）は `index.html` から読み込みます。記事の変更は PR のプレビューで人が読んでからマージします（`docs/article-review.md`）。
 
 ## License / ライセンス
 

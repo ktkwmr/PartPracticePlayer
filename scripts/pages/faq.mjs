@@ -1,5 +1,5 @@
 // Frequently asked questions (FAQPage structured data is made from `faq` by build-pages.mjs).
-import { link, DEFAULT_BPM, MAX_FILES, RATE_RANGE } from "./parts.mjs";
+import { link, DEFAULT_BPM, MAX_FILES, BPM_RANGE } from "./parts.mjs";
 
 const dl = (items) => `<dl class="faq">
 ${items.map((qa) => `<dt id="${qa.id}">${qa.q}</dt>\n<dd>${qa.a}</dd>`).join("\n")}
@@ -15,11 +15,11 @@ const en = [
   { id: "divisi", q: "My part splits into two notes (divisi). What happens?", a: `<p>When a part's own staff has an occasional chord (divisi), both notes stay in the part and are played. When a staff is shared by two voices throughout, it is split into two parts. If you want only the upper or lower note of a divisi, delete the other one in Fix notes.</p>` },
   { id: "what", q: "Which scores can it read?", a: `<p>Printed music in standard notation: choral scores with or without piano, hymns, piano music (split into right and left hand), and band or ensemble parts. Images (JPEG, PNG, HEIC on iPhone, …), PDFs, and MusicXML files can be opened, up to ${MAX_FILES} files at a time as one piece. Handwritten music, tablature, and chord charts cannot be read; for chord charts try <a href="/chordtransposer/">Chord Transposer</a>. Transposing instruments (B♭ clarinet …) are played as written.</p>` },
   { id: "wrong", q: "Some notes are wrong. How do I fix them?", a: `<p>Switch to <b>Fix notes</b> and drag the notes to the right pitch and length, add missing ones, or delete extra ones. Measures marked “!” did not add up when they were read, so check those first. A sharper, straighter photo, taken in good light with the whole page in the frame, avoids many mistakes. See the ${link("en", "guide", "guide")}.</p>` },
-  { id: "tempo", q: "How do I slow it down? The tempo is wrong.", a: `<p>Use − and + (or the slider) to play from ${RATE_RANGE[0]} to ${RATE_RANGE[1]}% of the score's tempo. The score's tempo (the number after ♩=) is read from the metronome mark or a tempo word at the top of the first page; when there is none it is ${DEFAULT_BPM}. Type a different number there if it is wrong.</p>` },
+  { id: "tempo", q: "How do I slow it down? The tempo is wrong.", a: `<p>Yes. Lower the tempo with <b>−5</b>, by typing a number, or with the slider (${BPM_RANGE[0]}–${BPM_RANGE[1]}), even while it plays. Playing starts at the score's tempo, which is read from the metronome mark or a tempo word at the top of the first page and written above the first measure; when there is none it is ${DEFAULT_BPM}. If it was read wrong, just set the tempo you want.</p>` },
   { id: "lyrics", q: "Are the lyrics shown?", a: `<p>Lyrics cannot be read from a photo. When you open a MusicXML file whose parts need no splitting, its lyrics are kept and shown. When two voices on one staff are split into parts, the notes are written again and lyrics, slurs, and dynamics are not kept.</p>` },
   { id: "names", q: "Can it show Do Re Mi on my part?", a: `<p>Yes. <b>Note names</b> shows the names under the notes of your part: fixed Do (ド レ ミ, or C D E in English) or movable Do (Do is the key note). Tap again to switch or to turn them off. To print a score with the names on every note, use <a href="/notenamer/">Note Namer</a>.</p>` },
   { id: "silent", q: "No sound on my iPhone.", a: `<p>Turn up the volume. The app plays even in silent mode, using the iPhone's media playback; on some older iOS versions it may stay silent, so switch silent mode off. If another app (for example the camera) took the sound, press ▶ again.</p>` },
-  { id: "save", q: "Can I send a practice track to my choir?", a: `<p>Yes. <b>Save MP3</b> records exactly what you hear — your part louder, at your speed, with or without the accompaniment — so you can send it through LINE, e-mail, or a shared folder. <b>Save MIDI</b> saves one track per part, and the MusicXML file opens in MuseScore and other notation apps.</p>` },
+  { id: "save", q: "Can I send a practice track to my choir?", a: `<p>Yes. <b>Save MP3</b> records exactly what you hear — your part louder, at your tempo, with or without the accompaniment — so you can send it through LINE, e-mail, or a shared folder. <b>Save MIDI</b> saves one track per part, and the MusicXML file opens in MuseScore and other notation apps.</p>` },
   { id: "pitch", q: "Can it check whether I sing in tune?", a: `<p>No; this app plays the parts. To see how close your singing is, try <a href="/karaoketrainer/">Karaoke Trainer</a>.</p>` },
 ];
 
@@ -33,11 +33,11 @@ const ja = [
   { id: "divisi", q: "自分のパートが途中で 2 つに分かれます（divisi）。", a: `<p>そのパートの段の中で、ところどころ和音になる（divisi）ときは、両方の音をそのパートに残して鳴らします。1 段を最初から最後まで 2 声部で使っているときは、2 つのパートに分けます。divisi の上の音（または下の音）だけにしたいときは、「読み取りを直す」でもう一方を削除してください。</p>` },
   { id: "what", q: "どんな楽譜を読み取れますか？", a: `<p>印刷された五線譜です。ピアノ伴奏のあり・なしにかかわらず合唱譜、讃美歌、ピアノ曲（右手・左手に分けます）、吹奏楽やアンサンブルの楽譜に対応しています。画像（JPEG・PNG・iPhone の HEIC など）、PDF、MusicXML を開けます。一度に ${MAX_FILES} ファイルまで 1 曲として読み取ります。手書きの楽譜、TAB 譜、コード譜は読み取れません。コード譜なら <a href="/chordtransposer/ja/">Chord Transposer</a> をお使いください。移調楽器（B♭ クラリネットなど）は書かれた音のまま鳴ります。</p>` },
   { id: "wrong", q: "音が違うところがあります。どう直せばいいですか？", a: `<p>「読み取りを直す」に切り替えて、音符をドラッグで正しい高さ・長さにし、足りない音符は追加、余分な音符は削除します。「!」の付いた小節は拍の合計が合わなかった小節なので、先に確かめてください。正面から、明るい場所で、ページ全体が入るようにはっきり撮ると、間違いがかなり減ります。${link("ja", "guide", "使い方ガイド")}もご覧ください。</p>` },
-  { id: "tempo", q: "ゆっくり再生できますか？ テンポが違います。", a: `<p>− と +（またはスライダー）で、楽譜のテンポの ${RATE_RANGE[0]}〜${RATE_RANGE[1]}% で再生できます。楽譜のテンポ（♩= の数字）は、1 ページ目の上のメトロノーム記号や速度用語から読み取り、見つからないときは ${DEFAULT_BPM} にします。違うときは数字を入力して直してください。</p>` },
+  { id: "tempo", q: "ゆっくり再生できますか？ テンポが違います。", a: `<p>できます。<b>−5</b>、数字の入力、スライダー（${BPM_RANGE[0]}〜${BPM_RANGE[1]}）でテンポを下げてください。再生中でも変えられます。最初は楽譜のテンポで再生します。楽譜のテンポは 1 ページ目の上のメトロノーム記号や速度用語から読み取って、最初の小節の上に書きます。見つからないときは ${DEFAULT_BPM} です。読み違えていたら、好きなテンポに変えてください。</p>` },
   { id: "lyrics", q: "歌詞は表示されますか？", a: `<p>写真からは歌詞を読み取れません。分ける必要のないパートだけの MusicXML を開いたときは、歌詞もそのまま表示します。1 段の 2 声部をパートに分けたときは音符を書き直すので、歌詞・スラー・強弱記号は残りません。</p>` },
   { id: "names", q: "自分のパートにドレミを表示できますか？", a: `<p>できます。「階名」で、自分のパートの音符の下にドレミを表示します。固定ドと移動ド（調の主音をドとする）を切り替えられ、もう一度押すと消えます。すべての音符にドレミを付けて印刷したいときは <a href="/notenamer/ja/">Note Namer</a> をお使いください。</p>` },
   { id: "silent", q: "iPhone で音が出ません。", a: `<p>音量を上げてください。iPhone のメディア再生のしくみを使い、マナーモードでも音が出るようにしていますが、古い iOS では出ないことがあります。そのときはマナーモードを切ってください。カメラなどほかのアプリが音を使ったあとは、もう一度 ▶ を押してください。</p>` },
-  { id: "save", q: "練習用の音源を合唱団の仲間に送れますか？", a: `<p>送れます。「MP3（音声）で保存」は、聞こえているとおり（自分のパートを強調・選んだ速さ・伴奏のあり／なし）に MP3 を作るので、LINE やメール、共有フォルダで送れます。「MIDI で保存」はパートごとのトラックで、MusicXML は MuseScore などの楽譜ソフトで開けます。</p>` },
+  { id: "save", q: "練習用の音源を合唱団の仲間に送れますか？", a: `<p>送れます。「MP3（音声）で保存」は、聞こえているとおり（自分のパートを強調・選んだテンポ・伴奏のあり／なし）に MP3 を作るので、LINE やメール、共有フォルダで送れます。「MIDI で保存」はパートごとのトラックで、MusicXML は MuseScore などの楽譜ソフトで開けます。</p>` },
   { id: "pitch", q: "自分の音程が合っているか確かめられますか？", a: `<p>このアプリはパートを鳴らすためのものなので、できません。自分の歌の音程を確かめるには <a href="/karaoketrainer/ja/">Karaoke Trainer</a> をお使いください。</p>` },
 ];
 

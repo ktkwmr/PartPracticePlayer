@@ -1,5 +1,5 @@
 // How to learn a choir part (音取り), step by step, with the app's features.
-import { link, RATE_RANGE } from "./parts.mjs";
+import { link } from "./parts.mjs";
 
 export default {
   slug: "learn-your-part",
@@ -29,10 +29,10 @@ export default {
 <p>Choose <b>Mine louder</b> and listen to the whole piece two or three times while following the score. You do not need to sing yet. Notice where your part goes up and down, where it holds a long note, and where it is silent. Your part in color helps you keep your place.</p>
 
 <h2 id="alone">Step 2: sing it alone, slowly</h2>
-<p>Switch to <b>Mine only</b> and lower the speed to about ${RATE_RANGE[0] + 20}%. Sing along softly on “loo” or “la” first, then with the words. The sung parts play with a held, voice-like sound, which is easier to match than a piano note that fades (change it in the <b>Mixer</b> if you prefer the organ or the flute). Turn on the <b>Count-in</b> so you hear one measure of clicks before you start.</p>
+<p>Switch to <b>Mine only</b> and lower the tempo with <b>−5</b> to about two thirds of the score's tempo (the ♩ = above the first measure). Sing along softly on “loo” or “la” first, then with the words. The sung parts play with a held, voice-like sound, which is easier to match than a piano note that fades (change it in the <b>Mixer</b> if you prefer the organ or the flute). Turn on the <b>Count-in</b> so you hear one measure of clicks before you start.</p>
 
 <h2 id="hard">Step 3: loop the hard measures</h2>
-<p>Every part has a few measures that do not stick: a leap, a chromatic note, an entry after a long rest. Tap <b>Loop</b>, then the first and last measure of the passage, and repeat it until you can sing it without the track. Start slow, then raise the speed in steps of 5% until you reach 100%.</p>
+<p>Every part has a few measures that do not stick: a leap, a chromatic note, an entry after a long rest. Tap <b>Loop</b>, then the first and last measure of the passage, and repeat it until you can sing it without the track. Start slow, then raise the tempo with <b>+5</b> step by step until you reach the score's tempo.</p>
 
 <h2 id="minus">Step 4: hold your part against the others</h2>
 <p>Knowing your part alone is not enough; in the choir the other voices pull you away from it. Choose <b>All but mine</b>: everything plays except your part, and you sing it. If you drift, go back to <b>Mine louder</b> for that passage. When you can hold the whole piece in <b>All but mine</b>, you are ready for rehearsal. Turning the <b>Accompaniment</b> off is a good last test, because then only the other voices support you.</p>
@@ -44,7 +44,7 @@ export default {
 <ul>
   <li><b>Short and often beats long and rare.</b> Ten minutes a day sticks better than one hour on Sunday.</li>
   <li><b>Record yourself</b> singing against <b>All but mine</b> and listen back; it shows where you drift.</li>
-  <li><b>Share a track</b>: <b>Save MP3</b> records what you hear (your part louder, at your speed), so you can send it to the others in your section.</li>
+  <li><b>Share a track</b>: <b>Save MP3</b> records what you hear (your part louder, at your tempo), so you can send it to the others in your section.</li>
   <li><b>Check your pitch</b>: once you know the notes, <a href="/karaoketrainer/">Karaoke Trainer</a> shows how close your singing is.</li>
 </ul>
 `,
@@ -74,10 +74,10 @@ export default {
 <p>「自分を強調」にして、楽譜を目で追いながら 2〜3 回通して聴きます。まだ歌わなくてかまいません。自分のパートがどこで上がり、どこで下がり、どこで伸ばし、どこで休むのかをつかみます。楽譜の自分のパートに色が付くので、いまどこを歌っているかを見失いにくくなります。</p>
 
 <h2 id="alone">ステップ 2：ゆっくり一人で歌う</h2>
-<p>「自分のみ」にして、速さを ${RATE_RANGE[0] + 20}% くらいに落とします。最初は「ルー」や「ラー」で小さく一緒に歌い、慣れたら歌詞で歌います。歌のパートは、すぐ消えていくピアノの音ではなく、音の伸びる「やわらかい声」で鳴るので、音の高さを合わせやすくなっています（「ミキサー」でオルガンやフルートにも変えられます）。「カウントイン」をオンにすると、歌い出す前に 1 小節ぶんのクリックが入ります。</p>
+<p>「自分のみ」にして、<b>−5</b> でテンポを楽譜のテンポ（最初の小節の上の ♩ = の数字）の 3 分の 2 くらいまで落とします。最初は「ルー」や「ラー」で小さく一緒に歌い、慣れたら歌詞で歌います。歌のパートは、すぐ消えていくピアノの音ではなく、音の伸びる「やわらかい声」で鳴るので、音の高さを合わせやすくなっています（「ミキサー」でオルガンやフルートにも変えられます）。「カウントイン」をオンにすると、歌い出す前に 1 小節ぶんのクリックが入ります。</p>
 
 <h2 id="hard">ステップ 3：難しい小節をくり返す</h2>
-<p>どのパートにも、なかなか覚えられない小節があります。音が跳ぶところ、♯や♭の付いた音、長い休みのあとの入りなどです。「ループ」を押して、その部分の最初と最後の小節をタップし、音源なしで歌えるまでくり返します。最初はゆっくり、できたら 5% ずつ速くして 100% まで戻します。</p>
+<p>どのパートにも、なかなか覚えられない小節があります。音が跳ぶところ、♯や♭の付いた音、長い休みのあとの入りなどです。「ループ」を押して、その部分の最初と最後の小節をタップし、音源なしで歌えるまでくり返します。最初はゆっくり、できたら <b>+5</b> で少しずつ速くして、楽譜のテンポまで戻します。</p>
 
 <h2 id="minus">ステップ 4：ほかのパートの中で保つ</h2>
 <p>一人で歌えても、合唱ではほかのパートにつられてしまいがちです。「自分以外」にすると、自分のパート以外がすべて鳴るので、そこに自分のパートを歌って重ねます（マイナスワン）。つられたところは「自分を強調」に戻して確かめます。「自分以外」で最後まで歌えれば、練習の準備は完了です。仕上げに「伴奏」をオフにすると、ほかの声だけが支えになるので、よい確認になります。</p>
@@ -89,7 +89,7 @@ export default {
 <ul>
   <li><b>短く、毎日。</b>日曜に 1 時間より、毎日 10 分のほうが身につきます。</li>
   <li><b>自分の声を録音する。</b>「自分以外」に合わせて歌った声を録音して聴き返すと、つられているところがわかります。</li>
-  <li><b>音源を共有する。</b>「MP3（音声）で保存」は聞こえているとおり（自分のパートを強調・選んだ速さ）に保存するので、同じパートの仲間に LINE で送れます。</li>
+  <li><b>音源を共有する。</b>「MP3（音声）で保存」は聞こえているとおり（自分のパートを強調・選んだテンポ）に保存するので、同じパートの仲間に LINE で送れます。</li>
   <li><b>音程を確かめる。</b>音を覚えたら、<a href="/karaoketrainer/ja/">Karaoke Trainer</a> で自分の歌の音程がどのくらい合っているかを確かめられます。</li>
 </ul>
 `,

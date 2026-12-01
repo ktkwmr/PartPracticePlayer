@@ -1,5 +1,5 @@
 // How to use the app, step by step.
-import { link, DEFAULT_BPM, MAX_FILES, RATE_RANGE } from "./parts.mjs";
+import { link, DEFAULT_BPM, MAX_FILES, BPM_RANGE } from "./parts.mjs";
 
 export default {
   slug: "guide",
@@ -18,7 +18,7 @@ export default {
   <li><a href="#read">Wait for the reading</a></li>
   <li><a href="#part">Choose your part</a></li>
   <li><a href="#play">Play, and choose how the parts are heard</a></li>
-  <li><a href="#speed">Speed, loop, and note names</a></li>
+  <li><a href="#speed">Tempo, loop, and note names</a></li>
   <li><a href="#fix">Fix reading mistakes</a></li>
   <li><a href="#save">Save an MP3 for your choir</a></li>
   <li><a href="#kinds">Which scores work</a></li>
@@ -60,9 +60,9 @@ export default {
 </ul>
 <p><b>Accompaniment</b> turns the piano on or off. <b>Mixer</b> opens one row per part with its volume, its sound (piano, organ, flute, or a soft voice), and mute (M) and solo (S) buttons. The sung parts start with the soft voice, a held sound that is easy to sing along with, and the accompaniment with the piano, so the voices stand out from the piano.</p>
 
-<h2 id="speed">5. Speed, loop, and note names</h2>
+<h2 id="speed">5. Tempo, loop, and note names</h2>
 <ul>
-  <li><b>Speed</b>: − and + (or the slider) change the speed from ${RATE_RANGE[0]} to ${RATE_RANGE[1]}%, even while it plays. The number after ♩= is the tempo of the score; the app reads it from the page (♩ = ${DEFAULT_BPM} when there is none), and you can type another one.</li>
+  <li><b>Tempo</b>: <b>−5</b> / <b>+5</b>, typing a number, or the slider (${BPM_RANGE[0]}–${BPM_RANGE[1]}) change the tempo, even while it plays. It starts at the tempo of the score, which the app reads from the metronome mark or tempo word on the page and writes above the first measure (♩ = ${DEFAULT_BPM} when there is none), so you can always see how far you have slowed down.</li>
   <li><b>Loop</b>: tap Loop, then the first and the last measure on the score. Those measures repeat until you tap Loop again.</li>
   <li><b>Note names</b>: shows the names under the notes of your part — fixed Do (ド レ ミ / C D E) or movable Do (Do is the key note). Tap again to switch, or to turn them off.</li>
   <li><b>Metronome</b> and <b>Count-in</b> (one measure of clicks before the music starts) help you come in on time. <b>Transpose</b> moves everything up or down by semitones.</li>
@@ -79,7 +79,7 @@ export default {
 <p>Press ▶ while you edit to hear the change right away. Back in <b>Score</b>, the score is drawn again with your changes.</p>
 
 <h2 id="save">7. Save an MP3 for your choir</h2>
-<p><b>Save MP3</b> records exactly what you hear — for example the alto part louder at 80% speed — so you can send it to the other altos or play it in the car. <b>Save MIDI</b> saves one track per part, and the MusicXML file opens in MuseScore and other notation apps. <b>Share</b> sends the app's link with the MusicXML file. The last 10 scores are kept under <b>Recent scores</b>, with your part, names, and mix.</p>
+<p><b>Save MP3</b> records exactly what you hear — for example the alto part louder and slowed down — so you can send it to the other altos or play it in the car. <b>Save MIDI</b> saves one track per part, and the MusicXML file opens in MuseScore and other notation apps. <b>Share</b> sends the app's link with the MusicXML file. The last 10 scores are kept under <b>Recent scores</b>, with your part, names, and mix.</p>
 
 <h2 id="kinds">Which scores work</h2>
 <ul>
@@ -114,7 +114,7 @@ export default {
   <li><a href="#read">読み取りを待つ</a></li>
   <li><a href="#part">自分のパートを選ぶ</a></li>
   <li><a href="#play">再生とパートの聞こえ方</a></li>
-  <li><a href="#speed">速さ・ループ・階名</a></li>
+  <li><a href="#speed">テンポ・ループ・階名</a></li>
   <li><a href="#fix">読み取りミスを直す</a></li>
   <li><a href="#save">合唱団で共有する MP3 を作る</a></li>
   <li><a href="#kinds">使える楽譜</a></li>
@@ -156,9 +156,9 @@ export default {
 </ul>
 <p>「伴奏」でピアノ伴奏のあり・なしを切り替えます。「ミキサー」を開くと、パートごとに音量、音色（ピアノ・オルガン・フルート・やわらかい声）、消音（M）、ソロ（S）を設定できます。最初は、歌のパートが音の伸びる「やわらかい声」、伴奏がピアノなので、ピアノの中でも声のパートが聞き取りやすくなっています。</p>
 
-<h2 id="speed">5. 速さ・ループ・階名</h2>
+<h2 id="speed">5. テンポ・ループ・階名</h2>
 <ul>
-  <li><b>速さ</b>：− と +（またはスライダー）で ${RATE_RANGE[0]}〜${RATE_RANGE[1]}% に変えられます。再生中でも変えられます。♩= の数字は楽譜のテンポで、楽譜から読み取ります（見つからないときは ♩ = ${DEFAULT_BPM}）。数字を入力して変えることもできます。</li>
+  <li><b>テンポ</b>：<b>−5</b>／<b>+5</b>、数字の入力、スライダー（${BPM_RANGE[0]}〜${BPM_RANGE[1]}）で変えられます。再生中でも変えられます。最初は楽譜のテンポで始まります。楽譜のテンポはページのメトロノーム記号や速度記号から読み取り、楽譜の最初の小節の上に書きます（見つからないときは ♩ = ${DEFAULT_BPM}）。どれだけ遅くしているかが、いつでも見比べられます。</li>
   <li><b>ループ</b>：「ループ」を押してから、楽譜の上で最初の小節と最後の小節をタップします。もう一度「ループ」を押すまで、その小節をくり返します。</li>
   <li><b>階名</b>：自分のパートの音符の下にドレミを表示します。固定ド（ハ長調のドが常にド）と移動ド（調の主音をドとする）を切り替えられ、もう一度押すと消えます。</li>
   <li><b>メトロノーム</b>と<b>カウントイン</b>（再生の前に 1 小節ぶんクリック）で入りのタイミングをつかめます。<b>移調</b>で全体を半音ずつ上げ下げできます。</li>
@@ -175,7 +175,7 @@ export default {
 <p>直しながら ▶ を押すと、その場で音を確かめられます。「楽譜」に戻ると、直した内容で楽譜を描き直します。</p>
 
 <h2 id="save">7. 合唱団で共有する MP3 を作る</h2>
-<p>「MP3（音声）で保存」は、聞こえているとおりの音（たとえば「アルトを強調・速さ 80%」）を MP3 にします。パートの仲間に LINE で送ったり、移動中に聴いたりできます。「MIDI で保存」はパートごとのトラックで、MusicXML は MuseScore などの楽譜ソフトで開けます。「共有」ではアプリのリンクと MusicXML を送れます。最近開いた 10 曲は、選んだパート・パート名・ミキサーの設定と一緒に「最近の楽譜」に残ります。</p>
+<p>「MP3（音声）で保存」は、聞こえているとおりの音（たとえば「アルトを強調・テンポを落として」）を MP3 にします。パートの仲間に LINE で送ったり、移動中に聴いたりできます。「MIDI で保存」はパートごとのトラックで、MusicXML は MuseScore などの楽譜ソフトで開けます。「共有」ではアプリのリンクと MusicXML を送れます。最近開いた 10 曲は、選んだパート・パート名・ミキサーの設定と一緒に「最近の楽譜」に残ります。</p>
 
 <h2 id="kinds">使える楽譜</h2>
 <ul>

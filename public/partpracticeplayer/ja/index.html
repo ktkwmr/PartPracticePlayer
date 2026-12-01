@@ -249,8 +249,6 @@
     .pick-item .big small { font-weight: 400; font-size: 11px; opacity: .75; }
     .pick-item .ren { flex: none; width: 44px; height: 52px; padding: 0; }
     .pick .linkish { align-self: flex-start; }
-    .bpm-show { font-family: var(--mono); font-weight: 700; font-size: 13px; white-space: nowrap; color: var(--muted); }
-    .rate-val { min-width: 4.2ch; text-align: center; font-family: var(--mono); font-weight: 700; font-size: 15px; }
     .error a, .warn a { color: inherit; }
     .tr-val { min-width: 2.6em; text-align: center; font-family: var(--mono); font-weight: 700; font-size: 13px; }
     .loop-info { font-size: 12px; color: var(--muted); }
@@ -459,12 +457,10 @@
         <div class="player-sub">
           <div class="tempo">
             <span class="note-sym" aria-hidden="true">♩=</span>
-            <input id="bpmInput" class="bpm-input" type="number" inputmode="numeric" min="20" max="300" aria-label="楽譜のテンポ（BPM）" data-i18n-attr="aria-label:bpm">
-            <button type="button" class="chip mono" data-rate="-5" aria-label="遅く（−5%）" data-i18n-attr="aria-label:rate.m5">−</button>
-            <span class="rate-val" id="rateVal" aria-live="polite"></span>
-            <button type="button" class="chip mono" data-rate="5" aria-label="速く（+5%）" data-i18n-attr="aria-label:rate.p5">+</button>
-            <input id="rateSlider" type="range" min="50" max="150" step="5" aria-label="速さ（50〜150%）" data-i18n-attr="aria-label:rate.slider">
-            <span class="bpm-show" id="bpmShow"></span>
+            <button type="button" class="chip mono" data-bpm="-5" aria-label="テンポを5下げる" data-i18n-attr="aria-label:bpm.m5">−5</button>
+            <input id="bpmInput" class="bpm-input" type="number" inputmode="numeric" min="20" max="300" aria-label="テンポ（BPM）" data-i18n-attr="aria-label:bpm">
+            <button type="button" class="chip mono" data-bpm="5" aria-label="テンポを5上げる" data-i18n-attr="aria-label:bpm.p5">+5</button>
+            <input id="bpmSlider" type="range" min="20" max="300" step="1" aria-label="テンポのスライダー" data-i18n-attr="aria-label:bpm.slider">
           </div>
           <div class="practice" id="practice">
           <div class="grp">
@@ -522,7 +518,7 @@
             <a class="linkish ext-link" id="actNames" href="https://ktkwmr.com/notenamer/ja/" target="_blank" rel="noopener" data-i18n-attr="href:names.url"><span data-i18n="ex.names">楽譜にドレミを表記（Note Namer）</span><svg class="ext" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2.5h4v4M13.5 2.5 7.5 8.5"></path><path d="M12 9.5v3a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3"></path></svg></a>
           </div>
         </div>
-        <p class="keys" id="keys" data-i18n-html="keys"><kbd>Space</kbd> 再生/一時停止　<kbd>Home</kbd> 停止（最初に戻る）　<kbd>↑</kbd><kbd>↓</kbd> 速さ ±5%　音符をクリックでカーソルを移動</p>
+        <p class="keys" id="keys" data-i18n-html="keys"><kbd>Space</kbd> 再生/一時停止　<kbd>Home</kbd> 停止（最初に戻る）　<kbd>↑</kbd><kbd>↓</kbd> テンポ ±1（<kbd>Shift</kbd>で±5）　音符をクリックでカーソルを移動</p>
       </section>
     </div>
     <div class="foot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg><span id="saveState" data-i18n="foot">楽譜はこの端末の中で読み取り、アップロードはしません。最近開いた楽譜はこのブラウザに保存されます。</span></div>
@@ -575,7 +571,7 @@
         <li><b>自分のパートを選ぶ</b> – 楽譜をパート（ソプラノ・アルト・テノール・バス・伴奏など）に分けます。1段に2声部が書かれた楽譜も上下に分けます。自分のパートをタップしてください。✎ で名前を変えられます。あとから「自分のパート」で選び直せます。</li>
         <li><b>再生</b> – ▶ で再生、❚❚ で一時停止、■ で止めて最初に戻ります。カーソルが楽譜の上を進み、自分のパートに色が付きます。音符をクリックすると、そこから再生します。</li>
         <li><b>パートの聞こえ方</b> – 「自分を強調」「自分のみ」「自分以外」（ほかのパートに合わせて自分のパートを歌う）「全体」を切り替えます。「伴奏」でピアノ伴奏のあり・なし、「ミキサー」でパートごとの音量・音色（ピアノ・オルガン・フルート・やわらかい声）・消音・ソロを設定できます。</li>
-        <li><b>速さ・ループ・階名</b> – 速さは50〜150%で変えられます（♩= の数字は楽譜のテンポ）。「ループ」は楽譜でタップした小節をくり返します。「階名」で自分のパートにドレミ（固定ド・移動ド）を表示します。メトロノーム・カウントイン・移調もあります。</li>
+        <li><b>テンポ・ループ・階名</b> – −5／+5・数字・スライダーでテンポを変えられます（楽譜のテンポは最初の小節の上に書きます）。「ループ」は楽譜でタップした小節をくり返します。「階名」で自分のパートにドレミ（固定ド・移動ド）を表示します。メトロノーム・カウントイン・移調もあります。</li>
         <li><b>読み取りを直す</b> – 読み取りには間違いが出ることがあります。「読み取りを直す」では音符が四角で表示され、ドラッグで音の高さ・タイミング、右端で長さを変え、クリックで追加、右クリックで削除できます。違うパートに入った音符は、選んでから「選んだ音符を移す先…」で移します。</li>
         <li><b>保存・共有</b> – 聞こえているとおりの MP3（自分のパートを強調した音源を合唱団の仲間に送るなど）、MIDI、MusicXML で保存できます。最近開いた10曲は、選んだパートやミキサーの設定と一緒に「最近の楽譜」に残ります。</li></ol>
       <p class="help-more" data-i18n-html="help.more">詳しくは：<a href="/partpracticeplayer/ja/guide/" target="_blank" rel="noopener">使い方ガイド</a>・<a href="/partpracticeplayer/ja/learn-your-part/" target="_blank" rel="noopener">合唱の音取りのやり方</a>・<a href="/partpracticeplayer/ja/faq/" target="_blank" rel="noopener">よくある質問</a></p>
@@ -655,11 +651,9 @@
           "mine.aria": "My part: {name}. Tap to choose",
           "mine.none": "not chosen",
           "mine": "My part:",
-          "bpm.show": "→ ♩={n}",
-          "rate.val": "{n}%",
-          "rate.slider": "Speed (50–150%)",
-          "rate.p5": "Faster (+5%)",
-          "rate.m5": "Slower (−5%)",
+          "bpm.m5": "Tempo −5",
+          "bpm.p5": "Tempo +5",
+          "bpm.slider": "Tempo slider",
           "ed.move": "Move selected notes to…",
           "intro": "Choir part practice: take a photo of the score (or open a PDF or MusicXML file), choose your part, and hear it louder than the others — or on its own, or everything but yours. Slow it down, loop the hard measures, and show note names on your part. Works on phones and computers. The score is read inside your browser and never uploaded. Free, no sign-up.",
           "open": "Open a score",
@@ -706,7 +700,7 @@
           "st.nosound": "The sound did not start. Press ▶ again.",
           "st.audioWait": "Starting the sound…",
           "err.mp3": "The MP3 could not be made. ({msg})",
-          "bpm": "Tempo of the score (BPM)",
+          "bpm": "Tempo (BPM)",
           "clear": "Clear",
           "clear.confirm": "Clear this score? It is also removed from this browser and from the recent scores. Save it as MusicXML first if you want to keep it.",
           "file.xml": "MusicXML",
@@ -741,7 +735,7 @@
           "track.lower": "lower",
           "track.only": "Notes",
           "empty": "The score appears here, with your part in color. Click a note to move the cursor there.",
-          "keys": "<kbd>Space</kbd> play / pause　<kbd>Home</kbd> stop (back to the beginning)　<kbd>↑</kbd><kbd>↓</kbd> speed ±5%　click a note to move the cursor there",
+          "keys": "<kbd>Space</kbd> play / pause　<kbd>Home</kbd> stop (back to the beginning)　<kbd>↑</kbd><kbd>↓</kbd> tempo ±1 (<kbd>Shift</kbd> ±5)　click a note to move the cursor there",
           "foot": "Your score is read on this device and is never uploaded. Recent scores are kept in this browser.",
           "foot.fail": "This browser cannot keep your score (check private browsing or blocked site data).",
           "file.pages": "PDF · {n} pages",
@@ -807,7 +801,7 @@
           "foot.meta": "<span>Part Practice Player · © 2026 ktkwmr</span>\n<a href=\"/partpracticeplayer/privacy/\" target=\"_blank\" rel=\"noopener\">Privacy policy</a>\n<a href=\"/partpracticeplayer/about/\" target=\"_blank\" rel=\"noopener\">About this site</a>\n<a href=\"#\" class=\"cookie-settings\">Cookie settings</a>\n<a href=\"https://github.com/ktkwmr/PartPracticePlayer\" target=\"_blank\" rel=\"noopener\">Source code on GitHub</a>\n<a href=\"https://github.com/ktkwmr/PartPracticePlayer/issues\" target=\"_blank\" rel=\"noopener\">Feedback</a>\n<a href=\"https://ktkwmr.com/\" target=\"_blank\" rel=\"noopener\">More apps by ktkwmr</a>",
           "foot.guidesTitle": "Guides",
           "foot.guides": "<li><a href=\"/partpracticeplayer/guide/\" target=\"_blank\" rel=\"noopener\">How to use Part Practice Player</a></li>\n<li><a href=\"/partpracticeplayer/learn-your-part/\" target=\"_blank\" rel=\"noopener\">How to learn your choir part</a></li>\n<li><a href=\"/partpracticeplayer/faq/\" target=\"_blank\" rel=\"noopener\">FAQ</a></li>",
-          "help.body": "<li><b>Open a score</b> – Take photos of the pages (or choose images, PDFs, or drop files), then press “Read the score”. Add the pages in order; up to 12 files are read as one score. A MusicXML file opens right away. The first time, the reading engine is downloaded (about 130 MB); reading takes from about ten seconds to a minute per page, depending on your device. Phones and computers both work.</li>\n        <li><b>Choose your part</b> – The app sorts the score into parts (soprano, alto, tenor, bass, accompaniment …), including two voices that share a staff. Tap the part you sing; tap ✎ to rename one. Change it later with “My part”.</li>\n        <li><b>Play</b> – ▶ plays and ❚❚ pauses; ■ stops and goes back to the beginning. The cursor follows the music and your part is colored. Click a note to start from there.</li>\n        <li><b>How the parts are heard</b> – “Mine louder”, “Mine only”, “All but mine” (sing your part against the others), or “All”. “Accompaniment” turns the piano on or off. “Mixer” sets the volume, sound (piano, organ, flute, soft voice), mute and solo of each part.</li>\n        <li><b>Speed, loop, note names</b> – Slow down or speed up from 50 to 150% (the tempo of the score is the number after ♩=). “Loop” repeats the measures you tap. “Note names” shows Do Re Mi (fixed or movable Do) under your part. Metronome, count-in, and transposition are there too.</li>\n        <li><b>Fix notes</b> – Reading can make mistakes. In “Fix notes”, each note is a box: drag it to change the pitch or timing, drag its right edge for the length, click to add, right-click to delete. Select notes and use “Move selected notes to…” when a note was put in the wrong part.</li>\n        <li><b>Save / share</b> – Save an MP3 of what you hear (for example your part louder, to send to your choir), a MIDI file, or the score as MusicXML. The last 10 scores, with your part and mix, are kept under “Recent scores”.</li>",
+          "help.body": "<li><b>Open a score</b> – Take photos of the pages (or choose images, PDFs, or drop files), then press “Read the score”. Add the pages in order; up to 12 files are read as one score. A MusicXML file opens right away. The first time, the reading engine is downloaded (about 130 MB); reading takes from about ten seconds to a minute per page, depending on your device. Phones and computers both work.</li>\n        <li><b>Choose your part</b> – The app sorts the score into parts (soprano, alto, tenor, bass, accompaniment …), including two voices that share a staff. Tap the part you sing; tap ✎ to rename one. Change it later with “My part”.</li>\n        <li><b>Play</b> – ▶ plays and ❚❚ pauses; ■ stops and goes back to the beginning. The cursor follows the music and your part is colored. Click a note to start from there.</li>\n        <li><b>How the parts are heard</b> – “Mine louder”, “Mine only”, “All but mine” (sing your part against the others), or “All”. “Accompaniment” turns the piano on or off. “Mixer” sets the volume, sound (piano, organ, flute, soft voice), mute and solo of each part.</li>\n        <li><b>Tempo, loop, note names</b> – Change the tempo with −5 / +5, the number, or the slider (the score's own tempo is written above its first measure). “Loop” repeats the measures you tap. “Note names” shows Do Re Mi (fixed or movable Do) under your part. Metronome, count-in, and transposition are there too.</li>\n        <li><b>Fix notes</b> – Reading can make mistakes. In “Fix notes”, each note is a box: drag it to change the pitch or timing, drag its right edge for the length, click to add, right-click to delete. Select notes and use “Move selected notes to…” when a note was put in the wrong part.</li>\n        <li><b>Save / share</b> – Save an MP3 of what you hear (for example your part louder, to send to your choir), a MIDI file, or the score as MusicXML. The last 10 scores, with your part and mix, are kept under “Recent scores”.</li>",
           "help.more": "More: <a href=\"/partpracticeplayer/guide/\" target=\"_blank\" rel=\"noopener\">guide</a> · <a href=\"/partpracticeplayer/learn-your-part/\" target=\"_blank\" rel=\"noopener\">how to learn your part</a> · <a href=\"/partpracticeplayer/faq/\" target=\"_blank\" rel=\"noopener\">FAQ</a>",
           "privacy.body": "<li><b>Your music stays on your device</b> – The photo, image, or PDF you open is read only in your browser and is never sent to a server. The photo you take with the camera is not saved. This app has no accounts.</li>\n        <li><b>Data saved in your browser</b> – Up to the last 10 scores you opened (the notes the app read, as MusicXML), with their titles, file names, tempo, transposition, and part settings (your part, names, and mix), are saved in your browser's storage so you can open them again. “Clear history” removes them. The app and its reading engine are saved there too, so they work offline. You can delete them by clearing this site's data in your browser settings.</li>\n        <li><b>Server logs and page views</b> – This site is hosted on Cloudflare. Standard access logs (such as IP address, time, and the requested page or file) are kept for operation and security. Cloudflare Web Analytics counts page views without cookies (the page URL, referrer, browser information, and page load time).</li>\n        <li><b>Usage analytics (only if you agree)</b> – If you choose “Accept all” in the cookie banner, Google Analytics (through Cloudflare Zaraz) records how the app is used: the pages viewed and for how long, the buttons tapped, how long music is played, and the kind, number, and result of the files read (such as “PDF, 2 files, read in 40 seconds, 5 parts”), and the kind of part you choose (such as “voice”). Titles, file names, and the content of your music are never sent. Your choice and an ID to count returning visits are kept in cookies. You can change your choice at any time from “Cookie settings” at the bottom of the page.</li>\n        <li><b>Ads</b> – The app shows ads from Google AdSense. Google and its partners use cookies to show ads, which may be based on your visits to this and other sites. You can turn off personalized ads in <a href=\"https://adssettings.google.com/\" target=\"_blank\" rel=\"noopener\">Google's Ads Settings</a> (or at <a href=\"https://www.aboutads.info/\" target=\"_blank\" rel=\"noopener\">aboutads.info</a>). Your music is never sent to them.</li>\n        <li><b>Contact</b> – Questions and feedback: <a href=\"mailto:ktkwmrdev@gmail.com\">ktkwmrdev@gmail.com</a> or <a href=\"https://github.com/ktkwmr/PartPracticePlayer/issues\" target=\"_blank\" rel=\"noopener\">GitHub Issues</a>.</li>\n        <li><b>Full policy</b> – See the <a href=\"/partpracticeplayer/privacy/\" target=\"_blank\" rel=\"noopener\">privacy policy</a> and <a href=\"/partpracticeplayer/about/\" target=\"_blank\" rel=\"noopener\">about this site</a>.</li>",
           "about.license": "© 2026 ktkwmr · Licensed under the <a href=\"https://github.com/ktkwmr/PartPracticePlayer/blob/main/LICENSE\" target=\"_blank\" rel=\"noopener\">GNU AGPL v3</a> (the same as homr, the music recognition it uses) · <a href=\"/partpracticeplayer/about/\" target=\"_blank\" rel=\"noopener\">About this site</a>",
@@ -847,11 +841,9 @@
           "mine.aria": "自分のパート：{name}。タップで選び直す",
           "mine.none": "未選択",
           "mine": "自分のパート：",
-          "bpm.show": "→ ♩={n}",
-          "rate.val": "{n}%",
-          "rate.slider": "速さ（50〜150%）",
-          "rate.p5": "速く（+5%）",
-          "rate.m5": "遅く（−5%）",
+          "bpm.m5": "テンポを5下げる",
+          "bpm.p5": "テンポを5上げる",
+          "bpm.slider": "テンポのスライダー",
           "ed.move": "選んだ音符を移す先…",
           "intro": "合唱のパート練習（音取り）に。楽譜を写真に撮る（PDF・MusicXML も可）と、パートごとに分けて再生します。自分のパートを選ぶと大きく、ほかのパートを小さく鳴らせるほか、自分のパートだけ・自分以外（マイナスワン）にも切り替えられます。テンポを落としたり、難しい小節をくり返したり、自分のパートにドレミを表示したりもできます。スマホ・PC対応。楽譜はブラウザの中で読み取り、アップロードはしません。無料・登録不要です。",
           "open": "楽譜を開く",
@@ -898,7 +890,7 @@
           "st.nosound": "音が出ませんでした。もう一度 ▶ を押してください。",
           "st.audioWait": "音の準備をしています…",
           "err.mp3": "MP3 を作成できませんでした。（{msg}）",
-          "bpm": "楽譜のテンポ（BPM）",
+          "bpm": "テンポ（BPM）",
           "clear": "クリア",
           "clear.confirm": "この楽譜をクリアしますか？ このブラウザ（最近の楽譜）からも消えます。残したいときは先に MusicXML で保存してください。",
           "file.xml": "MusicXML",
@@ -933,7 +925,7 @@
           "track.lower": "下段",
           "track.only": "音符",
           "empty": "読み込んだ楽譜がここに表示され、自分のパートに色が付きます。音符をクリックすると、そこにカーソルを移動します。",
-          "keys": "<kbd>Space</kbd> 再生/一時停止　<kbd>Home</kbd> 停止（最初に戻る）　<kbd>↑</kbd><kbd>↓</kbd> 速さ ±5%　音符をクリックでカーソルを移動",
+          "keys": "<kbd>Space</kbd> 再生/一時停止　<kbd>Home</kbd> 停止（最初に戻る）　<kbd>↑</kbd><kbd>↓</kbd> テンポ ±1（<kbd>Shift</kbd>で±5）　音符をクリックでカーソルを移動",
           "foot": "楽譜はこの端末の中で読み取り、アップロードはしません。最近開いた楽譜はこのブラウザに保存されます。",
           "foot.fail": "このブラウザでは楽譜を保存できません（プライベートモードやサイトデータのブロックを確認してください）。",
           "file.pages": "PDF・{n}ページ",
@@ -999,7 +991,7 @@
           "foot.meta": "<span>Part Practice Player · © 2026 ktkwmr</span>\n<a href=\"/partpracticeplayer/ja/privacy/\" target=\"_blank\" rel=\"noopener\">プライバシーポリシー</a>\n<a href=\"/partpracticeplayer/ja/about/\" target=\"_blank\" rel=\"noopener\">運営者情報</a>\n<a href=\"#\" class=\"cookie-settings\">Cookie の設定</a>\n<a href=\"https://github.com/ktkwmr/PartPracticePlayer\" target=\"_blank\" rel=\"noopener\">GitHub のソースコード</a>\n<a href=\"https://github.com/ktkwmr/PartPracticePlayer/issues\" target=\"_blank\" rel=\"noopener\">ご意見・ご質問</a>\n<a href=\"https://ktkwmr.com/ja/\" target=\"_blank\" rel=\"noopener\">ktkwmr のほかのアプリ</a>",
           "foot.guidesTitle": "ガイド",
           "foot.guides": "<li><a href=\"/partpracticeplayer/ja/guide/\" target=\"_blank\" rel=\"noopener\">使い方ガイド</a></li>\n<li><a href=\"/partpracticeplayer/ja/learn-your-part/\" target=\"_blank\" rel=\"noopener\">合唱の音取りのやり方</a></li>\n<li><a href=\"/partpracticeplayer/ja/faq/\" target=\"_blank\" rel=\"noopener\">よくある質問</a></li>",
-          "help.body": "<li><b>楽譜を読み込む</b> – 「写真を撮る」でページを撮る（画像・PDFを選ぶ、ドロップでも可）と一覧に並ぶので、「楽譜を読み取る」を押します。ページは順番に追加してください。12ファイルまで1つの楽譜として読み取ります。MusicXML はすぐに開きます。初回は読み取りエンジン（約130MB）をダウンロードします。読み取りには、端末の性能によって1ページ10秒〜1分ほどかかります。スマホ・PCのどちらでも使えます。</li>\n        <li><b>自分のパートを選ぶ</b> – 楽譜をパート（ソプラノ・アルト・テノール・バス・伴奏など）に分けます。1段に2声部が書かれた楽譜も上下に分けます。自分のパートをタップしてください。✎ で名前を変えられます。あとから「自分のパート」で選び直せます。</li>\n        <li><b>再生</b> – ▶ で再生、❚❚ で一時停止、■ で止めて最初に戻ります。カーソルが楽譜の上を進み、自分のパートに色が付きます。音符をクリックすると、そこから再生します。</li>\n        <li><b>パートの聞こえ方</b> – 「自分を強調」「自分のみ」「自分以外」（ほかのパートに合わせて自分のパートを歌う）「全体」を切り替えます。「伴奏」でピアノ伴奏のあり・なし、「ミキサー」でパートごとの音量・音色（ピアノ・オルガン・フルート・やわらかい声）・消音・ソロを設定できます。</li>\n        <li><b>速さ・ループ・階名</b> – 速さは50〜150%で変えられます（♩= の数字は楽譜のテンポ）。「ループ」は楽譜でタップした小節をくり返します。「階名」で自分のパートにドレミ（固定ド・移動ド）を表示します。メトロノーム・カウントイン・移調もあります。</li>\n        <li><b>読み取りを直す</b> – 読み取りには間違いが出ることがあります。「読み取りを直す」では音符が四角で表示され、ドラッグで音の高さ・タイミング、右端で長さを変え、クリックで追加、右クリックで削除できます。違うパートに入った音符は、選んでから「選んだ音符を移す先…」で移します。</li>\n        <li><b>保存・共有</b> – 聞こえているとおりの MP3（自分のパートを強調した音源を合唱団の仲間に送るなど）、MIDI、MusicXML で保存できます。最近開いた10曲は、選んだパートやミキサーの設定と一緒に「最近の楽譜」に残ります。</li>",
+          "help.body": "<li><b>楽譜を読み込む</b> – 「写真を撮る」でページを撮る（画像・PDFを選ぶ、ドロップでも可）と一覧に並ぶので、「楽譜を読み取る」を押します。ページは順番に追加してください。12ファイルまで1つの楽譜として読み取ります。MusicXML はすぐに開きます。初回は読み取りエンジン（約130MB）をダウンロードします。読み取りには、端末の性能によって1ページ10秒〜1分ほどかかります。スマホ・PCのどちらでも使えます。</li>\n        <li><b>自分のパートを選ぶ</b> – 楽譜をパート（ソプラノ・アルト・テノール・バス・伴奏など）に分けます。1段に2声部が書かれた楽譜も上下に分けます。自分のパートをタップしてください。✎ で名前を変えられます。あとから「自分のパート」で選び直せます。</li>\n        <li><b>再生</b> – ▶ で再生、❚❚ で一時停止、■ で止めて最初に戻ります。カーソルが楽譜の上を進み、自分のパートに色が付きます。音符をクリックすると、そこから再生します。</li>\n        <li><b>パートの聞こえ方</b> – 「自分を強調」「自分のみ」「自分以外」（ほかのパートに合わせて自分のパートを歌う）「全体」を切り替えます。「伴奏」でピアノ伴奏のあり・なし、「ミキサー」でパートごとの音量・音色（ピアノ・オルガン・フルート・やわらかい声）・消音・ソロを設定できます。</li>\n        <li><b>テンポ・ループ・階名</b> – −5／+5・数字・スライダーでテンポを変えられます（楽譜のテンポは最初の小節の上に書きます）。「ループ」は楽譜でタップした小節をくり返します。「階名」で自分のパートにドレミ（固定ド・移動ド）を表示します。メトロノーム・カウントイン・移調もあります。</li>\n        <li><b>読み取りを直す</b> – 読み取りには間違いが出ることがあります。「読み取りを直す」では音符が四角で表示され、ドラッグで音の高さ・タイミング、右端で長さを変え、クリックで追加、右クリックで削除できます。違うパートに入った音符は、選んでから「選んだ音符を移す先…」で移します。</li>\n        <li><b>保存・共有</b> – 聞こえているとおりの MP3（自分のパートを強調した音源を合唱団の仲間に送るなど）、MIDI、MusicXML で保存できます。最近開いた10曲は、選んだパートやミキサーの設定と一緒に「最近の楽譜」に残ります。</li>",
           "help.more": "詳しくは：<a href=\"/partpracticeplayer/ja/guide/\" target=\"_blank\" rel=\"noopener\">使い方ガイド</a>・<a href=\"/partpracticeplayer/ja/learn-your-part/\" target=\"_blank\" rel=\"noopener\">合唱の音取りのやり方</a>・<a href=\"/partpracticeplayer/ja/faq/\" target=\"_blank\" rel=\"noopener\">よくある質問</a>",
           "privacy.body": "<li><b>楽譜は端末の外に出ません</b> – 開いた写真・画像・PDFは、ブラウザの中だけで読み取り、サーバーに送ることはありません。カメラで撮った写真も保存しません。アカウント登録はありません。</li>\n        <li><b>ブラウザに保存するデータ</b> – もう一度開けるよう、最近開いた楽譜（読み取った音符のMusicXML）を最大10曲まで、タイトル・ファイル名・テンポ・移調・パートの設定（自分のパート・パート名・ミキサー）と一緒にブラウザ内に保存します。「履歴を消去」で消せます。オフラインで使えるよう、アプリ本体と読み取りエンジンも保存します。ブラウザの設定でこのサイトのデータを削除すると消えます。</li>\n        <li><b>サーバーのログと閲覧数</b> – 本サイトは Cloudflare で配信しています。運用とセキュリティのため、一般的なアクセスログ（IP アドレス・日時・アクセスしたページやファイルなど）が記録されます。Cloudflare Web Analytics で、Cookie を使わずにページの閲覧数（ページの URL・参照元・ブラウザの情報・表示速度）を集計しています。</li>\n        <li><b>アクセス解析（同意した場合のみ）</b> – Cookie のバナーで「すべて同意」を選んだ場合に限り、Google アナリティクス（Cloudflare Zaraz 経由）でアプリの使われ方を記録します。見たページと時間、押したボタン、再生した時間、読み取ったファイルの種類・数・結果（「PDF 2 個を 40 秒で読み取り・5 パート」など）、選んだパートの種類（「歌」など）です。楽譜のタイトル・ファイル名・内容は送りません。選択の内容と、再訪を数えるための ID を Cookie に保存します。選択はページ下の「Cookie の設定」からいつでも変えられます。</li>\n        <li><b>広告</b> – アプリの画面に Google AdSense の広告を表示します。Google などの広告配信事業者は Cookie を使い、本サイトやほかのサイトへのアクセス情報に基づいて広告を表示することがあります。パーソナライズ広告は <a href=\"https://adssettings.google.com/\" target=\"_blank\" rel=\"noopener\">Google の広告設定</a>（または <a href=\"https://www.aboutads.info/\" target=\"_blank\" rel=\"noopener\">aboutads.info</a>）で無効にできます。楽譜の内容が広告配信事業者に送られることはありません。</li>\n        <li><b>お問い合わせ</b> – ご質問・ご意見は <a href=\"mailto:ktkwmrdev@gmail.com\">ktkwmrdev@gmail.com</a> か <a href=\"https://github.com/ktkwmr/PartPracticePlayer/issues\" target=\"_blank\" rel=\"noopener\">GitHub の Issues</a> へ。</li>\n        <li><b>詳しくは</b> – <a href=\"/partpracticeplayer/ja/privacy/\" target=\"_blank\" rel=\"noopener\">プライバシーポリシー</a>と<a href=\"/partpracticeplayer/ja/about/\" target=\"_blank\" rel=\"noopener\">運営者情報</a>をご覧ください。</li>",
           "about.license": "© 2026 ktkwmr · <a href=\"https://github.com/ktkwmr/PartPracticePlayer/blob/main/LICENSE\" target=\"_blank\" rel=\"noopener\">GNU AGPL v3</a>（使用している楽譜認識 homr と同じライセンス）· <a href=\"/partpracticeplayer/ja/about/\" target=\"_blank\" rel=\"noopener\">運営者情報</a>",
@@ -1062,9 +1054,9 @@
       const STATE_KEY = "partpracticeplayer-state";
       // Part Practice Player: parts: [{ role, inst, vol, mute, solo }] per <part> of xml (names are the part-names in
       // the xml) · mine: index of the singer's part (-1: not chosen) · preset: how the parts are heard · acc: the
-      // accompaniment is heard · rate: speed in % of the score's tempo · names: note names on my part
+      // accompaniment is heard · names: note names on my part
       const EMPTY = { id: "", title: "", xml: "", name: "", bpm: DEFAULT_BPM, scoreBpm: DEFAULT_BPM, tempoSource: "none", tempoTerm: "", notes: 0, transpose: 0, created: 0,
-        parts: [], mine: -1, preset: "emph", acc: true, rate: 100, names: "off", picked: false };
+        parts: [], mine: -1, preset: "emph", acc: true, names: "off", picked: false };
       const ROLES = ["voice", "accompaniment", "instrument"], INSTS = ["piano", "organ", "flute", "voice"], PRESETS = ["emph", "only", "minus", "all"], NAME_MODES = ["off", "fixed", "movable"];
       // Sung parts get a held, voice-like sound and the accompaniment the piano: the different sounds keep the voices
       // apart from the piano, and a held note is about as loud as a piano chord of 4–5 notes (a piano note decays
@@ -1090,7 +1082,7 @@
             role: ROLES.includes(x.role) ? x.role : "voice", inst: INSTS.includes(x.inst) ? x.inst : "piano",
             vol: clamp(+x.vol >= 0 ? +x.vol : 1, 0, 1), mute: x.mute === true, solo: x.solo === true } : partState("voice")),
           mine: Number.isInteger(s.mine) ? clamp(s.mine, -1, 59) : -1, preset: PRESETS.includes(s.preset) ? s.preset : "emph",
-          acc: s.acc !== false, rate: clamp(Math.round(+s.rate || 100), 50, 150), names: NAME_MODES.includes(s.names) ? s.names : "off", picked: s.picked === true,
+          acc: s.acc !== false, names: NAME_MODES.includes(s.names) ? s.names : "off", picked: s.picked === true,
         };
       }
       let state = Object.assign({}, EMPTY);
@@ -2564,8 +2556,8 @@
           tracks: model.tracks.map((tr, i) => ({ key: keys[i], name: trackName(i) })),
         };
       }
-      // The tempo played: the score's tempo × the speed (50–150 %)
-      const bpm = () => Math.max(10, state.scoreBpm * (state.rate || 100) / 100);
+      // The tempo played (starts at the score's tempo, which is written above the first measure)
+      const bpm = () => state.bpm;
       const firstAt = (ev, q) => { const i = ev.findIndex((e) => e[0] >= q - 1e-6); return i < 0 ? ev.length : i; };
       // The beat in quarter notes: the dotted quarter in 6/8, 9/8, 12/8, otherwise the bottom number of the time signature
       const beatLen = (m) => (m.beatType === 8 && m.beats % 3 === 0 && m.beats > 3 ? 1.5 : 4 / (m.beatType || 4));
@@ -2705,30 +2697,18 @@
         renderTempo();
       }
       function renderTempo() {
-        if (document.activeElement !== $("bpmInput")) $("bpmInput").value = state.scoreBpm;
-        $("rateSlider").value = state.rate;
-        $("rateVal").textContent = t("rate.val", { n: state.rate });
-        $("bpmShow").textContent = state.rate !== 100 ? t("bpm.show", { n: Math.round(bpm()) }) : "";
+        if (document.activeElement !== $("bpmInput")) $("bpmInput").value = state.bpm;
+        $("bpmSlider").value = state.bpm;
       }
-      // Re-anchor the clock at the current position, so the cursor stays where it is when the tempo changes
-      function tempoChanged() {
-        state.bpm = Math.round(bpm());
+      function setBpm(v) {
+        state.bpm = clamp(Math.round(v), 20, 300);
+        // While playing, keep the cursor where it is: re-anchor the clock at the current position
         if (playing) {
           const q = currentQ(); schedQ = q; schedT = ctx.currentTime;
           evIdx = firstAt(playSrc.events, q); beatIdx = firstBeat(q); countIdx = countBeats.length;
           posQ = Math.min(posQ, q);
         }
         renderTempo(); saveState();
-      }
-      function setRate(v) {
-        if (playing) { const q = currentQ(); schedQ = q; schedT = ctx.currentTime; }
-        state.rate = clamp(Math.round(v / 5) * 5, 50, 150);
-        tempoChanged();
-      }
-      function setBpm(v) {
-        if (playing) { const q = currentQ(); schedQ = q; schedT = ctx.currentTime; }
-        state.scoreBpm = clamp(Math.round(v), 20, 300);
-        tempoChanged();
       }
       // Play from a tap: the audio starts in the tap (browsers allow it only there). While the score is being drawn
       // again (after choosing a part, note names …) Play waits and starts when it is done, instead of doing nothing
@@ -2743,8 +2723,8 @@
       $("stopBtn").onclick = stopToStart;
       $("metroBtn").onclick = () => { metronome = !metronome; renderPlayer(); };
       $("countBtn").onclick = () => { countIn = !countIn; renderPlayer(); };
-      document.querySelectorAll("[data-rate]").forEach((b) => { b.onclick = () => setRate(state.rate + +b.dataset.rate); });
-      $("rateSlider").oninput = (e) => setRate(+e.target.value);
+      document.querySelectorAll("[data-bpm]").forEach((b) => { b.onclick = () => setBpm(state.bpm + +b.dataset.bpm); });
+      $("bpmSlider").oninput = (e) => setBpm(+e.target.value);
       $("bpmInput").onchange = (e) => { const v = +e.target.value; if (v) setBpm(v); else renderTempo(); };
       $("bpmInput").onblur = () => renderTempo();
       $("bpmInput").onkeydown = (e) => { if (e.key === "Enter") e.target.blur(); };
@@ -2903,8 +2883,8 @@
         if (e.key === " ") { if (tag === "BUTTON") return; e.preventDefault(); requestPlay(); }
         else if (tag === "INPUT") return;
         else if (e.key === "Home") { e.preventDefault(); if (!$("stopBtn").disabled) stopToStart(); }
-        else if (e.key === "ArrowUp") { e.preventDefault(); setRate(state.rate + 5); }
-        else if (e.key === "ArrowDown") { e.preventDefault(); setRate(state.rate - 5); }
+        else if (e.key === "ArrowUp") { e.preventDefault(); setBpm(state.bpm + (e.shiftKey ? 5 : 1)); }
+        else if (e.key === "ArrowDown") { e.preventDefault(); setBpm(state.bpm - (e.shiftKey ? 5 : 1)); }
       });
 
       // ---------- Settings (gear) menu: How to use / Guides (a link to the articles) / Privacy / About ----------

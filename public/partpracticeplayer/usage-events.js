@@ -32,7 +32,6 @@
     if (el.id) return el.id;
     if (el.classList.contains("cookie-settings")) return "cookie-settings";
     if (el.dataset.bpm) return "bpm" + (+el.dataset.bpm > 0 ? "+" : "") + el.dataset.bpm;
-    if (el.dataset.rate) return "rate" + (+el.dataset.rate > 0 ? "+" : "") + el.dataset.rate;
     if (el.dataset.preset) return "preset:" + el.dataset.preset;
     if (el.tagName === "A" && el.href) {
       if (/^(blob|data):/.test(el.href)) return "download";
