@@ -485,3 +485,16 @@ test("fixSameLengthTimes drops a time signature that keeps the measure length (4
   assert.doesNotMatch(out, /<measure number="2"><attributes\/>/, "an emptied <attributes> is removed");
   assert.equal(SM.fixSameLengthTimes(xml(time(3, 4))), xml(time(3, 4)), "a real change stays");
 });
+
+test("guessEndings: a :| measure followed by one that starts the same gets 1st / 2nd endings; other repeats are left alone", () => {
+  const n = (step, d) => `<note><pitch><step>${step}</step><octave>4</octave></pitch><duration>${d}</duration><voice>1</voice></note>`;
+  const back = '<barline location="right"><bar-style>light-heavy</bar-style><repeat direction="backward"/></barline>';
+  const score = (m3) => `<?xml version="1.0"?><score-partwise><part-list><score-part id="P1"/></part-list><part id="P1">`
+    + `<measure number="1"><attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes>${n("C", 4)}</measure>`
+    + `<measure number="2">${n("A", 2)}${n("G", 2)}${back}</measure><measure number="3">${m3}</measure></part></score-partwise>`;
+  const out = SM.guessEndings(score(n("A", 2) + n("G", 2)));
+  const m = SM.parseScore(out);
+  assert.deepEqual(m.measures.map((x) => x.ending), ["", "1", "2"]);
+  assert.equal(m.measures[1].back, true);
+  assert.equal(SM.guessEndings(score(n("E", 4))), score(n("E", 4)), "a different measure after :| is a plain repeat");
+});

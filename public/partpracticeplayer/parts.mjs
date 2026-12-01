@@ -195,25 +195,72 @@ function splitStaff(notes, measures) {
     if (!byMeasure.has(mi)) byMeasure.set(mi, []);
     byMeasure.get(mi).push(n);
   }
-  for (const ns of byMeasure.values()) {
-    const voices = new Map();
-    ns.forEach((n) => { const v = n.voice || 1; if (!voices.has(v)) voices.set(v, []); voices.get(v).push(n); });
-    if (voices.size >= 2) {
-      // Written as separate voices: the one with the highest average is the upper voice
-      const ranked = [...voices.entries()].map(([v, list]) => ({ v, list, mean: list.reduce((s, n) => s + n.midi, 0) / list.length })).sort((a, b) => b.mean - a.mean);
-      ranked.forEach((r, i) => {
-        if (i > 0) { lower.push(...r.list); return; }
-        // A chord in the upper voice: its top note is the upper part's
-        for (const group of chordsOf(r.list)) { upper.push(group[0]); lower.push(...group.slice(1)); }
-      });
-    } else {
-      for (const group of chordsOf(ns)) {
-        if (group.length === 1) { upper.push(group[0]); lower.push(group[0]); } // one note on one stem: both sing it
-        else { upper.push(group[0]); lower.push(...group.slice(1)); }
+  // The two lines, followed through the staff: when each is free again, and its last pitch
+  const line = { up: { free: 0, last: null, out: upper }, lo: { free: 0, last: null, out: lower } };
+  const put = (l, n) => { l.out.push(n); l.free = Math.max(l.free, n.start + n.dur); l.last = n.midi; };
+  for (const [m, ns] of byMeasure) {
+    const voices = new Set(ns.map((n) => n.voice || 1));
+    // Notes that overlap without starting together cannot be one voice: two lines, even when the reader
+    // wrote them as one (it does when it misses a note of the other voice)
+    const overlapping = ns.some((a) => ns.some((b) => b.start > a.start + 1e-6 && b.start < a.start + a.dur - 1e-6));
+    const twoLines = voices.size >= 2 || overlapping;
+    for (const group of chordsOf(ns).sort((a, b) => a[0].start - b[0].start)) {
+      if (group.length > 1) {
+        // A chord: the top note is the upper part's, the others the lower part's
+        put(line.up, group[0]);
+        group.slice(1).forEach((n) => put(line.lo, n));
+        continue;
       }
+      const n = group[0];
+      if (!twoLines) {
+        // One voice with chords (hymn style): a single note on one stem is sung by both
+        put(line.up, n); put(line.lo, n);
+        continue;
+      }
+      // Written as separate voices: the reader does not always put a note in the right voice (the soprano's
+      // eighth note after a dotted quarter came in the alto's voice), so follow the lines: the note goes to the
+      // line that is free when it starts, or when both are (or neither is), to the one nearest in pitch
+      const upFree = line.up.free <= n.start + 1e-6, loFree = line.lo.free <= n.start + 1e-6;
+      // The last note of the measure, running to the bar line, with both lines free: one note on one stem
+      // that both sing (the final F of "sweetly singing o'er the plains")
+      const barEnd = measures[m].start + measures[m].len;
+      if (upFree && loFree && n.start + n.dur >= barEnd - 1e-6 && !ns.some((x) => x !== n && x.start >= n.start)) { put(line.up, n); put(line.lo, n); continue; }
+      let to;
+      if (upFree !== loFree) to = upFree ? line.up : line.lo;
+      else if (line.up.last == null || line.lo.last == null) to = line.up.last == null && line.lo.last == null ? line.up : line.up.last == null ? line.lo : line.up;
+      else to = Math.abs(n.midi - line.up.last) <= Math.abs(n.midi - line.lo.last) ? line.up : line.lo;
+      put(to, n);
     }
   }
-  return { upper, lower };
+  return { upper: closeGaps(upper, measures), lower: closeGaps(lower, measures) };
+}
+
+// A line that runs past the bar line and has a gap earlier in the measure: the reader placed its last notes
+// late (they start after the gap). Move the notes after the last gap earlier, by as much as they run over
+function closeGaps(line, measures) {
+  const out = line.map((n) => ({ ...n }));
+  let mi = 0;
+  const byMeasure = new Map();
+  for (const n of out.slice().sort((a, b) => a.start - b.start)) {
+    while (mi + 1 < measures.length && measures[mi + 1].start <= n.start) mi++;
+    if (!byMeasure.has(mi)) byMeasure.set(mi, []);
+    byMeasure.get(mi).push(n);
+  }
+  for (const [i, ns] of byMeasure) {
+    const m = measures[i], end = m.start + m.len;
+    const over = Math.max(...ns.map((n) => n.start + n.dur)) - end;
+    if (over <= 0) continue;
+    // The last gap: a start after which nothing sounded since the line's previous note ended
+    let reach = m.start, gapAt = -1, gap = 0;
+    for (const n of ns) {
+      if (n.start > reach) { gapAt = n.start; gap = n.start - reach; }
+      reach = Math.max(reach, n.start + n.dur);
+    }
+    if (gapAt < 0) continue;
+    const shift = Math.min(gap, over);
+    for (const n of ns) if (n.start >= gapAt) n.start -= shift;
+  }
+  return out;
 }
 // Notes that start together, highest first
 function chordsOf(list) {

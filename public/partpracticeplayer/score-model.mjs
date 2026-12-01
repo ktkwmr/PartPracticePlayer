@@ -185,6 +185,58 @@ export function fixStrayTuplets(xml) {
   return changed ? new XMLSerializer().serializeToString(doc) : xml;
 }
 
+// ---------- 1st / 2nd endings the reader missed ----------
+// The reader often misses the brackets of the 1st and 2nd endings, and then the 1st ending is played again
+// after the repeat. A measure after :| alone cannot tell them from a plain repeat, but the 2nd ending usually
+// starts like the 1st (the same words on the same chord: "De-" in "Angels We Have Heard on High"). So when
+// the score has no endings at all and the measure after a :| starts with the same notes as the :| measure
+// (at least 3/4 of the pitches on the first beat) and is much like it (at least half of all its notes, the
+// same pitch at the same place), the :| measure becomes the 1st ending and the next one the 2nd. Other
+// neighbouring measures of the score this was made for were at most 1/4 alike. Only for what the reader wrote.
+export function guessEndings(xml) {
+  if (/<ending[\s>]/.test(xml) || !/<repeat[^>]*backward/.test(xml)) return xml;
+  const model = parseScore(xml);
+  const ms = model.measures;
+  const setOf = (i, firstOnly) => {
+    const m = ms[i];
+    return new Set(model.notes.filter((n) => n.start >= m.start && n.start < m.start + m.len && (!firstOnly || n.start === m.start))
+      .map((n) => (firstOnly ? "" : n.track + ":" + (n.start - m.start) + ":") + n.midi));
+  };
+  const alike = (a, b) => { const all = new Set([...a, ...b]); let same = 0; a.forEach((x) => { if (b.has(x)) same++; }); return all.size ? same / all.size : 0; };
+  const pairs = [];
+  ms.forEach((m, i) => {
+    if (!m.back || i + 1 >= ms.length) return;
+    if (alike(setOf(i, true), setOf(i + 1, true)) >= 0.75 && alike(setOf(i), setOf(i + 1)) >= 0.5) pairs.push(i);
+  });
+  if (!pairs.length) return xml;
+  const doc = new DOMParser().parseFromString(xml, "application/xml");
+  const bar = (m, side) => {
+    let b = kids(m, "barline").find((x) => (x.getAttribute("location") || "right") === side);
+    if (!b) {
+      b = doc.createElement("barline"); b.setAttribute("location", side);
+      if (side === "left") m.insertBefore(b, kids(m, "note")[0] || kids(m, "backup")[0] || null); else m.appendChild(b);
+    }
+    return b;
+  };
+  const ending = (b, number, type, first) => {
+    const e = doc.createElement("ending"); e.setAttribute("number", number); e.setAttribute("type", type);
+    const rep = kids(b, "repeat")[0];
+    if (first && kids(b, "bar-style")[0]) kids(b, "bar-style")[0].after(e); else if (rep) b.insertBefore(e, rep); else b.appendChild(e);
+  };
+  for (const part of Array.from(doc.querySelectorAll("score-partwise > part"))) {
+    const measures = kids(part, "measure");
+    for (const i of pairs) {
+      const a = measures[ms[i].src], b = measures[ms[i + 1].src];
+      if (!a || !b) continue;
+      ending(bar(a, "left"), "1", "start", true);
+      ending(bar(a, "right"), "1", "stop");
+      ending(bar(b, "left"), "2", "start", true);
+      ending(bar(b, "right"), "2", "discontinue");
+    }
+  }
+  return new XMLSerializer().serializeToString(doc);
+}
+
 // ---------- A time signature that changes nothing ----------
 // The reader's model knows only the bottom number of a time signature, and it sometimes sees one where
 // there is none (on a choral score, a 16/16 at the start of a line with a rehearsal mark and |:). A change

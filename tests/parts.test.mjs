@@ -226,3 +226,15 @@ test("SATB on four staves with a divisi in the alto (chords in some measures): t
   assert.deepEqual(r.parts.map((p) => p.name), ["ソプラノ", "アルト", "テノール", "バス"]);
   assert.equal(notesOfPart(r.xml, 1).length, 11, "both notes of the divisi stay in the alto");
 });
+
+test("two voices on one staff, read with a soprano note in the alto's voice and late: the lines are followed and put back in time", () => {
+  // What the reader made of "Angels We Have Heard on High", m. 2 (S: C. Bb A, A: G E F): the soprano's dotted
+  // quarter alone in voice 2; the alto's G E, the soprano's Bb (half a beat late) and the A/F chord (late, past
+  // the bar line) in voice 1. Then a measure where the last note on one stem is sung by both
+  const m1 = [[72, 1.5, { voice: 2 }], [67, 1, { voice: 1, backup: true }], [64, 1, { voice: 1 }], [70, 0.5, { voice: 1 }], [69, 2, { voice: 1 }], [65, 2, { voice: 1, chord: true }]];
+  const m2 = [[69, 1.5, { voice: 2 }], [65, 1, { voice: 1, backup: true }], [64, 1, { voice: 1 }], [67, 0.5, { voice: 1 }], [65, 2, { voice: 1 }]];
+  const r = P.splitParts(score([{ name: "S A", measures: [m1, m2] }, { name: "T B", clef: "F", measures: [q4([60, 60, 60, 60]), q4([60, 60, 60, 60])] }]), { lang: "en" });
+  assert.deepEqual(r.parts.map((p) => p.name).slice(0, 2), ["Soprano", "Alto"]);
+  assert.deepEqual(notesOfPart(r.xml, 0), ["0:72", "1.5:70", "2:69", "4:69", "5.5:67", "6:65"]);
+  assert.deepEqual(notesOfPart(r.xml, 1), ["0:67", "1:64", "2:65", "4:65", "5:64", "6:65"]);
+});
