@@ -473,3 +473,15 @@ test("fixShortRests: a voice that ends half a beat early gives the missing time 
   assert.match(out, /<rest\/><duration>4<\/duration><voice>1<\/voice><type>quarter<\/type>/);
   assert.equal(SM.fixShortRests(pickupScore(n("D", 2, "eighth"))), pickupScore(n("D", 2, "eighth")), "a pickup is left alone");
 });
+
+test("fixSameLengthTimes drops a time signature that keeps the measure length (4/4 -> 16/16), and keeps real changes", () => {
+  const time = (b, t) => `<attributes><time><beats>${b}</beats><beat-type>${t}</beat-type></time></attributes>`;
+  const whole = '<note><pitch><step>C</step><octave>4</octave></pitch><duration>16</duration><voice>1</voice><type>whole</type></note>';
+  const xml = (second) => `<?xml version="1.0"?><score-partwise><part-list><score-part id="P1"/></part-list><part id="P1">`
+    + `<measure number="1"><attributes><divisions>4</divisions>${time(4, 4).slice(12, -13)}</attributes>${whole}</measure>`
+    + `<measure number="2">${second}${whole}</measure></part></score-partwise>`;
+  const out = SM.fixSameLengthTimes(xml(time(16, 16)));
+  assert.doesNotMatch(out, /<beats>16<\/beats>/);
+  assert.doesNotMatch(out, /<measure number="2"><attributes\/>/, "an emptied <attributes> is removed");
+  assert.equal(SM.fixSameLengthTimes(xml(time(3, 4))), xml(time(3, 4)), "a real change stays");
+});

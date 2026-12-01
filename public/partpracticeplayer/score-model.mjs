@@ -185,6 +185,36 @@ export function fixStrayTuplets(xml) {
   return changed ? new XMLSerializer().serializeToString(doc) : xml;
 }
 
+// ---------- A time signature that changes nothing ----------
+// The reader's model knows only the bottom number of a time signature, and it sometimes sees one where
+// there is none (on a choral score, a 16/16 at the start of a line with a rehearsal mark and |:). A change
+// in the middle of the score that keeps the length of the measure (4/4 -> 16/16, 3/4 -> 12/16) is dropped.
+// Only for what the reader wrote; MusicXML files are not changed.
+export function fixSameLengthTimes(xml) {
+  const doc = new DOMParser().parseFromString(xml, "application/xml");
+  let changed = false;
+  for (const part of Array.from(doc.querySelectorAll("score-partwise > part"))) {
+    let cur = null;
+    for (const m of kids(part, "measure")) {
+      for (const a of kids(m, "attributes")) {
+        for (const t of kids(a, "time")) {
+          const beats = +text(t, "beats"), type = +text(t, "beat-type");
+          if (!(beats > 0 && type > 0)) continue;
+          const len = beats / type;
+          if (cur != null && Math.abs(len - cur.len) < 1e-9 && (beats !== cur.beats || type !== cur.type)) {
+            t.remove();
+            changed = true;
+            continue;
+          }
+          cur = { len, beats, type };
+        }
+        if (!a.children.length) a.remove();
+      }
+    }
+  }
+  return changed ? new XMLSerializer().serializeToString(doc) : xml;
+}
+
 // ---------- A voice that ends before the bar line ----------
 // The reader sometimes gives a measure one note value too little (a missed dot or flag), so the notes after
 // a rest come too early: in a piano part, an eighth rest and two sixteenths that lead into the next measure
