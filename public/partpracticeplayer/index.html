@@ -702,6 +702,7 @@
           "st.mp3": "Making the MP3…",
           "st.mp3.done": "Saved the MP3.",
           "st.nosound": "The sound did not start. Press ▶ again.",
+          "st.audioWait": "Starting the sound…",
           "err.mp3": "The MP3 could not be made. ({msg})",
           "bpm": "Tempo of the score (BPM)",
           "clear": "Clear",
@@ -893,6 +894,7 @@
           "st.mp3": "MP3 を作成中…",
           "st.mp3.done": "MP3 を保存しました。",
           "st.nosound": "音が出ませんでした。もう一度 ▶ を押してください。",
+          "st.audioWait": "音の準備をしています…",
           "err.mp3": "MP3 を作成できませんでした。（{msg}）",
           "bpm": "楽譜のテンポ（BPM）",
           "clear": "クリア",
@@ -1483,7 +1485,8 @@
         openDlg($("previewDlg"));
       }
       $("queueClear").onclick = clearQueue;
-      $("readBtn").onclick = () => { addChain.then(readQueue); };
+      // The audio is made ready in this tap too, so Play right after reading does not wait for it
+      $("readBtn").onclick = () => { try { ensureCtx(); } catch (e) {} addChain.then(readQueue); };
 
       // ---------- Reading engine (omr-worker.mjs) ----------
       let worker = null, engineReady = false, jobSeq = 0;
@@ -2232,6 +2235,8 @@
           const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 6;
           master = ctx.createGain(); master.gain.value = 0.7;
           master.connect(comp); comp.connect(ctx.destination);
+          // iOS starts a context for sure only when something plays in the tap: one silent sample
+          try { const b = ctx.createBufferSource(); b.buffer = ctx.createBuffer(1, 1, 22050); b.connect(ctx.destination); b.start(0); } catch (e) {}
           // Interrupted while playing (a call, another app): stop, so Play starts again with a working clock
           c.onstatechange = function () { if (c === ctx && playing && c.state === "interrupted") stop(); };
         }
@@ -2442,6 +2447,7 @@
         requestAnimationFrame(function () { $("pickPanel").scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); });
       }
       async function pickPart(p) {
+        try { ensureCtx(); } catch (e) {} // in the tap: the audio is ready when Play is pressed
         const changed = state.mine !== p;
         track("ppp_pick", { role: p >= 0 && state.parts[p] ? state.parts[p].role : "none", parts: (timeline.parts || []).length });
         state.mine = p; state.picked = true;
@@ -2541,7 +2547,9 @@
       let schedQ = 0, schedT = 0, evIdx = 0, beatIdx = 0, startQ = 0, loopWrapped = false;
       let metronome = false, countIn = false, beats = [], countBeats = [], countIdx = 0;
       // Watchdog: the audio clock at the last tick, and when it last moved (performance.now())
-      let clockT = 0, clockMoved = 0;
+      // clockStarted: the clock has moved since Play. Right after reading a score a phone can take a few seconds
+      // to start the audio (the browser is freeing the reading engine's memory); Play waits for it then
+      let clockT = 0, clockMoved = 0, clockStarted = false, clockStart = 0;
       // What is played: the score's timeline, or (in Edit) the notes being edited, moved by the transposition
       let playSrc = timeline;
       function source() {
@@ -2581,7 +2589,12 @@
         // new context on the next Play
         const now = performance.now();
         if (ctx.currentTime !== clockT) { clockT = ctx.currentTime; clockMoved = now; }
+        else if (!clockStarted && now - clockStart < 8000) {
+          // Not started yet: ask again, and say that the sound is on its way
+          if (now - clockStart > 1000 && !$("statusText").textContent.startsWith(t("st.audioWait"))) { showStatus(t("st.audioWait"), { bar: false }); try { ctx.resume().catch(() => {}); } catch (e) {} }
+        }
         else if (now - clockMoved > 2000) { ctxStale = true; stop(); showStatus(t("st.nosound"), { bar: false }); return; }
+        if (!clockStarted && ctx.currentTime > 0 && clockMoved > clockStart) { clockStarted = true; if ($("statusText").textContent === t("st.audioWait")) hideStatus(); }
         const ev = playSrc.events, horizon = ctx.currentTime + 0.15;
         let guard = 0;
         while (schedT < horizon && guard++ < 1000) {
@@ -2632,7 +2645,7 @@
           for (let k = n; k >= 1; k--) countBeats.push({ q: posQ - k * u, accent: k === n });
         }
         schedQ = countBeats.length ? countBeats[0].q : posQ; schedT = ctx.currentTime + 0.06;
-        clockT = ctx.currentTime; clockMoved = performance.now();
+        clockT = ctx.currentTime; clockMoved = performance.now(); clockStarted = false; clockStart = clockMoved;
         evIdx = firstAt(playSrc.events, posQ);
         tick(); timer = setInterval(tick, 25);
         raf = requestAnimationFrame(frame);
