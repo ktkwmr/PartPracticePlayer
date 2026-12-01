@@ -1,0 +1,34 @@
+# Security headers for every response (Cloudflare Workers static assets).
+# CSP notes:
+# - 'unsafe-inline': the app's script and styles are written inline in index.html,
+#   and OpenSheetMusicDisplay sets inline styles on the score.
+# - 'wasm-unsafe-eval': the reading engine runs as WebAssembly (Pyodide, onnxruntime-web,
+#   Tesseract.js). Every engine file is served from this site (engine/<version>/).
+# - worker-src 'self' blob:: the reading engine, onnxruntime-web's threads, PDF.js, and
+#   Tesseract.js run in workers. onnxruntime-web may start its threads from blob URLs.
+# - img-src blob: data:: the thumbnail of the opened file and the camera picture.
+# - media-src blob: and camera=(self): the webcam preview when taking a photo on a computer.
+# - static.cloudflareinsights.com / cloudflareinsights.com: Cloudflare Web Analytics
+#   (the beacon script and where it sends page views).
+# - Google AdSense (the app page loads adsbygoogle.js): its scripts, the ad frames, their images, and
+#   the requests they make come from googlesyndication / doubleclick / google / adtrafficquality /
+#   fundingchoicesmessages (the consent message for the EEA, UK, and Switzerland). Ads also call
+#   adservice.google.<country>, so the Japanese domain is listed too. Images in ads come from many
+#   hosts, so img-src allows https:. Check the console for CSP violations when ads change.
+# No cross-origin isolation (COOP / COEP): the ad frames are other sites' pages, and under COEP a
+# browser shows them only if they send COEP themselves, which they do not. The engine does not need
+# it: omr-worker.mjs runs onnxruntime-web on one thread, which works without SharedArrayBuffer
+# (checked 2026-11-29: the same MusicXML, speed, and memory with and without COOP / COEP).
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://static.cloudflareinsights.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.google.co.jp https://*.adtrafficquality.google https://fundingchoicesmessages.google.com https://www.googletagservices.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://cloudflareinsights.com https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.google.co.jp https://*.adtrafficquality.google https://fundingchoicesmessages.google.com; worker-src 'self' blob:; frame-src https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.google.co.jp https://*.adtrafficquality.google https://fundingchoicesmessages.google.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'
+  Cross-Origin-Resource-Policy: same-origin
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(self), microphone=(), geolocation=(), payment=(), usb=()
+
+# The Tesseract.js worker (tempo marking OCR) creates functions at run time (new Function),
+# so only this one file gets 'unsafe-eval'. Its CSP applies only inside that worker.
+/partpracticeplayer/engine/*/tesseract/worker.min.js
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval'; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'

@@ -1,0 +1,16 @@
+{
+  "name": "Part Practice Player",
+  "short_name": "Part Practice",
+  "description": "Choir part practice: photograph a score, choose your part, and hear it louder than the others. 合唱の楽譜を撮るだけで、自分のパートの音取り音源に",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
