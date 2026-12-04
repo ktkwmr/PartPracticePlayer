@@ -25,6 +25,7 @@
 | `ppp_engaged` | `seconds`, `play_seconds` | ページが隠れたとき・閉じたとき。前回から、ページが見えていた秒数と再生していた秒数 |
 | `ppp_open` | `via`（file / camera）, `kind`（image / pdf / xml / mxl / other、複数は `+` でつなぐ）, `files` | ファイルを選んだとき |
 | `ppp_read` | `result`（ok / cancel / image / pdf / no-staff / unsupported / download / memory / render / xml / error）, `kind`, `files`, `pages`, `seconds`, `tempo`（テンポの取り方）、成功したときは `parts`（パートの数）, `voices`（歌のパートの数）, `acc`（伴奏あり 1）, `split`（1 段の 2 声部などを分けた 1） | 読み取り（MusicXML を開くのも含む）が終わったとき。合唱以外の楽譜がどのくらい使われているかを見る（引き継ぎ資料の未決事項） |
+| `ppp_nosound` | `reason`（interrupted / no-clock / stalled / create / start）, `times`（続けて何回目か） | ▶ で音が出なかった・止まったとき（`audioFailed`） |
 | `ppp_pick` | `role`（voice / accompaniment / instrument / none）, `parts` | 自分のパートを選んだとき（名前は送らない） |
 | `ppp_export` | `type`（musicxml / midi / mp3 / share）, `result`（ok / cancel / error、共有は file / link / copied） | 保存・共有したとき |
 
