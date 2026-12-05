@@ -17,7 +17,7 @@ const en = [
   { id: "wrong", q: "Some notes are wrong. How do I fix them?", a: `<p>Switch to <b>Edit</b> and drag the notes to the right pitch and length, add missing ones, or delete extra ones. Measures marked “!” did not add up when they were read, so check those first. A sharper, straighter photo, taken in good light with the whole page in the frame, avoids many mistakes. See the ${link("en", "guide", "guide")}.</p>` },
   { id: "tempo", q: "How do I slow it down? The tempo is wrong.", a: `<p>Yes. Lower the tempo with <b>−5</b>, by typing a number, or with the slider (${BPM_RANGE[0]}–${BPM_RANGE[1]}), even while it plays. Playing starts at the score's tempo, which is read from the metronome mark or a tempo word at the top of the first page and written above the first measure; when there is none it is ${DEFAULT_BPM}. If it was read wrong, just set the tempo you want.</p>` },
   { id: "lyrics", q: "Are the lyrics shown?", a: `<p>Lyrics cannot be read from a photo. When you open a MusicXML file whose parts need no splitting, its lyrics are kept and shown. When two voices on one staff are split into parts, the notes are written again and lyrics, slurs, and dynamics are not kept.</p>` },
-  { id: "names", q: "Can it show Do Re Mi on my part?", a: `<p>Yes. <b>Note names</b> shows the names under the notes of your part: fixed Do (ド レ ミ, or C D E in English) or movable Do (Do is the key note). Tap again to switch or to turn them off. To print a score with the names on every note, use <a href="/notenamer/">Note Namer</a>.</p>` },
+  { id: "names", q: "Can it show Do Re Mi on my part?", a: `<p>No. This app is for hearing your part. To write note names (Do Re Mi or C D E, fixed or movable Do) under every note and print the score, use <a href="/notenamer/">Note Namer</a>, another app on this site.</p>` },
   { id: "silent", q: "No sound on my iPhone.", a: `<p>Turn up the volume. The app plays even in silent mode, using the iPhone's media playback; on some older iOS versions it may stay silent, so switch silent mode off. If another app (for example the camera) took the sound, press ▶ again.</p>` },
   { id: "save", q: "Can I send a practice track to my choir?", a: `<p>Yes. <b>Save MP3</b> records exactly what you hear — your part louder, at your tempo, with or without the accompaniment — so you can send it through LINE, e-mail, or a shared folder. <b>Save MIDI</b> saves one track per part, and the MusicXML file opens in MuseScore and other notation apps.</p>` },
   { id: "pitch", q: "Can it check whether I sing in tune?", a: `<p>No; this app plays the parts. To see how close your singing is, try <a href="/karaoketrainer/">Karaoke Trainer</a>.</p>` },
@@ -35,7 +35,7 @@ const ja = [
   { id: "wrong", q: "音が違うところがあります。どう直せばいいですか？", a: `<p>「編集」に切り替えて、音符をドラッグで正しい高さ・長さにし、足りない音符は追加、余分な音符は削除します。「!」の付いた小節は拍の合計が合わなかった小節なので、先に確かめてください。正面から、明るい場所で、ページ全体が入るようにはっきり撮ると、間違いがかなり減ります。${link("ja", "guide", "使い方ガイド")}もご覧ください。</p>` },
   { id: "tempo", q: "ゆっくり再生できますか？ テンポが違います。", a: `<p>できます。<b>−5</b>、数字の入力、スライダー（${BPM_RANGE[0]}〜${BPM_RANGE[1]}）でテンポを下げてください。再生中でも変えられます。最初は楽譜のテンポで再生します。楽譜のテンポは 1 ページ目の上のメトロノーム記号や速度用語から読み取って、最初の小節の上に書きます。見つからないときは ${DEFAULT_BPM} です。読み違えていたら、好きなテンポに変えてください。</p>` },
   { id: "lyrics", q: "歌詞は表示されますか？", a: `<p>写真からは歌詞を読み取れません。分ける必要のないパートだけの MusicXML を開いたときは、歌詞もそのまま表示します。1 段の 2 声部をパートに分けたときは音符を書き直すので、歌詞・スラー・強弱記号は残りません。</p>` },
-  { id: "names", q: "自分のパートにドレミを表示できますか？", a: `<p>できます。「階名」で、自分のパートの音符の下にドレミを表示します。固定ドと移動ド（調の主音をドとする）を切り替えられ、もう一度押すと消えます。すべての音符にドレミを付けて印刷したいときは <a href="/notenamer/ja/">Note Namer</a> をお使いください。</p>` },
+  { id: "names", q: "自分のパートにドレミを表示できますか？", a: `<p>このアプリにはありません（パートを耳で覚えるためのアプリです）。楽譜のすべての音符の下にドレミ（固定ド・移動ド）を書いて印刷したいときは、同じサイトの別アプリ <a href="/notenamer/ja/">Note Namer</a> をお使いください。</p>` },
   { id: "silent", q: "iPhone で音が出ません。", a: `<p>音量を上げてください。iPhone のメディア再生のしくみを使い、マナーモードでも音が出るようにしていますが、古い iOS では出ないことがあります。そのときはマナーモードを切ってください。カメラなどほかのアプリが音を使ったあとは、もう一度 ▶ を押してください。</p>` },
   { id: "save", q: "練習用の音源を合唱団の仲間に送れますか？", a: `<p>送れます。「MP3（音声）で保存」は、聞こえているとおり（自分のパートを強調・選んだテンポ・伴奏のあり／なし）に MP3 を作るので、LINE やメール、共有フォルダで送れます。「MIDI で保存」はパートごとのトラックで、MusicXML は MuseScore などの楽譜ソフトで開けます。</p>` },
   { id: "pitch", q: "自分の音程が合っているか確かめられますか？", a: `<p>このアプリはパートを鳴らすためのものなので、できません。自分の歌の音程を確かめるには <a href="/karaoketrainer/ja/">Karaoke Trainer</a> をお使いください。</p>` },
@@ -49,7 +49,7 @@ export default {
     title: "FAQ: Choir Part Practice from a Photo of the Score",
     heading: "Frequently asked questions",
     nav: "FAQ",
-    description: "Answers about Part Practice Player: phones and iPhone, offline use, privacy, how the parts are found (two voices on one staff, divisi), fixing wrong notes, slowing down, Do Re Mi on your part, sound in silent mode, and sharing an MP3 with your choir.",
+    description: "Answers about Part Practice Player: phones and iPhone, offline use, privacy, how the parts are found (two voices on one staff, divisi), fixing wrong notes, slowing down, note names, sound in silent mode, and sharing an MP3 with your choir.",
     faq: en,
     body: () => `
 <p class="lead">Common questions about practicing your choir part with this app. For the steps, see the ${link("en", "guide", "guide")}.</p>
@@ -60,7 +60,7 @@ ${dl(en)}
     title: "よくある質問：合唱の楽譜を撮って音取り（パート練習プレイヤー）",
     heading: "よくある質問",
     nav: "よくある質問",
-    description: "パート練習プレイヤーのよくある質問。スマホ・iPhone での利用、オフライン、プライバシー、パートの分け方（1 段の 2 声部・divisi）、音の直し方、ゆっくり再生、自分のパートのドレミ、マナーモードでの音、合唱団への MP3 の共有について。",
+    description: "パート練習プレイヤーのよくある質問。スマホ・iPhone での利用、オフライン、プライバシー、パートの分け方（1 段の 2 声部・divisi）、音の直し方、ゆっくり再生、ドレミ（Note Namer）、マナーモードでの音、合唱団への MP3 の共有について。",
     faq: ja,
     body: () => `
 <p class="lead">このアプリで合唱のパート練習（音取り）をするときの、よくある質問をまとめました。手順は${link("ja", "guide", "使い方ガイド")}をご覧ください。</p>

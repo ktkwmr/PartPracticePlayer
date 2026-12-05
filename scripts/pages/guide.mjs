@@ -8,7 +8,7 @@ export default {
     title: "How to Practice Your Choir Part from a Photo of the Score (Guide)",
     heading: "How to practice your choir part from a photo of the score",
     nav: "How to use Part Practice Player",
-    description: "Step-by-step guide to Part Practice Player: photograph a choral score (or open a PDF or MusicXML file), choose your part, hear it louder than the others, slow it down, loop the hard measures, show note names, fix reading mistakes, and save an MP3 for your choir.",
+    description: "Step-by-step guide to Part Practice Player: photograph a choral score (or open a PDF or MusicXML file), choose your part, hear it louder than the others, slow it down, loop the hard measures, fix reading mistakes, and save an MP3 for your choir.",
     body: () => `
 <p class="lead">Part Practice Player turns a photo of a choral score into a practice track for your own part. It reads the notes in your browser, sorts them into parts (soprano, alto, tenor, bass, accompaniment …), and plays your part louder than the others — or on its own, or everything except yours. It works on phones and computers, and it is free.</p>
 
@@ -18,7 +18,7 @@ export default {
   <li><a href="#read">Wait for the reading</a></li>
   <li><a href="#part">Choose your part</a></li>
   <li><a href="#play">Play, and choose how the parts are heard</a></li>
-  <li><a href="#speed">Tempo, loop, and note names</a></li>
+  <li><a href="#speed">Tempo and loop</a></li>
   <li><a href="#fix">Fix reading mistakes</a></li>
   <li><a href="#save">Save an MP3 for your choir</a></li>
   <li><a href="#kinds">Which scores work</a></li>
@@ -60,11 +60,10 @@ export default {
 </ul>
 <p><b>Accompaniment</b> turns the piano on or off. <b>Mixer</b> opens one row per part with its volume, its sound (piano, organ, flute, or a soft voice), and mute (M) and solo (S) buttons. The sung parts start with the soft voice, a held sound that is easy to sing along with, and the accompaniment with the piano, so the voices stand out from the piano.</p>
 
-<h2 id="speed">5. Tempo, loop, and note names</h2>
+<h2 id="speed">5. Tempo and loop</h2>
 <ul>
   <li><b>Tempo</b>: <b>−5</b> / <b>+5</b>, typing a number, or the slider (${BPM_RANGE[0]}–${BPM_RANGE[1]}) change the tempo, even while it plays. It starts at the tempo of the score, which the app reads from the metronome mark or tempo word on the page and writes above the first measure (♩ = ${DEFAULT_BPM} when there is none), so you can always see how far you have slowed down.</li>
   <li><b>Loop</b>: tap Loop, then the first and the last measure on the score. Those measures repeat until you tap Loop again.</li>
-  <li><b>Note names</b>: shows the names under the notes of your part — fixed Do (ド レ ミ / C D E) or movable Do (Do is the key note). Tap again to switch, or to turn them off.</li>
   <li><b>Metronome</b> and <b>Count-in</b> (one measure of clicks before the music starts) help you come in on time. <b>Transpose</b> moves everything up or down by semitones.</li>
 </ul>
 <p>For a way to use these step by step, see ${link("en", "learn-your-part", "how to learn your choir part")}.</p>
@@ -104,7 +103,7 @@ export default {
     title: "合唱の楽譜を撮るだけで音取り：パート練習プレイヤーの使い方",
     heading: "パート練習プレイヤーの使い方（合唱の音取り）",
     nav: "使い方ガイド",
-    description: "パート練習プレイヤーの使い方。合唱の楽譜を写真に撮る（PDF・MusicXML も可）と、パートごとに分けて再生。自分のパートを選んで大きく鳴らし、テンポを落としたり、難しい小節をくり返したり、ドレミを表示したりして音取りができます。読み取りミスの直し方、合唱団で共有する MP3 の作り方も。",
+    description: "パート練習プレイヤーの使い方。合唱の楽譜を写真に撮る（PDF・MusicXML も可）と、パートごとに分けて再生。自分のパートを選んで大きく鳴らし、テンポを落としたり、難しい小節をくり返したりして音取りができます。読み取りミスの直し方、合唱団で共有する MP3 の作り方も。",
     body: () => `
 <p class="lead">パート練習プレイヤーは、合唱の楽譜の写真から、自分のパートの音取り音源を作るアプリです。ブラウザの中で音符を読み取り、ソプラノ・アルト・テノール・バス・伴奏などのパートに分けて、自分のパートを大きく、ほかを小さく鳴らします。自分のパートだけ、自分以外（マイナスワン）にも切り替えられます。スマホ・PC のどちらでも、無料で使えます。</p>
 
@@ -114,7 +113,7 @@ export default {
   <li><a href="#read">読み取りを待つ</a></li>
   <li><a href="#part">自分のパートを選ぶ</a></li>
   <li><a href="#play">再生とパートの聞こえ方</a></li>
-  <li><a href="#speed">テンポ・ループ・階名</a></li>
+  <li><a href="#speed">テンポ・ループ</a></li>
   <li><a href="#fix">読み取りミスを直す</a></li>
   <li><a href="#save">合唱団で共有する MP3 を作る</a></li>
   <li><a href="#kinds">使える楽譜</a></li>
@@ -156,11 +155,10 @@ export default {
 </ul>
 <p>「伴奏」でピアノ伴奏のあり・なしを切り替えます。「ミキサー」を開くと、パートごとに音量、音色（ピアノ・オルガン・フルート・やわらかい声）、消音（M）、ソロ（S）を設定できます。最初は、歌のパートが音の伸びる「やわらかい声」、伴奏がピアノなので、ピアノの中でも声のパートが聞き取りやすくなっています。</p>
 
-<h2 id="speed">5. テンポ・ループ・階名</h2>
+<h2 id="speed">5. テンポ・ループ</h2>
 <ul>
   <li><b>テンポ</b>：<b>−5</b>／<b>+5</b>、数字の入力、スライダー（${BPM_RANGE[0]}〜${BPM_RANGE[1]}）で変えられます。再生中でも変えられます。最初は楽譜のテンポで始まります。楽譜のテンポはページのメトロノーム記号や速度記号から読み取り、楽譜の最初の小節の上に書きます（見つからないときは ♩ = ${DEFAULT_BPM}）。どれだけ遅くしているかが、いつでも見比べられます。</li>
   <li><b>ループ</b>：「ループ」を押してから、楽譜の上で最初の小節と最後の小節をタップします。もう一度「ループ」を押すまで、その小節をくり返します。</li>
-  <li><b>階名</b>：自分のパートの音符の下にドレミを表示します。固定ド（ハ長調のドが常にド）と移動ド（調の主音をドとする）を切り替えられ、もう一度押すと消えます。</li>
   <li><b>メトロノーム</b>と<b>カウントイン</b>（再生の前に 1 小節ぶんクリック）で入りのタイミングをつかめます。<b>移調</b>で全体を半音ずつ上げ下げできます。</li>
 </ul>
 <p>これらを使った練習の進め方は、${link("ja", "learn-your-part", "合唱の音取りのやり方")}にまとめています。</p>
