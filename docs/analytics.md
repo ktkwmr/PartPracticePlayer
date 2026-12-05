@@ -37,17 +37,18 @@
 - Zaraz（`ktkwmr.com`）: ツール GA4（自動のアクション Pageviews・Events はオン、E-commerce はオフ、Hide Originating IP はオフ）。
   Settings: Auto-inject script オフ、Data layer compatibility オフ、SPA support オフ、Trim IP addresses オン、Automatic Pageview Tracking オン。
   Consent: 有効、バナーを自動で表示、目的「Analytics」（ID `ZSup`）に GA4 を割り当て、Cookie 名 `zaraz-consent`。バナーの文言とボタンは英日。
-- Configuration Rule: このアプリを出すまでは Zaraz を全ページで止めていた。出したあとは「パスが `/partpracticeplayer` と `/cdn-cgi/` で始まらないページだけ Zaraz を止める」（ほかのアプリはプライバシーの説明を直してから広げる）。
+- Configuration Rule: なし（全アプリ・トップページにタグを入れたあと削除済み。2026-12-05 にユーザーが確認）。Auto-inject script はオフなので、Zaraz が動くのはタグを書いたページだけ。
 
 ## GA4 で登録するカスタム定義
 
-GA4 → 管理 → カスタム定義。登録しないとレポートに出ない（さかのぼっても出ない）。
+GA4 → 管理 → カスタム定義。登録しないとレポートに出ない（さかのぼっても出ない）。下の表はすべて登録済み（2026-12-05 にユーザーが確認）。イベントのパラメーターを足したら、ここと GA4 に足す。
 
 | 種類 | 名前（パラメーター） | 範囲・単位 |
 |---|---|---|
-| カスタムディメンション | `button`, `via`, `kind`, `result`, `type`, `tempo`, `ui_lang` | イベント |
+| カスタムディメンション | `button`, `via`, `kind`, `result`, `type`, `tempo`, `ui_lang`, `reason` | イベント |
+| （2026-12-01 に登録。ディメンションか指標かの記録はない） | `role`, `acc`, `split`, `parts`, `voices` | イベント |
 | カスタム指標 | `seconds`, `play_seconds` | イベント・秒 |
-| カスタム指標 | `files`, `pages` | イベント・標準 |
+| カスタム指標 | `files`, `pages`, `times` | イベント・標準 |
 
 ## 確かめ方
 

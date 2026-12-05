@@ -140,7 +140,7 @@
 | 10-7 | 人間の内容確認 | ✅ | 2026-12-01、PR #1・#2 のプレビューで人が確認してマージ（`docs/article-review.md`） |
 | 11-1〜11-3 | Web Analytics | ✅ | 同じ token |
 | 11-4 | 本番での beacon 確認 | ✅ | 2026-12-01 に人が確認（このアプリは COEP を使っていない） |
-| （追加） | Zaraz + GA4（同意したときだけ） | ✅ | 実装済み（`docs/analytics.md`、ベースライン §17）。GA4 のカスタム定義（`role`・`acc`・`split`・`parts`・`voices`）は 2026-12-01 に人が登録 |
+| （追加） | Zaraz + GA4（同意したときだけ） | ✅ | 実装済み（`docs/analytics.md`、ベースライン §17）。GA4 のカスタム定義（`role`・`acc`・`split`・`parts`・`voices`）は 2026-12-01 に人が登録。Configuration Rule は削除済み、`reason`・`times` も登録済み（2026-12-05 にユーザーが確認） |
 | 12-1, 12-2 | Actions | ✅ | |
 | 13 | 公開直前の確認 | ✅ | 2026-12-01: 本番の動作・iPhone の実機・GitHub の About（Description・Website・Topics）・SNS のカード・PWA とオフラインを人が確認 |
 | 14 | Search Console など | ✅ | 2026-12-01: Search Console と Bing に `/partpracticeplayer/sitemap.xml` を送信、`/partpracticeplayer/`・`/ja/` のインデックス登録をリクエスト、AI クローラーの設定を確認。14-5 外部での紹介・14-6 検索語を見た改善はこれから |
