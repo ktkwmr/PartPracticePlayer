@@ -8,7 +8,7 @@ export default {
     title: "How to Learn Your Choir Part Fast (Even If You Can't Read Music)",
     heading: "How to learn your choir part — even if you can't read music well",
     nav: "How to learn your choir part",
-    description: "A practical way to learn your part in a choir: listen with your part louder, sing it alone, then hold it against the other parts. Practice tracks from a photo of the score, slowing down, looping hard measures, note names, and a minus-one check.",
+    description: "A practical way to learn your part in a choir: listen with your part louder, sing it alone, then hold it against the other parts. Practice tracks from a photo of the score, slowing down, looping hard measures, a minus-one check, and note names written on the score.",
     body: () => `
 <p class="lead">Most choir singers learn their part by ear: they hear it, sing it back, and repeat. The hard part is getting a recording of <em>your</em> part — choirs rarely have one. This page describes a simple routine that works for any voice, using practice tracks you can make from a photo of the score.</p>
 
@@ -38,7 +38,7 @@ export default {
 <p>Knowing your part alone is not enough; in the choir the other voices pull you away from it. Choose <b>All but mine</b>: everything plays except your part, and you sing it. If you drift, go back to <b>Mine louder</b> for that passage. When you can hold the whole piece in <b>All but mine</b>, you are ready for rehearsal. Turning the <b>Accompaniment</b> off is a good last test, because then only the other voices support you.</p>
 
 <h2 id="names">Note names: a map for the eyes</h2>
-<p>If reading music is hard, turn on <b>Note names</b>. Fixed Do (C D E / ド レ ミ) names the pitch itself, the way a piano keyboard does. Movable Do names the note by its place in the key (Do is the key note), which many choirs use because it shows the shape of the melody. Choose the one your choir uses. The names appear only on your part.</p>
+<p>If reading music is hard, write the note names on your score. <a href="/notenamer/">Note Namer</a>, another app on this site, reads a photo of the score and writes a name under every note, so you can print it and bring it to rehearsal. Fixed Do (C D E / ド レ ミ) names the pitch itself, the way a piano keyboard does. Movable Do names the note by its place in the key (Do is the key note), which many choirs use because it shows the shape of the melody. Choose the one your choir uses.</p>
 
 <h2 id="tips">Tips that save time</h2>
 <ul>
@@ -53,7 +53,7 @@ export default {
     title: "合唱の音取りのやり方：楽譜が苦手でも自分のパートを覚えるコツ",
     heading: "合唱の音取りのやり方（楽譜が苦手でも大丈夫）",
     nav: "合唱の音取りのやり方",
-    description: "合唱で自分のパートを覚える音取りの手順。自分のパートを大きくした音源を聴く、ゆっくり一人で歌う、難しい小節をくり返す、ほかのパートの中で保つ（マイナスワン）。楽譜の写真から音取り音源を作る方法や、ドレミ（階名）の使い方も。",
+    description: "合唱で自分のパートを覚える音取りの手順。自分のパートを大きくした音源を聴く、ゆっくり一人で歌う、難しい小節をくり返す、ほかのパートの中で保つ（マイナスワン）。楽譜の写真から音取り音源を作る方法や、楽譜にドレミを書いて目印にする方法も。",
     body: () => `
 <p class="lead">合唱で自分のパートを覚えるとき、多くの人は耳で覚えます。聴いて、まねして、くり返す。いちばん困るのは「自分のパートの音源」がないことです。このページでは、楽譜の写真から作れる音取り音源を使って、どのパートでも使える練習の進め方を紹介します。</p>
 
@@ -83,7 +83,7 @@ export default {
 <p>一人で歌えても、合唱ではほかのパートにつられてしまいがちです。「自分以外」にすると、自分のパート以外がすべて鳴るので、そこに自分のパートを歌って重ねます（マイナスワン）。つられたところは「自分を強調」に戻して確かめます。「自分以外」で最後まで歌えれば、練習の準備は完了です。仕上げに「伴奏」をオフにすると、ほかの声だけが支えになるので、よい確認になります。</p>
 
 <h2 id="names">ドレミ（階名）を目印にする</h2>
-<p>楽譜を読むのが苦手なら、「階名」をオンにします。固定ドはピアノの鍵盤と同じで、ハ長調のドがいつもドです。移動ドは調の主音をドとする読み方で、メロディーの形がわかりやすいため、合唱でよく使われます。合唱団で使っている読み方に合わせてください。ドレミは自分のパートにだけ表示されます。</p>
+<p>楽譜を読むのが苦手なら、楽譜にドレミを書いておきます。同じサイトの別アプリ <a href="/notenamer/ja/">Note Namer</a> なら、楽譜の写真からすべての音符の下にドレミを書けるので、印刷して練習に持っていけます。固定ドはピアノの鍵盤と同じで、ハ長調のドがいつもドです。移動ドは調の主音をドとする読み方で、メロディーの形がわかりやすいため、合唱でよく使われます。合唱団で使っている読み方に合わせてください。</p>
 
 <h2 id="tips">時間を節約するコツ</h2>
 <ul>

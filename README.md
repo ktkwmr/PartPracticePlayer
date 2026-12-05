@@ -6,7 +6,7 @@ Choir part practice from a photo of the score. Take a picture of a choral score 
 
 **▶ https://ktkwmr.com/partpracticeplayer/** (日本語: https://ktkwmr.com/partpracticeplayer/ja/)
 
-Built from [Sheet Music Player](https://github.com/ktkwmr/SheetMusicPlayer) (reading engine, editor, playback) and [Note Namer](https://github.com/ktkwmr/NoteNamer) (note names). The plan is in [`docs/handoff.md`](docs/handoff.md).
+Built from [Sheet Music Player](https://github.com/ktkwmr/SheetMusicPlayer) (reading engine, editor, playback). Note names are left to [Note Namer](https://github.com/ktkwmr/NoteNamer) (linked from the app), so the two apps do different jobs. The plan is in [`docs/handoff.md`](docs/handoff.md).
 Sheet Music Player（読み取り・編集・再生）と Note Namer（音名）をもとに作っています。仕様は [`docs/handoff.md`](docs/handoff.md)。
 
 ## Features / 機能
@@ -17,8 +17,8 @@ Sheet Music Player（読み取り・編集・再生）と Note Namer（音名）
   パート：段ごとに 1 パート。1 段の 2 声部（SA・TB・讃美歌型）は上下 2 パートに（声部、または和音の上の音を上のパートに）。声のパートと一緒のピアノの大譜表は「伴奏」、ピアノ曲は右手・左手。名前は楽譜から（Soprano・S.・ソプラノ・女声・男声など）、読めなければパートの数と音域から推定し、変更可。写真のト音記号のテノールは 1 オクターブ下で鳴らす
 - **Your part**: “Which part do you sing?” after reading; your part is colored on the score. Four mixes: mine louder / mine only / all but mine (minus one) / all; accompaniment on / off; a mixer with volume, sound (piano, organ, flute, soft voice), mute, and solo per part
   自分のパート：読み取り後に「あなたのパートは？」。楽譜の自分のパートに色を付ける。聞こえ方は 自分を強調・自分のみ・自分以外（マイナスワン）・全体、伴奏のあり／なし、パートごとの音量・音色（ピアノ・オルガン・フルート・やわらかい声）・消音・ソロのミキサー
-- **Practice**: tempo −5 / +5 or any number (the score's tempo is written above the first measure), loop the measures you tap, note names on your part (fixed / movable Do), metronome, count-in, transpose
-  練習：テンポの変更（楽譜のテンポは最初の小節の上に表示）、タップした小節のループ、自分のパートの階名（固定ド・移動ド）、メトロノーム、カウントイン、移調
+- **Practice**: tempo −5 / +5 or any number (the score's tempo is written above the first measure), loop the measures you tap, metronome, count-in, transpose
+  練習：テンポの変更（楽譜のテンポは最初の小節の上に表示）、タップした小節のループ、メトロノーム、カウントイン、移調
 - **Edit**: piano-roll editor for pitch, timing, and length, and “Move selected notes to…” another part
   編集：ピアノロールで音の高さ・タイミング・長さを直し、「選んだ音符を移す先…」で別のパートへ移す
 - **Save / share**: MP3 of what you hear (your part louder, at your speed — to send to your choir), MIDI (one track per part), MusicXML. The last 10 scores are kept with your part and mix. Installable PWA, works offline after the first visit. English / Japanese
@@ -88,7 +88,6 @@ public/
     omr-worker.mjs              # Web Worker: downloads and caches the engine, runs homr in Pyodide
     score-model.mjs             # MusicXML <-> editable notes (ticks, measures, staves), and back to MusicXML
     parts.mjs                   # practice parts: joins pages / groups of systems, splits voices, names the parts
-    note-names.mjs              # note names (Do Re Mi …) on your part (from Note Namer)
     editor.mjs                  # the piano-roll editor (canvas)
     engine/v4/                  # the reading engine, built by scripts/build-engine.py (do not edit)
       pyodide/ ort/ models/ tesseract/ homr.zip manifest.json
@@ -112,7 +111,7 @@ wrangler.jsonc                  # Cloudflare Workers (static assets, route ktkwm
 CLAUDE.md                       # instructions for Claude Code
 docs/baseline-status.md         # status of the shared web app baseline items
 docs/handoff.md                 # the plan (requirements, acceptance criteria)
-tests/                          # unit tests (score-model, parts, note-names); tests/scores/: choral test scores and images
+tests/                          # unit tests (score-model, parts); tests/scores/: choral test scores and images
 ```
 
 This is the twelfth app on `ktkwmr.com`. Its Worker only serves `/partpracticeplayer/*`; the domain root (`/`, `robots.txt`, the root `sitemap.xml`, and 404 for other paths) belongs to the `ktkwmr-home` Worker ([ktkwmr/ktkwmr.com](https://github.com/ktkwmr/ktkwmr.com)), so this app does not depend on any other app.
@@ -134,7 +133,7 @@ Use `wrangler dev` rather than a plain static server: the app needs the headers 
 
 ```sh
 npm install   # once: jsdom (test only; the app has no npm dependencies)
-npm test      # unit tests of score-model.mjs, parts.mjs, note-names.mjs (tests/, with the scores in tests/fixtures/)
+npm test      # unit tests of score-model.mjs, parts.mjs (tests/, with the scores in tests/fixtures/)
 ```
 
 The **Test** workflow runs them on every pull request and push to `main`, and checks that the generated pages are up to date. The reading engine, display, and playback are checked by hand in Chromium (see CLAUDE.md); `tests/scores/` has choral scores (Old Hundredth, public domain) as MusicXML and as images to read in the app and compare part by part.
@@ -156,7 +155,7 @@ The app is served with Cloudflare Workers static assets. With Workers Builds con
 
 ## Generated files / 生成ファイル
 
-Edit only `public/partpracticeplayer/index.html`, `omr-worker.mjs`, `score-model.mjs`, `parts.mjs`, `note-names.mjs`, `editor.mjs`, `export.mjs`, `sw.js`, `engine/python/`, `scripts/`, and `tests/`. These files are generated and must not be edited by hand:
+Edit only `public/partpracticeplayer/index.html`, `omr-worker.mjs`, `score-model.mjs`, `parts.mjs`, `editor.mjs`, `export.mjs`, `sw.js`, `engine/python/`, `scripts/`, and `tests/`. These files are generated and must not be edited by hand:
 
 - `public/partpracticeplayer/ja/index.html` – from `index.html` (Japanese `<head>` in `scripts/build-ja.mjs`, UI text from `I18N.ja`)
 - the guide articles, `about/`, `privacy/`, their `ja/` versions, and `sitemap.xml` – from `scripts/pages/`
@@ -171,7 +170,7 @@ python3 scripts/build-engine.py --homr-only  # only engine/python/ changed: rebu
 ```
 
 The first two run automatically on `wrangler deploy` / `wrangler dev` and on push to `main` (GitHub Actions).
-編集するのは `index.html`・`omr-worker.mjs`・`score-model.mjs`・`parts.mjs`・`note-names.mjs`・`editor.mjs`・`export.mjs`・`sw.js`・`engine/python/`・`scripts/`・`tests/` だけです。日本語ページ・情報ページ・`sitemap.xml` は生成ファイル、`engine/`・`vendor/`・`THIRD_PARTY_LICENSES.md` は `scripts/build-engine.py` が作ります。
+編集するのは `index.html`・`omr-worker.mjs`・`score-model.mjs`・`parts.mjs`・`editor.mjs`・`export.mjs`・`sw.js`・`engine/python/`・`scripts/`・`tests/` だけです。日本語ページ・情報ページ・`sitemap.xml` は生成ファイル、`engine/`・`vendor/`・`THIRD_PARTY_LICENSES.md` は `scripts/build-engine.py` が作ります。
 
 ## Images / 画像
 
