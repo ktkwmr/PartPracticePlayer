@@ -202,9 +202,10 @@
     .stop-btn svg { width: 14px; height: 14px; }
     .chip.toggle[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
     .chip.toggle.picking { border-color: var(--cursor); color: var(--cursor); }
-    .play:disabled { opacity: .4; cursor: default; }
-    .play:active:not(:disabled) { background: var(--press); }
-    @media (hover: hover) { .play:hover:not(:disabled) { background: var(--press-hover); } }
+    /* Play is never really disabled (aria-disabled): a tap then says why it cannot play instead of doing nothing */
+    .play[aria-disabled="true"] { opacity: .4; cursor: default; }
+    .play:active:not([aria-disabled="true"]) { background: var(--press); }
+    @media (hover: hover) { .play:hover:not([aria-disabled="true"]) { background: var(--press-hover); } }
     .tempo { display: flex; align-items: center; gap: 6px; flex: 1 1 320px; min-width: 0; }
     .tempo .note-sym { font-size: 18px; line-height: 1; }
     .bpm-input { appearance: textfield; -moz-appearance: textfield; width: 4.2ch; height: var(--ctl-h); border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--paper); color: var(--ink); font-family: var(--mono); font-size: 16px; font-weight: 700; text-align: center; padding: 0; }
@@ -214,6 +215,10 @@
     /* Clear: at the right end of the play row. On wide screens the bar is one flex row (.player and .player-sub
        have no box), so order puts it after the tempo, with the loop / metronome / parts / transpose row below */
     .clear-btn { margin-left: auto; order: 1; }
+    /* Messages about Play (the sound did not start …): in the play row, which stays on screen. The status in the
+       left panel is above the score on phones, off screen while playing, and these messages were not seen there */
+    .play-msg { flex-basis: 100%; order: 1; margin: 0; font-size: 13px; line-height: 1.45; color: var(--ink); }
+    .play-msg.err { color: var(--error); font-weight: 600; }
     .practice { display: flex; flex-wrap: wrap; gap: 6px 20px; align-items: center; flex-basis: 100%; order: 2; }
     .practice .grp { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
     .practice .lbl { font-size: 12px; color: var(--subtle); margin-right: 2px; }
@@ -447,10 +452,11 @@
             <button type="button" class="chip" id="modeEdit" aria-pressed="false" disabled data-i18n="mode.edit">Edit</button>
           </div>
           <div class="transport">
-            <button type="button" class="play" id="playBtn" aria-label="Play" disabled></button>
+            <button type="button" class="play" id="playBtn" aria-label="Play" aria-disabled="true"></button>
             <button type="button" class="chip stop-btn" id="stopBtn" aria-label="Stop (back to the beginning)" data-i18n-attr="aria-label:stop" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="1.5" fill="currentColor"></rect></svg></button>
           </div>
           <button type="button" class="chip clear-btn" id="clearBtn" disabled data-i18n="clear">Clear</button>
+          <p class="play-msg" id="playMsg" role="status" hidden></p>
         </div>
         <div class="player-sub">
           <div class="tempo">
@@ -697,6 +703,10 @@
           "st.mp3.done": "Saved the MP3.",
           "st.nosound": "The sound did not start. Press ▶ again.",
           "st.audioWait": "Starting the sound…",
+          "st.audioStuck": "The sound cannot start. Close Safari completely (swipe it away) and open it again; reloading the page may not be enough.",
+          "st.playWait": "Getting the score ready… It plays when ready.",
+          "st.noNotes": "There are no notes to play.",
+          "st.noScore": "Open a score first.",
           "err.mp3": "The MP3 could not be made. ({msg})",
           "bpm": "Tempo (BPM)",
           "clear": "Clear",
@@ -887,6 +897,10 @@
           "st.mp3.done": "MP3 を保存しました。",
           "st.nosound": "音が出ませんでした。もう一度 ▶ を押してください。",
           "st.audioWait": "音の準備をしています…",
+          "st.audioStuck": "音を出せない状態です。Safari を完全に閉じて（上にスワイプして終了）、開き直してください。ページの再読み込みでは直らないことがあります。",
+          "st.playWait": "楽譜を準備しています…終わったら再生します。",
+          "st.noNotes": "再生する音符がありません。",
+          "st.noScore": "先に楽譜を開いてください。",
           "err.mp3": "MP3 を作成できませんでした。（{msg}）",
           "bpm": "テンポ（BPM）",
           "clear": "クリア",
@@ -1185,6 +1199,13 @@
         $("cancelBtn").hidden = !opts.cancel;
       }
       function hideStatus() { $("status").hidden = true; }
+      // Messages about Play, in the play row (see .play-msg). key: the I18N key, to clear only that message
+      let playMsgKey = "";
+      function showPlayMsg(key, extra, err) {
+        const m = $("playMsg"); playMsgKey = key;
+        m.textContent = t(key) + (extra ? " (" + extra + ")" : ""); m.classList.toggle("err", !!err); m.hidden = false;
+      }
+      function hidePlayMsg(key) { if (!key || key === playMsgKey) { $("playMsg").hidden = true; playMsgKey = ""; } }
       function showError(msg, html) { const e = $("error"); if (html) e.innerHTML = msg; else e.textContent = msg; e.hidden = !msg; }
       // Usage events (usage-events.js; nothing is sent without Zaraz and the visitor's consent). Never pass score content.
       const track = (name, params) => { if (window.smpTrack) window.smpTrack(name, params); };
@@ -2209,7 +2230,10 @@
 
       // ---------- Sound (Web Audio API, a simple piano-like synthesizer) ----------
       // bus: one gain node per playback, so Stop can silence the notes already scheduled
-      let ctx = null, master = null, bus = null, ctxStale = false;
+      // audioFails: times in a row the sound did not start (audioFailed)
+      let ctx = null, master = null, bus = null, ctxStale = false, audioFails = 0;
+      // clockProbe: when the clock last moved (clockFrozen); frozenCtx: frozen contexts replaced; wakeEl: wakeMedia
+      let clockProbe = null, frozenCtx = 0, wakeEl = null;
       // The cursor follows the audio clock (ctx.currentTime), so a stopped context freezes both the
       // sound and the cursor. Safari on iPhone / iPad puts the context in "interrupted" when another
       // app takes the audio (e.g. the camera opened to photograph the next score), and it may not
@@ -2218,11 +2242,22 @@
         // The audio session first: switching it on iOS after the context has started can interrupt the context,
         // and Play then did nothing until it was pressed again
         unmuteIOS();
-        if (ctx && (ctxStale || ctx.state === "interrupted" || ctx.state === "closed")) {
+        // After the sound failed to start (an iPhone whose audio stayed interrupted after reading another score:
+        // every new context was interrupted at once), set the audio session up again before the new context
+        if (audioFails && navigator.audioSession) {
+          try { navigator.audioSession.type = "auto"; navigator.audioSession.type = "playback"; } catch (e) {}
+        }
+        // A context that says "running" but whose clock has not moved is frozen: an iPhone, after reading another
+        // score, kept such a context (no sound, "no-clock · ctx running"); resume() does nothing then
+        const frozen = clockFrozen();
+        if (frozen) frozenCtx++;
+        if (ctx && (frozen || ctxStale || ctx.state === "interrupted" || ctx.state === "closed")) {
           const old = ctx; ctx = null; master = null; bus = null; ctxStale = false;
           try { old.close().catch(() => {}); } catch (e) {}
         }
         if (!ctx) {
+          // iOS: a media element playing in the tap brings the page's audio back (Web Audio alone may stay silent)
+          wakeMedia();
           const c = ctx = new (window.AudioContext || window.webkitAudioContext)();
           const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 6;
           master = ctx.createGain(); master.gain.value = 0.7;
@@ -2230,9 +2265,39 @@
           // iOS starts a context for sure only when something plays in the tap: one silent sample
           try { const b = ctx.createBufferSource(); b.buffer = ctx.createBuffer(1, 1, 22050); b.connect(ctx.destination); b.start(0); } catch (e) {}
           // Interrupted while playing (a call, another app): stop, so Play starts again with a working clock
-          c.onstatechange = function () { if (c === ctx && playing && c.state === "interrupted") stop(); };
+          // (said on screen: before, Play then went back to ▶ at once and seemed to do nothing)
+          c.onstatechange = function () { if (c === ctx && playing && c.state === "interrupted") audioFailed("interrupted"); };
         }
         if (ctx.state !== "running") { try { ctx.resume().catch(() => {}); } catch (e) {} }
+        probeClock();
+      }
+      // When the clock last moved (checked twice a second): a context that says "running" but whose clock has not
+      // moved for 1.5 s is frozen (see ensureCtx)
+      function probeClock() {
+        if (!ctx) { clockProbe = null; return; }
+        if (!clockProbe || clockProbe.c !== ctx || ctx.currentTime !== clockProbe.t || ctx.state !== "running") clockProbe = { c: ctx, t: ctx.currentTime, at: performance.now() };
+      }
+      setInterval(probeClock, 500);
+      function clockFrozen() {
+        probeClock();
+        return !!(ctx && clockProbe && clockProbe.c === ctx && ctx.state === "running" && performance.now() - clockProbe.at > 1500);
+      }
+      // A short silent sound through an <audio> element (iPhone / iPad only)
+      function wakeMedia() {
+        if (!isIOS()) return;
+        try {
+          if (!wakeEl) {
+            const n = 4000, buf = new ArrayBuffer(44 + n), d = new DataView(buf);
+            const str = (o, x) => { for (let i = 0; i < x.length; i++) d.setUint8(o + i, x.charCodeAt(i)); };
+            str(0, "RIFF"); d.setUint32(4, 36 + n, true); str(8, "WAVEfmt "); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true);
+            d.setUint32(24, 8000, true); d.setUint32(28, 8000, true); d.setUint16(32, 1, true); d.setUint16(34, 8, true); str(36, "data"); d.setUint32(40, n, true);
+            for (let i = 0; i < n; i++) d.setUint8(44 + i, 128);
+            wakeEl = new Audio(URL.createObjectURL(new Blob([buf], { type: "audio/wav" })));
+            wakeEl.setAttribute("playsinline", "");
+          }
+          wakeEl.currentTime = 0;
+          wakeEl.play().catch(() => {});
+        } catch (e) {}
       }
       // iPhone in silent mode: Web Audio is silenced unless the page plays as media. Safari 17+ has
       // navigator.audioSession; older ones play once a (silent, looping) <audio> element is playing.
@@ -2583,10 +2648,10 @@
         if (ctx.currentTime !== clockT) { clockT = ctx.currentTime; clockMoved = now; }
         else if (!clockStarted && now - clockStart < 8000) {
           // Not started yet: ask again, and say that the sound is on its way
-          if (now - clockStart > 1000 && !$("statusText").textContent.startsWith(t("st.audioWait"))) { showStatus(t("st.audioWait"), { bar: false }); try { ctx.resume().catch(() => {}); } catch (e) {} }
+          if (now - clockStart > 1000 && playMsgKey !== "st.audioWait") { showPlayMsg("st.audioWait"); try { ctx.resume().catch(() => {}); } catch (e) {} }
         }
-        else if (now - clockMoved > 2000) { ctxStale = true; stop(); showStatus(t("st.nosound"), { bar: false }); return; }
-        if (!clockStarted && ctx.currentTime > 0 && clockMoved > clockStart) { clockStarted = true; if ($("statusText").textContent === t("st.audioWait")) hideStatus(); }
+        else if (now - clockMoved > 2000) { audioFailed(clockStarted ? "stalled" : "no-clock"); return; }
+        if (!clockStarted && ctx.currentTime > 0 && clockMoved > clockStart) { clockStarted = true; audioFails = 0; hidePlayMsg("st.audioWait"); }
         const ev = playSrc.events, horizon = ctx.currentTime + 0.15;
         let guard = 0;
         while (schedT < horizon && guard++ < 1000) {
@@ -2620,9 +2685,11 @@
       function start() {
         if (playing) return;
         playSrc = source();
-        if (!playSrc.events.length || busy) return;
-        ensureCtx();
-        if ($("statusText").textContent === t("st.nosound")) hideStatus();
+        if (!playSrc.events.length) { showPlayMsg("st.noNotes", "", true); return; }
+        if (busy) { pendingPlay = true; showPlayMsg("st.playWait"); return; }
+        try { ensureCtx(); if (!ctx) throw new Error("no context"); }
+        catch (e) { console.error(e); audioFailed("create: " + String((e && e.message) || e).slice(0, 60)); return; }
+        hidePlayMsg();
         if (mode === "edit" && editor && editor.positionQ() != null) posQ = editor.positionQ();
         if (posQ >= playSrc.endQ - 1e-6) posQ = 0;
         const lr = loopRange();
@@ -2661,6 +2728,21 @@
         renderPlayer();
       }
       // Stop (■): stops and goes back to the beginning (of the loop, when there is one)
+      // The sound did not start or stopped by itself: stop, use a new context on the next Play, and say so in the play
+      // row (with what the audio was doing, for reports from iPhones we cannot test). After twice in a row the
+      // browser's audio is likely stuck until Safari is closed and opened again.
+      function audioDiag(reason) {
+        let d = reason + " · ctx " + (ctx ? ctx.state + " t=" + ctx.currentTime.toFixed(2) : "none") + " · new " + frozenCtx;
+        try { if (navigator.audioSession) d += " · session " + navigator.audioSession.state + "/" + navigator.audioSession.type; } catch (e) {}
+        return d;
+      }
+      function audioFailed(reason) {
+        audioFails++; ctxStale = true;
+        const diag = audioDiag(reason);
+        stop();
+        showPlayMsg(audioFails >= 2 ? "st.audioStuck" : "st.nosound", diag, true);
+        track("ppp_nosound", { reason: reason.split(":")[0], times: audioFails });
+      }
       function stopToStart() {
         stop();
         const lr = loopRange();
@@ -2677,9 +2759,10 @@
       const ICON_PLAY = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.2v11.6l9.8-5.8z" fill="currentColor"></path></svg>';
       const ICON_PAUSE = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2.5" width="3.6" height="11" rx="1" fill="currentColor"></rect><rect x="9.4" y="2.5" width="3.6" height="11" rx="1" fill="currentColor"></rect></svg>';
       function renderPlayer() {
-        if (pendingPlay && !busy) { pendingPlay = false; if (!playing) { start(); return; } }
+        if (pendingPlay && !busy) { pendingPlay = false; hidePlayMsg("st.playWait"); if (!playing) { try { start(); } catch (e) { console.error(e); playing = false; audioFailed("start: " + String((e && e.message) || e).slice(0, 60)); } return; } }
         const ready = mode === "edit" ? !!(model && model.notes.length) : timeline.events.length > 0;
-        $("playBtn").disabled = !ready || busy; $("stopBtn").disabled = !ready || busy;
+        if (ready) { hidePlayMsg("st.noScore"); hidePlayMsg("st.noNotes"); }
+        $("playBtn").setAttribute("aria-disabled", String(!ready || busy)); $("stopBtn").disabled = !ready || busy;
         $("clearBtn").disabled = !state.xml || busy;
         ["actShare", "actMp3", "actMidi", "actXml"].forEach((id) => { $(id).disabled = !state.xml || busy || exporting; });
         $("loopBtn").disabled = !ready || busy || mode === "edit";
@@ -2714,8 +2797,13 @@
       function requestPlay() {
         if (playing) { stop(); return; }
         try { ensureCtx(); } catch (e) {}
-        if (busy) { pendingPlay = true; return; }
-        start();
+        // While the score is read or drawn again, Play waits (and says so); with nothing to play it says why.
+        // (Play used to be disabled then, and a tap did nothing and said nothing: reported from an iPhone)
+        if (busy) { pendingPlay = true; showPlayMsg("st.playWait"); return; }
+        const ready = mode === "edit" ? !!(model && model.notes.length) : timeline.events.length > 0;
+        if (!ready) { showPlayMsg(state.xml ? "st.noNotes" : "st.noScore", "", !!state.xml); return; }
+        // Any error here is said on screen (Play used to do nothing at all)
+        try { start(); } catch (e) { console.error(e); playing = false; audioFailed("start: " + String((e && e.message) || e).slice(0, 60)); }
       }
       $("playBtn").onclick = requestPlay;
       $("stopBtn").onclick = stopToStart;
