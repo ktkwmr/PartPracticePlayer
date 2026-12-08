@@ -9,7 +9,6 @@ const en = [
   { id: "phone", q: "Does it work on a phone? On an iPhone?", a: `<p>Yes — it is made for phones first. It is tested on Safari on iPhone (iOS 27.2 or later), Chrome on Android, and Chrome or Edge (137 or later) on a computer. The reading engine needs a browser feature called JavaScript Promise Integration (JSPI); browsers without it show a message. Firefox (153 or later) and Safari on a Mac or iPad (27 or later) have it too, but have not been tested yet. Reading needs about 2 GB of free memory, so an old phone may run out; then read fewer pages at a time.</p>` },
   { id: "free", q: "Is it free? Do I need an account?", a: `<p>It is free, with no account and no sign-up. The app shows ads (Google AdSense).</p>` },
   { id: "upload", q: "Is my score uploaded anywhere?", a: `<p>No. The photo, image, or PDF is read inside your browser and is never sent to a server. The last 10 scores (the notes as MusicXML, with the title, tempo, your part, and mix) are kept in your browser so you can open them again. See the <a href="/partpracticeplayer/privacy/">privacy policy</a>.</p>` },
-  { id: "offline", q: "Does it work offline?", a: `<p>Yes, after the first visit. The first time, the app downloads its reading engine (about 130 MB) and keeps it. After that it starts, reads, and plays without a connection — in airplane mode too. Add it to your home screen to open it like an app.</p>` },
   { id: "time", q: "How long does reading take?", a: `<p>Roughly 10 to 60 seconds per page, depending on the device and the number of staves. A choral score with piano has many staves, so it is at the slow end. The screen stays on while it reads.</p>` },
   { id: "parts", q: "How does it find the parts?", a: `<p>Each staff becomes a part. When two voices share a staff (soprano and alto, tenor and bass, or a hymn written on two staves), they are split: where the voices are written separately, by voice; in a chord on one stem, the top note goes to the upper part and the lower note to the lower part; a single note goes to both, because both voices sing it. A piano part on two staves stays together as the accompaniment. Names come from the score (Soprano, S., Alto, Women, Men …) or are guessed from the range; tap ✎ to rename. Splitting two voices on one staff is where most mistakes happen, so check your part and use “Move selected notes to…” in <b>Edit</b>.</p>` },
   { id: "divisi", q: "My part splits into two notes (divisi). What happens?", a: `<p>When a part's own staff has an occasional chord (divisi), both notes stay in the part and are played. When a staff is shared by two voices throughout, it is split into two parts. If you want only the upper or lower note of a divisi, delete the other one in <b>Edit</b>.</p>` },
@@ -27,7 +26,6 @@ const ja = [
   { id: "phone", q: "スマホで使えますか？ iPhone は？", a: `<p>使えます。スマホでの利用をいちばんに考えて作っています。動作を確認しているのは、iPhone の Safari（iOS 27.2 以降）、Android の Chrome、PC の Chrome・Edge（137 以降）です。読み取りエンジンには JavaScript Promise Integration（JSPI）というブラウザの機能が必要で、ないブラウザでは案内を表示します。Firefox（153 以降）、Mac や iPad の Safari（27 以降）にもこの機能はありますが、まだ確かめていません。読み取りには約 2GB のメモリが必要なので、古いスマホでは足りないことがあります。そのときは一度に読み取るページを減らしてください。</p>` },
   { id: "free", q: "無料ですか？ 登録は必要ですか？", a: `<p>無料です。アカウント登録は要りません。アプリの画面に広告（Google AdSense）を表示します。</p>` },
   { id: "upload", q: "楽譜はどこかにアップロードされますか？", a: `<p>されません。写真・画像・PDF はブラウザの中で読み取り、サーバーには送りません。もう一度開けるよう、最近開いた 10 曲（音符の MusicXML と、タイトル・テンポ・自分のパート・ミキサーの設定）をブラウザに保存します。<a href="/partpracticeplayer/ja/privacy/">プライバシーポリシー</a>もご覧ください。</p>` },
-  { id: "offline", q: "オフラインでも使えますか？", a: `<p>2 回目からは使えます。初回だけ読み取りエンジン（約 130MB）をダウンロードして保存し、そのあとは接続がなくても（機内モードでも）起動・読み取り・再生ができます。ホーム画面に追加すると、アプリのように開けます。</p>` },
   { id: "time", q: "読み取りにはどのくらい時間がかかりますか？", a: `<p>端末の性能と段の数によって、1 ページ 10〜60 秒ほどです。ピアノ伴奏付きの合唱譜は段が多いので、時間がかかるほうです。読み取りのあいだは画面が消えないようにしています。</p>` },
   { id: "parts", q: "パートはどうやって分けているのですか？", a: `<p>段ごとに 1 つのパートにします。1 段に 2 声部があるとき（ソプラノとアルト、テノールとバス、2 段に書かれた讃美歌など）は上下に分けます。声部が別々に書かれていれば声部で、1 本の符尾の和音なら上の音を上のパート・下の音を下のパートにし、音が 1 つだけのところは両方のパートが歌うものとして両方に入れます。2 段のピアノはまとめて伴奏にします。パート名は楽譜の名前（Soprano、S.、ソプラノ、女声、男声など）から、読めなければ音域から推定します。✎ で変えられます。1 段の 2 声部を分けるところがいちばん間違いやすいので、自分のパートを聴いて確かめ、違う音は「編集」の「選んだ音符を移す先…」で移してください。</p>` },
   { id: "divisi", q: "自分のパートが途中で 2 つに分かれます（divisi）。", a: `<p>そのパートの段の中で、ところどころ和音になる（divisi）ときは、両方の音をそのパートに残して鳴らします。1 段を最初から最後まで 2 声部で使っているときは、2 つのパートに分けます。divisi の上の音（または下の音）だけにしたいときは、「編集」でもう一方を削除してください。</p>` },
@@ -49,7 +47,7 @@ export default {
     title: "FAQ: Choir Part Practice from a Photo of the Score",
     heading: "Frequently asked questions",
     nav: "FAQ",
-    description: "Answers about Part Practice Player: phones and iPhone, offline use, privacy, how the parts are found (two voices on one staff, divisi), fixing wrong notes, slowing down, note names, sound in silent mode, and sharing an MP3 with your choir.",
+    description: "Answers about Part Practice Player: phones and iPhone, privacy, how the parts are found (two voices on one staff, divisi), fixing wrong notes, slowing down, note names, sound in silent mode, and sharing an MP3 with your choir.",
     faq: en,
     body: () => `
 <p class="lead">Common questions about practicing your choir part with this app. For the steps, see the ${link("en", "guide", "guide")}.</p>
@@ -60,7 +58,7 @@ ${dl(en)}
     title: "よくある質問：合唱の楽譜を撮って音取り（パート練習プレイヤー）",
     heading: "よくある質問",
     nav: "よくある質問",
-    description: "パート練習プレイヤーのよくある質問。スマホ・iPhone での利用、オフライン、プライバシー、パートの分け方（1 段の 2 声部・divisi）、音の直し方、ゆっくり再生、ドレミ（Note Namer）、マナーモードでの音、合唱団への MP3 の共有について。",
+    description: "パート練習プレイヤーのよくある質問。スマホ・iPhone での利用、プライバシー、パートの分け方（1 段の 2 声部・divisi）、音の直し方、ゆっくり再生、ドレミ（Note Namer）、マナーモードでの音、合唱団への MP3 の共有について。",
     faq: ja,
     body: () => `
 <p class="lead">このアプリで合唱のパート練習（音取り）をするときの、よくある質問をまとめました。手順は${link("ja", "guide", "使い方ガイド")}をご覧ください。</p>

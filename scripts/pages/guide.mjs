@@ -28,7 +28,7 @@ export default {
 <h2 id="need">What you need</h2>
 <ul>
   <li><b>A phone or a computer.</b> Tested on Safari on iPhone (iOS 27.2 or later), Chrome on Android, and Chrome or Edge (137 or later) on a computer. The reading engine needs a browser feature called JavaScript Promise Integration (JSPI); browsers without it show a message instead.</li>
-  <li><b>An internet connection the first time.</b> The app downloads its reading engine once (about 130 MB). After that it starts right away and also works offline — even in airplane mode.</li>
+  <li><b>An internet connection the first time.</b> The app downloads its reading engine once (about 130 MB). After that it starts right away.</li>
   <li><b>Printed sheet music</b> in standard notation. Handwritten music, tablature, and chord charts cannot be read.</li>
 </ul>
 <p>There is no account and nothing to install. The score is read inside your browser and never uploaded.</p>
@@ -123,7 +123,7 @@ export default {
 <h2 id="need">必要なもの</h2>
 <ul>
   <li><b>スマホか PC。</b>動作を確認しているのは、iPhone の Safari（iOS 27.2 以降）、Android の Chrome、PC の Chrome・Edge（137 以降）です。読み取りエンジンには JavaScript Promise Integration（JSPI）というブラウザの機能が必要で、ないブラウザでは案内を表示します。</li>
-  <li><b>初回だけインターネット接続。</b>読み取りエンジン（約 130MB）を一度だけダウンロードします。2 回目からはすぐに始まり、オフライン（機内モード）でも使えます。</li>
+  <li><b>初回だけインターネット接続。</b>読み取りエンジン（約 130MB）を一度だけダウンロードします。2 回目からはすぐに始まります。</li>
   <li><b>印刷された楽譜</b>（五線譜）。手書きの楽譜、TAB 譜、コード譜は読み取れません。</li>
 </ul>
 <p>登録もインストールも要りません。楽譜はブラウザの中で読み取り、アップロードしません。</p>
