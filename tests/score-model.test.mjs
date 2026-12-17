@@ -359,6 +359,20 @@ test("fixPlainTriplets makes a quarter read as plain in a run of triplets a trip
   assert.equal(SM.fixPlainTriplets(plain), plain);
 });
 
+test("fixPlainTriplets keeps whole triplet groups when more plain notes could be shortened", () => {
+  // Measure 19 of "Sanpo": treble ┌3┐ quarter rest + 8th chord twice, a plain quarter, three triplet 8ths; bass a whole.
+  // homr read both rests as plain (56 of 48). The plain quarter before the triplet 8ths could also be shortened,
+  // but only shortening the two rests leaves the triplets in whole quarter-8th groups.
+  const t = (step) => tupNote(step, "eighth", 4, { tm: true });
+  const xml = tupScore(tupRest(12) + t("F") + tupRest(12) + t("F") + tupNote("C", "quarter", 12) + t("B") + t("A") + t("A") + bass);
+  const out = SM.fixPlainTriplets(xml);
+  const m = SM.parseScore(out);
+  assert.equal(m.measures[0].flagged, false);
+  assert.deepEqual(m.notes.filter((n) => n.track === 0).map((n) => [n.start, n.dur]),
+    [[16, 8], [40, 8], [48, 24], [72, 8], [80, 8], [88, 8]]);
+  assert.equal((out.match(/<rest\/><duration>8<\/duration>/g) || []).length, 2);
+});
+
 test("fixPlainTriplets takes the notes of a staff together when the reader split them into two voices", () => {
   // Measure 11 of "Sanpo": bass ⌊3⌋ quarter-8th four times; treble two quarters and a half. homr read the 2nd
   // and 3rd bass quarters as plain and put the 4th, also plain, into a voice of its own.
