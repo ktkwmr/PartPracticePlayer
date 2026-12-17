@@ -380,7 +380,7 @@ export function fixVoiceOverflow(xml) {
         if (el.localName !== "note") { lead.push(el); last = null; continue; }
         if (kids(el, "chord").length && last) { last.els.push(el); continue; }
         const step = kids(el, "grace").length ? 0 : dur;
-        last = { lead, els: [el], start: pos, step };
+        last = { lead, els: [el], start: pos, step, rest: kids(el, "rest").length > 0 };
         lead = [];
         groups.push(last);
         const v = text(el, ":scope > voice") || "1";
@@ -391,9 +391,31 @@ export function fixVoiceOverflow(xml) {
       let moved = false;
       // Only measures where a voice runs past the bar line
       if (!groups.some((g) => g.start + g.step > len + 1e-6)) continue;
-      for (const vg of voices.values()) {
-        // A voice whose notes add up to the measure: place them one after another, in the order written
-        if (Math.abs(vg.reduce((s, g) => s + g.step, 0) - len) > 1e-6) continue;
+      for (const [v, vg] of voices) {
+        let total = vg.reduce((s, g) => s + g.step, 0);
+        const past = vg.some((g) => g.start + g.step > len + 1e-6);
+        // A voice that runs past the bar line and is too long by exactly one of its rests: the reader
+        // made up that rest (a bass 8th read as a treble 8th rest + a bass 16th, with no backup). Drop it,
+        // when only one rest has that length.
+        if (past && total > len + 1e-6) {
+          const extra = vg.filter((g) => g.rest && Math.abs(g.step - (total - len)) < 1e-6);
+          if (extra.length === 1) {
+            const g = extra[0];
+            for (const el of g.els) el.remove();
+            // Its directions (if any) go with the next note
+            const i = groups.indexOf(g);
+            if (groups[i + 1]) groups[i + 1].lead = [...g.lead, ...groups[i + 1].lead];
+            else lead = [...g.lead, ...lead];
+            groups.splice(i, 1);
+            vg.splice(vg.indexOf(g), 1);
+            total = len;
+            moved = true;
+          }
+        }
+        // A voice whose notes add up to the measure: place them one after another, in the order written.
+        // A voice that is too short but itself runs past the bar line (its place was pushed by the other
+        // voice) too: its notes stay in order and only the end of the measure is left empty.
+        if (Math.abs(total - len) > 1e-6 && !(past && total < len)) continue;
         let at = 0;
         for (const g of vg) {
           if (Math.abs(g.start - at) > 1e-6) { g.start = at; moved = true; }
