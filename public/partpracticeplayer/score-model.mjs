@@ -486,22 +486,38 @@ export function fixVoiceOverflow(xml) {
 // In a run of triplets (a quarter and an 8th under a 3), the reader (homr) sometimes reads the quarter
 // (or a quarter rest) as a plain one: it then gets 12 divisions instead of 8 and the measure comes out
 // too long ("Sanpo": the rest of a ┌3┐ rest-8th group, and the bass G of a ⌊3⌋ quarter-8th group).
-// In a voice that is too long, the plain notes right before a triplet note of 1/3 their length (or else
-// right after one) are made triplet notes too, but only when that makes the voice exactly as long as the measure. Where the reader
-// also put one of those notes in a voice of its own (the bass of measure 11), the notes of the staff are
-// taken together, in the order written, when the measure runs past the bar line. The voices that then
-// add up to the measure are placed one after another from the start. Only for what the reader wrote.
+// In a voice that is too long, some of the plain notes right next to a triplet note of 1/3 their length are made
+// triplet notes too: those that make the voice exactly as long as the measure and leave every run of triplet notes
+// in whole groups (a quarter and an 8th, three 8ths …). Of those choices, the one with the fewest groups that
+// start with the shorter note (⌊3⌋ 8th-quarter is much rarer than quarter-8th) is taken, if only one has the
+// fewest. In measure 19 of "Sanpo" (┌3┐ rest-chord twice, a plain quarter chord, three triplet 8ths), the
+// rests are made triplets, not the plain chord. Where the reader also put one of those notes in a voice of its
+// own (the bass of measure 11), the notes of the staff are taken together, in the order written, when the
+// measure runs past the bar line. The voices that then add up to the measure are placed one after another
+// from the start. Only for what the reader wrote.
 const tripletOf = (g) => {
   const tm = kids(g.els[0], "time-modification")[0];
   return tm && text(tm, "actual-notes") === "3" && text(tm, "normal-notes") === "2";
 };
-// The plain notes of a stream just before (side 1) or just after (side -1) a triplet note of 1/3 their length
-function plainInTriplets(stream, side) {
-  return stream.filter((g, i) => {
-    const h = stream[i + side];
-    return g.step && h && !kids(g.els[0], "time-modification").length && Number.isInteger(g.step * 2 / 3) &&
-      tripletOf(h) && Math.abs(h.step * 3 - g.step) < 1e-6;
-  });
+// The plain notes of a stream right next to a triplet note of 1/3 their length
+function plainInTriplets(stream) {
+  return stream.filter((g, i) => g.step && !kids(g.els[0], "time-modification").length && Number.isInteger(g.step * 2 / 3) &&
+    [stream[i - 1], stream[i + 1]].some((h) => h && tripletOf(h) && Math.abs(h.step * 3 - g.step) < 1e-6));
+}
+// The triplet groups of a stream (each step marked triplet or not), in the order written: each run of triplet
+// notes is cut into groups that add up to three of their shortest note. null if a run does not come out whole.
+function tripletGroups(items) {
+  const out = [];
+  let run = [];
+  for (const it of [...items, null]) {
+    if (it && it.triplet) {
+      run.push(it.step);
+      const sum = run.reduce((a, b) => a + b, 0), target = 3 * Math.min(...run);
+      if (sum > target + 1e-6) return null;
+      if (Math.abs(sum - target) < 1e-6) { out.push(run); run = []; }
+    } else if (run.length) return null;
+  }
+  return out;
 }
 function makeTriplet(doc, g) {
   for (const el of g.els) {
@@ -536,14 +552,22 @@ export function fixPlainTriplets(xml) {
       const fit = (stream) => {
         const over = total(stream) - len;
         if (over < 1e-6) return false;
-        // A quarter before its 8th (⌊3⌋ quarter-8th) is the usual shape: try that first
-        for (const side of [1, -1]) {
-          const fix = plainInTriplets(stream, side);
-          if (!fix.length || Math.abs(fix.reduce((s, g) => s + g.step / 3, 0) - over) > 1e-6) continue;
-          for (const g of fix) makeTriplet(doc, g);
-          return true;
+        const cands = plainInTriplets(stream);
+        if (!cands.length || cands.length > 12) return false;
+        let best = null, bestScore = Infinity, tie = false;
+        for (let mask = 1; mask < 1 << cands.length; mask++) {
+          const fix = cands.filter((g, k) => mask & (1 << k));
+          if (Math.abs(fix.reduce((s, g) => s + g.step / 3, 0) - over) > 1e-6) continue;
+          const tg = tripletGroups(stream.filter((g) => g.step).map((g) => fix.includes(g)
+            ? { step: g.step * 2 / 3, triplet: true } : { step: g.step, triplet: tripletOf(g) }));
+          if (!tg) continue;
+          // Groups that start with the shorter note (8th-quarter)
+          const score = tg.filter((x) => x.length > 1 && x[0] < Math.max(...x)).length;
+          if (score < bestScore) { best = fix; bestScore = score; tie = false; } else if (score === bestScore) tie = true;
         }
-        return false;
+        if (!best || tie) return false;
+        for (const g of best) makeTriplet(doc, g);
+        return true;
       };
       let moved = false;
       for (const vg of byKey(groups, (g) => g.voice).values()) if (fit(vg)) moved = true;
