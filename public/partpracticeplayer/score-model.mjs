@@ -315,6 +315,53 @@ export function fixSameLengthTimes(xml) {
   return changed ? new XMLSerializer().serializeToString(doc) : xml;
 }
 
+// ---------- A measure as groups of notes ----------
+// groups: each note with its chord tones and the elements just before it (directions …), in the order
+// written, with its start and length (0 for a grace note) in divisions. tail: what comes after the last note.
+function measureGroups(m) {
+  const groups = [];
+  let pos = 0, last = null, lead = [];
+  for (const el of Array.from(m.children)) {
+    const dur = +(text(el, ":scope > duration") || 0);
+    if (el.localName === "backup") { pos -= dur; last = null; continue; }
+    if (el.localName === "forward") { pos += dur; last = null; continue; }
+    if (el.localName !== "note") { lead.push(el); last = null; continue; }
+    if (kids(el, "chord").length && last) { last.els.push(el); continue; }
+    const step = kids(el, "grace").length ? 0 : dur;
+    last = { lead, els: [el], start: pos, step, rest: kids(el, "rest").length > 0,
+      voice: text(el, ":scope > voice") || "1", staff: text(el, ":scope > staff") || "1" };
+    lead = [];
+    groups.push(last);
+    pos += step;
+  }
+  return { groups, tail: lead };
+}
+// Write the measure again from its groups in time order, with the <backup>s and <forward>s it needs
+function writeGroups(doc, m, groups, tail) {
+  for (const c of Array.from(m.children)) c.remove();
+  let at = 0;
+  for (const g of groups.slice().sort((a, b) => a.start - b.start)) {
+    if (g.start !== at) {
+      const el = doc.createElement(g.start < at ? "backup" : "forward");
+      const d = doc.createElement("duration"); d.textContent = String(Math.abs(at - g.start));
+      el.appendChild(d);
+      m.appendChild(el);
+    }
+    for (const el of [...g.lead, ...g.els]) m.appendChild(el);
+    at = g.start + g.step;
+  }
+  for (const el of tail) m.appendChild(el);
+}
+const byKey = (groups, key) => {
+  const map = new Map();
+  for (const g of groups) {
+    const k = key(g);
+    if (!map.has(k)) map.set(k, []);
+    map.get(k).push(g);
+  }
+  return map;
+};
+
 // ---------- A voice that ends before the bar line ----------
 // The reader sometimes gives a measure one note value too little (a missed dot or flag), so the notes after
 // a rest come too early: in a piano part, an eighth rest and two sixteenths that lead into the next measure
@@ -343,23 +390,8 @@ export function fixShortRests(xml) {
       }
       if (mi === 0 || m.querySelector("multiple-rest")) return;
       const len = beats * 4 / beatType * divisions;
-      const groups = [], voices = new Map();
-      let pos = 0, last = null, lead = [];
-      for (const el of Array.from(m.children)) {
-        const dur = +(text(el, ":scope > duration") || 0);
-        if (el.localName === "backup") { pos -= dur; last = null; continue; }
-        if (el.localName === "forward") { pos += dur; last = null; continue; }
-        if (el.localName !== "note") { lead.push(el); last = null; continue; }
-        if (kids(el, "chord").length && last) { last.els.push(el); continue; }
-        const step = kids(el, "grace").length ? 0 : dur;
-        last = { lead, els: [el], start: pos, step, rest: kids(el, "rest").length > 0 };
-        lead = [];
-        groups.push(last);
-        const v = (text(el, ":scope > voice") || "1") + "/" + (text(el, ":scope > staff") || "1");
-        if (!voices.has(v)) voices.set(v, []);
-        voices.get(v).push(last);
-        pos += step;
-      }
+      const { groups, tail } = measureGroups(m);
+      const voices = byKey(groups, (g) => g.voice + "/" + g.staff);
       let moved = false;
       for (const vg of voices.values()) {
         vg.sort((a, b) => a.start - b.start);
@@ -379,20 +411,7 @@ export function fixShortRests(xml) {
         moved = true;
       }
       if (!moved) return;
-      const tail = lead;
-      for (const c of Array.from(m.children)) c.remove();
-      let at = 0;
-      for (const g of groups.sort((a, b) => a.start - b.start)) {
-        if (g.start !== at) {
-          const el = doc.createElement(g.start < at ? "backup" : "forward");
-          const d = doc.createElement("duration"); d.textContent = String(Math.abs(at - g.start));
-          el.appendChild(d);
-          m.appendChild(el);
-        }
-        for (const el of [...g.lead, ...g.els]) m.appendChild(el);
-        at = g.start + g.step;
-      }
-      for (const el of tail) m.appendChild(el);
+      writeGroups(doc, m, groups, tail);
       changed = true;
     });
   }
@@ -418,24 +437,9 @@ export function fixVoiceOverflow(xml) {
       }
       if (m.querySelector("multiple-rest")) continue;
       const len = beats * 4 / beatType * divisions;
-      // groups: a note with its chord tones and the elements just before it (directions …), in order
-      const groups = [], voices = new Map();
-      let pos = 0, last = null, lead = [];
-      for (const el of Array.from(m.children)) {
-        const dur = +(text(el, ":scope > duration") || 0);
-        if (el.localName === "backup") { pos -= dur; last = null; continue; }
-        if (el.localName === "forward") { pos += dur; last = null; continue; }
-        if (el.localName !== "note") { lead.push(el); last = null; continue; }
-        if (kids(el, "chord").length && last) { last.els.push(el); continue; }
-        const step = kids(el, "grace").length ? 0 : dur;
-        last = { lead, els: [el], start: pos, step, rest: kids(el, "rest").length > 0 };
-        lead = [];
-        groups.push(last);
-        const v = text(el, ":scope > voice") || "1";
-        if (!voices.has(v)) voices.set(v, []);
-        voices.get(v).push(last);
-        pos += step;
-      }
+      const found = measureGroups(m), groups = found.groups;
+      let tail = found.tail;
+      const voices = byKey(groups, (g) => g.voice);
       let moved = false;
       // Only measures where a voice runs past the bar line
       if (!groups.some((g) => g.start + g.step > len + 1e-6)) continue;
@@ -453,7 +457,7 @@ export function fixVoiceOverflow(xml) {
             // Its directions (if any) go with the next note
             const i = groups.indexOf(g);
             if (groups[i + 1]) groups[i + 1].lead = [...g.lead, ...groups[i + 1].lead];
-            else lead = [...g.lead, ...lead];
+            else tail = [...g.lead, ...tail];
             groups.splice(i, 1);
             vg.splice(vg.indexOf(g), 1);
             total = len;
@@ -471,22 +475,142 @@ export function fixVoiceOverflow(xml) {
         }
       }
       if (!moved) continue;
-      // Write the measure again in time order, with the <backup>s and <forward>s it needs
-      const tail = lead;
-      for (const c of Array.from(m.children)) c.remove();
-      let at = 0;
-      for (const g of groups.sort((a, b) => a.start - b.start)) {
-        if (g.start !== at) {
-          const el = doc.createElement(g.start < at ? "backup" : "forward");
-          const d = doc.createElement("duration"); d.textContent = String(Math.abs(at - g.start));
-          el.appendChild(d);
-          m.appendChild(el);
-        }
-        for (const el of [...g.lead, ...g.els]) m.appendChild(el);
-        at = g.start + g.step;
-      }
-      for (const el of tail) m.appendChild(el);
+      writeGroups(doc, m, groups, tail);
       changed = true;
+    }
+  }
+  return changed ? new XMLSerializer().serializeToString(doc) : xml;
+}
+
+// ---------- Triplet notes read as plain notes ----------
+// In a run of triplets (a quarter and an 8th under a 3), the reader (homr) sometimes reads the quarter
+// (or a quarter rest) as a plain one: it then gets 12 divisions instead of 8 and the measure comes out
+// too long ("Sanpo": the rest of a ┌3┐ rest-8th group, and the bass G of a ⌊3⌋ quarter-8th group).
+// In a voice that is too long, the plain notes right before a triplet note of 1/3 their length (or else
+// right after one) are made triplet notes too, but only when that makes the voice exactly as long as the measure. Where the reader
+// also put one of those notes in a voice of its own (the bass of measure 11), the notes of the staff are
+// taken together, in the order written, when the measure runs past the bar line. The voices that then
+// add up to the measure are placed one after another from the start. Only for what the reader wrote.
+const tripletOf = (g) => {
+  const tm = kids(g.els[0], "time-modification")[0];
+  return tm && text(tm, "actual-notes") === "3" && text(tm, "normal-notes") === "2";
+};
+// The plain notes of a stream just before (side 1) or just after (side -1) a triplet note of 1/3 their length
+function plainInTriplets(stream, side) {
+  return stream.filter((g, i) => {
+    const h = stream[i + side];
+    return g.step && h && !kids(g.els[0], "time-modification").length && Number.isInteger(g.step * 2 / 3) &&
+      tripletOf(h) && Math.abs(h.step * 3 - g.step) < 1e-6;
+  });
+}
+function makeTriplet(doc, g) {
+  for (const el of g.els) {
+    const d = kids(el, "duration")[0];
+    if (d) d.textContent = String(g.step * 2 / 3);
+    const tm = doc.createElement("time-modification");
+    for (const [n, v] of [["actual-notes", "3"], ["normal-notes", "2"]]) {
+      const x = doc.createElement(n); x.textContent = v; tm.appendChild(x);
+    }
+    const before = Array.from(el.children).find((c) => !["chord", "grace", "pitch", "rest", "unpitched", "duration",
+      "tie", "cue", "instrument", "footnote", "level", "voice", "type", "dot", "accidental"].includes(c.localName));
+    el.insertBefore(tm, before || null);
+  }
+  g.step = g.step * 2 / 3;
+}
+export function fixPlainTriplets(xml) {
+  if (!/<time-modification>/.test(xml)) return xml;
+  const doc = new DOMParser().parseFromString(xml, "application/xml");
+  let changed = false;
+  for (const part of Array.from(doc.querySelectorAll("score-partwise > part"))) {
+    let divisions = 1, beats = 4, beatType = 4;
+    for (const m of kids(part, "measure")) {
+      for (const a of kids(m, "attributes")) {
+        if (text(a, "divisions")) divisions = +text(a, "divisions");
+        if (text(a, "time beats")) { beats = +text(a, "time beats"); beatType = +text(a, "time beat-type"); }
+      }
+      if (m.querySelector("multiple-rest") || !m.querySelector("time-modification")) continue;
+      const len = beats * 4 / beatType * divisions;
+      const { groups, tail } = measureGroups(m);
+      const total = (vg) => vg.reduce((s, g) => s + g.step, 0);
+      // Shorten the plain notes of a stream that is too long, if that makes it fit the measure exactly
+      const fit = (stream) => {
+        const over = total(stream) - len;
+        if (over < 1e-6) return false;
+        // A quarter before its 8th (⌊3⌋ quarter-8th) is the usual shape: try that first
+        for (const side of [1, -1]) {
+          const fix = plainInTriplets(stream, side);
+          if (!fix.length || Math.abs(fix.reduce((s, g) => s + g.step / 3, 0) - over) > 1e-6) continue;
+          for (const g of fix) makeTriplet(doc, g);
+          return true;
+        }
+        return false;
+      };
+      let moved = false;
+      for (const vg of byKey(groups, (g) => g.voice).values()) if (fit(vg)) moved = true;
+      if (!moved && groups.some((g) => g.start + g.step > len + 1e-6)) {
+        for (const sg of byKey(groups, (g) => g.staff).values()) {
+          if (new Set(sg.map((g) => g.voice)).size < 2 || !fit(sg)) continue;
+          // One voice: the one the staff starts with
+          const voice = sg[0].voice;
+          for (const g of sg) {
+            g.voice = voice;
+            for (const el of g.els) { const v = kids(el, "voice")[0]; if (v) v.textContent = voice; }
+          }
+          moved = true;
+        }
+      }
+      if (!moved) continue;
+      for (const vg of byKey(groups, (g) => g.voice).values()) {
+        if (Math.abs(total(vg) - len) > 1e-6) continue;
+        let at = 0;
+        for (const g of vg) { g.start = at; at += g.step; }
+      }
+      writeGroups(doc, m, groups, tail);
+      changed = true;
+    }
+  }
+  return changed ? new XMLSerializer().serializeToString(doc) : xml;
+}
+
+// ---------- Triplets without their bracket ----------
+// The reader (homr) writes the 3 of a triplet (<tuplet> start / stop) only for some groups; the notes of
+// the others have the right length (<time-modification>) but are drawn without the 3, as if they were plain
+// 8ths and quarters ("Sanpo", from measure 11). In each voice, the triplet notes outside a bracket are
+// grouped in the order written, and a group gets a bracket when its notes add up to two of its shortest
+// value (three 8ths, a quarter and an 8th, three quarters). A group that goes past that is left alone.
+export function addTupletBrackets(xml) {
+  if (!/<time-modification>/.test(xml)) return xml;
+  const doc = new DOMParser().parseFromString(xml, "application/xml");
+  let changed = false;
+  const mark = (g, type) => {
+    for (const el of g.els) {
+      let n = kids(el, "notations")[0];
+      if (!n) { n = doc.createElement("notations"); el.insertBefore(n, kids(el, "lyric")[0] || null); }
+      const t = doc.createElement("tuplet"); t.setAttribute("type", type);
+      n.appendChild(t);
+    }
+  };
+  for (const m of doc.querySelectorAll("score-partwise > part > measure")) {
+    if (!m.querySelector("time-modification")) continue;
+    const { groups } = measureGroups(m);
+    for (const vg of byKey(groups.filter((g) => g.step), (g) => g.voice + "/" + g.staff).values()) {
+      let open = false, run = [];
+      for (const g of vg) {
+        const marks = g.els.flatMap((el) => Array.from(el.querySelectorAll("notations > tuplet")).map((x) => x.getAttribute("type")));
+        if (marks.includes("start")) open = true;
+        const inBracket = open;
+        if (marks.includes("stop")) open = false;
+        if (inBracket || !tripletOf(g)) { run = []; continue; }
+        run.push(g);
+        const sum = run.reduce((s, x) => s + x.step, 0), target = 3 * Math.min(...run.map((x) => x.step));
+        if (sum > target + 1e-6) { run = [g]; continue; }
+        if (Math.abs(sum - target) < 1e-6 && run.length > 1) {
+          mark(run[0], "start");
+          mark(run[run.length - 1], "stop");
+          changed = true;
+          run = [];
+        }
+      }
     }
   }
   return changed ? new XMLSerializer().serializeToString(doc) : xml;
