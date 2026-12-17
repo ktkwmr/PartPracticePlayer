@@ -127,6 +127,54 @@ export function slursToTies(xml) {
   return new XMLSerializer().serializeToString(doc);
 }
 
+// ---------- Rests read into a chord ----------
+// The reader (homr) sometimes writes a rest and a note as one chord (an 8th rest, then <chord/> and a
+// note: the rest under the top notes of the right hand). OSMD cannot draw that: sorting the chord by
+// pitch reads the pitch of the rest, and on Safari ("undefined is not an object (evaluating
+// 'e.sourceNote.Pitch.getHalfTone')") the whole score fails to draw. Drop the rests of a chord that
+// has notes; the first note becomes the head. The chord moved time on by the length of its head
+// (the rest): keep that with a <forward> or <backup> if the new head is shorter or longer.
+export function fixRestChords(xml) {
+  if (!/<chord\s*\/>/.test(xml)) return xml;
+  const doc = new DOMParser().parseFromString(xml, "application/xml");
+  let changed = false;
+  const isNote = (el) => el && el.localName === "note";
+  const isChord = (el) => kids(el, "chord").length > 0;
+  const isRest = (el) => kids(el, "rest").length > 0;
+  for (const m of Array.from(doc.querySelectorAll("score-partwise > part > measure"))) {
+    const els = Array.from(m.children);
+    for (let i = 0; i < els.length; i++) {
+      const head = els[i];
+      if (!isNote(head) || isChord(head)) continue;
+      const group = [head];
+      while (isNote(els[i + 1]) && isChord(els[i + 1])) group.push(els[++i]);
+      if (group.some((n) => kids(n, "grace").length)) continue;
+      const rests = group.filter(isRest), notes = group.filter((n) => !isRest(n));
+      if (!rests.length || !notes.length) continue;
+      changed = true;
+      const last = group[group.length - 1];
+      for (const r of rests) r.remove();
+      if (isRest(head)) {
+        const first = notes[0];
+        kids(first, "chord").forEach((c) => c.remove());
+        const diff = +(text(head, ":scope > duration") || 0) - +(text(first, ":scope > duration") || 0);
+        if (diff) {
+          const el = doc.createElement(diff > 0 ? "forward" : "backup");
+          const d = doc.createElement("duration"); d.textContent = String(Math.abs(diff)); el.appendChild(d);
+          if (diff > 0) for (const name of ["voice", "staff"]) {
+            const v = text(first, ":scope > " + name);
+            if (v) { const x = doc.createElement(name); x.textContent = v; el.appendChild(x); }
+          }
+          const after = last.parentNode ? last : notes[notes.length - 1];
+          after.parentNode.insertBefore(el, after.nextSibling);
+        }
+      }
+    }
+  }
+  if (!changed) return xml;
+  return new XMLSerializer().serializeToString(doc);
+}
+
 // ---------- Notes read as stray tuplets ----------
 // The reader (homr) sometimes reads a plain note as a tuplet note (a 16th as a triplet 16th):
 // it then gets 2/3 of its length, plays too early and the measure comes out short. homr marks
