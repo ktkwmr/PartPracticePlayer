@@ -313,6 +313,29 @@ test("fixVoiceOverflow fixes a measure with several missed backups", () => {
   assert.deepEqual(at(1), [[0, 2], [2, 2], [4, 2], [6, 2], [8, 2], [10, 2], [12, 2], [14, 2]]);
 });
 
+test("fixVoiceOverflow drops a made-up rest and places a pushed voice", () => {
+  // Measure 23 of a user's photo (divisions 4): treble E(dotted 8th) G(16th) G(dotted 8th) B(16th)
+  // [F# B](dotted quarter) B A(16ths); bass [A E] A [A D] A [B F#] B [B F#](quarter). homr read the bass
+  // 8th A after the first chord as a treble 8th rest + a bass 16th A and missed the backups around it.
+  const n = (step, dur, voice = 1, staff = 1, chord = false) => `<note>${chord ? "<chord/>" : ""}<pitch><step>${step}</step><octave>${staff === 1 ? 4 : 2}</octave></pitch><duration>${dur}</duration><voice>${voice}</voice><staff>${staff}</staff></note>`;
+  const b = (step, dur = 2, chord = false) => n(step, dur, 5, 2, chord);
+  const r = `<note><rest/><duration>2</duration><voice>1</voice><staff>1</staff></note>`;
+  const body = n("E", 3) + back(3) + b("E") + b("A", 2, true) + r + b("A", 1) + n("G", 1) + n("G", 3) + back(3) +
+    b("D") + b("A", 2, true) + b("A") + n("B", 1) + n("F", 6) + n("B", 6, 1, 1, true) + back(6) +
+    b("F") + b("B", 2, true) + b("B") + b("F", 4) + b("B", 4, true) + n("B", 1) + n("A", 1);
+  const xml = `<?xml version="1.0"?><score-partwise version="4.0"><part-list><score-part id="P1"><part-name>M</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>4</divisions><time><beats>4</beats><beat-type>4</beat-type></time><staves>2</staves></attributes>${body}</measure></part></score-partwise>`;
+  assert.equal(SM.parseScore(xml).measures[0].flagged, true);
+  const out = SM.fixVoiceOverflow(xml);
+  assert.equal((out.match(/<rest\/>/g) || []).length, 0);
+  const m = SM.parseScore(out);
+  assert.equal(m.measures[0].flagged, false);
+  const at = (t) => m.notes.filter((x) => x.track === t).map((x) => [x.start / 6, x.dur / 6]);
+  assert.deepEqual(at(0), [[0, 3], [3, 1], [4, 3], [7, 1], [8, 6], [8, 6], [14, 1], [15, 1]]);
+  // The bass is a 16th short: its notes stay in order from the start, and the end of the measure is left empty
+  assert.deepEqual(at(1), [[0, 2], [0, 2], [2, 1], [3, 2], [3, 2], [5, 2], [7, 2], [7, 2], [9, 2], [11, 4], [11, 4]]);
+  assert.equal(SM.fixVoiceOverflow(out), out);
+});
+
 test("fixVoiceOverflow leaves measures it cannot fix", () => {
   // Fits the measure
   const full = tupScore(tupNote("C", "half", 24) + tupNote("D", "half", 24) + bass);
