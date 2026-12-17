@@ -521,3 +521,42 @@ test("guessEndings: a :| measure followed by one that starts the same gets 1st /
   assert.equal(m.measures[1].back, true);
   assert.equal(SM.guessEndings(score(n("E", 4))), score(n("E", 4)), "a different measure after :| is a plain repeat");
 });
+
+// homr wrote an 8th rest and a note as one chord ("青と夏", measure 18): OSMD fails to draw it on Safari
+const rcNote = (inner, dur, type, { chord, voice = 1 } = {}) =>
+  `<note>${chord ? "<chord/>" : ""}${inner}<duration>${dur}</duration><voice>${voice}</voice><type>${type}</type><staff>1</staff></note>`;
+const P = (step, oct = 5) => `<pitch><step>${step}</step><octave>${oct}</octave></pitch>`;
+
+test("fixRestChords drops a rest from a chord and keeps the timing", () => {
+  // 8th rest + F (8th) in one chord, then E for the rest of the measure (divisions 12)
+  const xml = tupScore(
+    rcNote("<rest/>", 6, "eighth") + rcNote(P("F"), 6, "eighth", { chord: true }) + rcNote(P("E"), 42, "half"),
+  );
+  const out = SM.fixRestChords(xml);
+  assert.doesNotMatch(out, /<rest/);
+  assert.doesNotMatch(out, /<chord/);
+  const top = SM.parseScore(out).notes.map((n) => [n.start, n.dur]);
+  assert.deepEqual(top, [[0, 12], [12, 84]]);
+});
+
+test("fixRestChords keeps the rest's length when the note is shorter or longer", () => {
+  // Rest 8th (6) with a 16th (3) in the chord: a <forward> of 3 keeps E on beat 1.5
+  const shorter = SM.fixRestChords(tupScore(
+    rcNote("<rest/>", 6, "eighth") + rcNote(P("F"), 3, "16th", { chord: true }) + rcNote(P("G"), 6, "eighth", { chord: true }) + rcNote(P("E"), 42, "half"),
+  ));
+  assert.match(shorter, /<forward><duration>3<\/duration><voice>1<\/voice><staff>1<\/staff><\/forward>/);
+  assert.deepEqual(SM.parseScore(shorter).notes.map((n) => [n.start, n.midi]).sort((a, b) => a[0] - b[0] || a[1] - b[1]), [[0, 77], [0, 79], [12, 76]]);
+  // Rest 16th (3) with an 8th (6): a <backup> of 3
+  const longer = SM.fixRestChords(tupScore(
+    rcNote("<rest/>", 3, "16th") + rcNote(P("F"), 6, "eighth", { chord: true }) + rcNote(P("E"), 45, "half"),
+  ));
+  assert.match(longer, /<backup><duration>3<\/duration><\/backup>/);
+  assert.deepEqual(SM.parseScore(longer).notes.map((n) => [n.start, n.midi]), [[0, 77], [6, 76]]);
+  // A rest after <chord/> in a chord of notes: just removed
+  const member = SM.fixRestChords(tupScore(
+    rcNote(P("C"), 12, "quarter") + rcNote("<rest/>", 12, "quarter", { chord: true }) + rcNote(P("E"), 36, "half"),
+  ));
+  assert.doesNotMatch(member, /<rest/);
+  // Nothing to fix: the same string back
+  for (const name of SCORES) assert.equal(SM.fixRestChords(fixture(name)), fixture(name));
+});
