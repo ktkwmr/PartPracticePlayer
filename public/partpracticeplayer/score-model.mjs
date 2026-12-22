@@ -290,6 +290,27 @@ export function guessEndings(xml) {
 // there is none (on a choral score, a 16/16 at the start of a line with a rehearsal mark and |:). A change
 // in the middle of the score that keeps the length of the measure (4/4 -> 16/16, 3/4 -> 12/16) is dropped.
 // Only for what the reader wrote; MusicXML files are not changed.
+// The reader read a start repeat |: at the head of a line (after the clef and key) as a time signature over 16
+// (it has only the lower numbers of time signatures): 16/16 in 4/4 ("Angels We Have Heard on High", m. 9; a user's
+// choir score). When that measure starts a line and a :| follows later with no |: in between, put |: there.
+const repeatsOf = (m, dir) => kids(m, "barline").some((b) => kids(b, "repeat").some((r) => r.getAttribute("direction") === dir));
+function startRepeatFromTime(doc, part, m) {
+  if (!kids(m, "print").some((p) => p.getAttribute("new-system") === "yes" || p.getAttribute("new-page") === "yes")) return;
+  const ms = kids(part, "measure"), i = ms.indexOf(m);
+  if (i > 0 && repeatsOf(ms[i - 1], "forward")) return;
+  let closed = false;
+  for (const x of ms.slice(i)) {
+    if (x !== m && repeatsOf(x, "forward")) return;
+    if (repeatsOf(x, "backward")) { closed = true; break; }
+  }
+  if (!closed) return;
+  const b = doc.createElement("barline");
+  b.setAttribute("location", "left");
+  const r = doc.createElement("repeat");
+  r.setAttribute("direction", "forward");
+  b.appendChild(r);
+  m.insertBefore(b, m.querySelector(":scope > note, :scope > backup, :scope > forward"));
+}
 export function fixSameLengthTimes(xml) {
   const doc = new DOMParser().parseFromString(xml, "application/xml");
   let changed = false;
@@ -303,6 +324,7 @@ export function fixSameLengthTimes(xml) {
           const len = beats / type;
           if (cur != null && Math.abs(len - cur.len) < 1e-9 && (beats !== cur.beats || type !== cur.type)) {
             t.remove();
+            if (type === 16) startRepeatFromTime(doc, part, m);
             changed = true;
             continue;
           }

@@ -621,6 +621,23 @@ test("fixSameLengthTimes drops a time signature that keeps the measure length (4
   assert.equal(SM.fixSameLengthTimes(xml(time(3, 4))), xml(time(3, 4)), "a real change stays");
 });
 
+test("fixSameLengthTimes turns a 16/16 at the head of a line before a :| into |:", () => {
+  // "Angels We Have Heard on High", m. 9: homr read the |: after the clef and key as a time signature 16/16
+  const whole = '<note><pitch><step>C</step><octave>4</octave></pitch><duration>16</duration><voice>1</voice><type>whole</type></note>';
+  const back = '<barline location="right"><bar-style>light-heavy</bar-style><repeat direction="backward"/></barline>';
+  const xml = (sys, end) => `<?xml version="1.0"?><score-partwise><part-list><score-part id="P1"/></part-list><part id="P1">`
+    + `<measure number="1"><attributes><divisions>4</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes>${whole}</measure>`
+    + `<measure number="2">${sys ? '<print new-system="yes"/>' : ""}<attributes><time><beats>16</beats><beat-type>16</beat-type></time></attributes>${whole}</measure>`
+    + `<measure number="3">${whole}${end}</measure></part></score-partwise>`;
+  const out = SM.fixSameLengthTimes(xml(true, back));
+  assert.match(out, /<measure number="2"><print new-system="yes"\/><barline location="left"><repeat direction="forward"\/><\/barline><note>/);
+  const m = SM.parseScore(SM.fixRepeats(out));
+  assert.deepEqual(m.measures.map((x) => [x.fwd, x.back]), [[false, false], [true, false], [false, true]]);
+  // Not at the head of a line, or no :| after it: only the time signature is dropped
+  assert.doesNotMatch(SM.fixSameLengthTimes(xml(false, back)), /forward/);
+  assert.doesNotMatch(SM.fixSameLengthTimes(xml(true, "")), /forward/);
+});
+
 test("guessEndings: a :| measure followed by one that starts the same gets 1st / 2nd endings; other repeats are left alone", () => {
   const n = (step, d) => `<note><pitch><step>${step}</step><octave>4</octave></pitch><duration>${d}</duration><voice>1</voice></note>`;
   const back = '<barline location="right"><bar-style>light-heavy</bar-style><repeat direction="backward"/></barline>';
