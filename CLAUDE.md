@@ -5,7 +5,7 @@
 
 ## 流用元
 - ktkwmr/SheetMusicPlayer の main（コミット `9c3e6f4`）をファイルだけコピーして作った（git の履歴は引き継いでいない）。読み取りエンジン・補正処理（`score-model.mjs`）・編集画面・再生は Sheet Music Player・Note Namer と 3 か所で維持する。どれかで直した不具合は、ほかにも移植する案を PR で出す。
-- 2026-12-01 に、ここで直した読み取りの不具合（`score-model.mjs` の弱起・`fixShortRests`・`fixSameLengthTimes`・`guessEndings`、エンジン v4 の `system_groups`）と再生の不具合（▶ の待ち・`requestPlay`・`unmuteIOS`）を Sheet Music Player と Note Namer に移植した。`score-model.mjs` は 3 つで同じファイル、`parts.mjs` の `splitFragments`・`mergeFragments` はそちらの `fragments.mjs` にコピーしている。
+- 2026-12-01 に、ここで直した読み取りの不具合（`score-model.mjs` の弱起・`fixShortRests`・`fixSameLengthTimes`・`guessEndings`、エンジン v4 の `system_groups`）と再生の不具合（▶ の待ち・`requestPlay`・`unmuteIOS`）を Sheet Music Player と Note Namer に移植した。`score-model.mjs` は 3 つで同じファイル、`parts.mjs` の `splitFragments`・`mergeFragments` はそちらの `fragments.mjs` にコピーしている。この 16/16 は段の頭（音部記号・調号のすぐ右）の `|:` を拍子記号と読んだもので、homr は `repeatStart` を出さない（「Angels We Have Heard on High」の写真の 9 小節目。ネイティブの homr 0.7.0・元の精度のモデルでも `timeSignature/16` になった。2026-12-20）。消すのが分母 16 の拍子で、その小節が段の頭（`<print new-system|new-page>`）にあり、あとに `:|` があってその間に `|:` がないときは、その小節の左に `|:` を付ける（`startRepeatFromTime`。Sheet Music Player から 2026-12-22 に移植）。
 - 階名（自分のパートにドレミを表示）は 2026-12-05 に削除した（Note Namer と機能を分けるため。ドレミは Note Namer へのリンク `actNames` と記事で案内する）。`note-names.mjs` は持たない。
 - 内部の名前（`engine/python/smp_omr.py` など）は流用元のまま残している。
 
