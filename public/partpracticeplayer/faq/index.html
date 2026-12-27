@@ -177,6 +177,7 @@
 
     main { max-width: 760px; margin: 0 auto; padding: 40px 16px 24px; }
     h1 { margin: 0 0 12px; font-size: 30px; line-height: 1.35; letter-spacing: -0.01em; }
+    .byline { margin: 0 0 20px; color: var(--subtle); font-size: 13px; line-height: 1.6; }
     .lead { margin: 0 0 32px; color: var(--muted); font-size: 17px; }
     h2 { margin: 48px 0 12px; padding-top: 8px; font-size: 22px; line-height: 1.4; }
     h3 { margin: 32px 0 8px; font-size: 18px; line-height: 1.5; }
@@ -286,6 +287,7 @@
   <main>
     <article>
       <h1>Frequently asked questions</h1>
+      <p class="byline">Edited and checked by <a href="/about/">ktkwmr</a>, a software engineer who sings, plays guitar, and writes songs · Updated <time datetime="2026-12-08">December 8, 2026</time></p>
 <p class="lead">Common questions about practicing your choir part with this app. For the steps, see the <a href="/partpracticeplayer/guide/">guide</a>.</p>
 <dl class="faq">
 <dt id="phone">Does it work on a phone? On an iPhone?</dt>
@@ -293,7 +295,7 @@
 <dt id="free">Is it free? Do I need an account?</dt>
 <dd><p>It is free, with no account and no sign-up. The app shows ads (Google AdSense).</p></dd>
 <dt id="upload">Is my score uploaded anywhere?</dt>
-<dd><p>No. The photo, image, or PDF is read inside your browser and is never sent to a server. The last 10 scores (the notes as MusicXML, with the title, tempo, your part, and mix) are kept in your browser so you can open them again. See the <a href="/partpracticeplayer/privacy/">privacy policy</a>.</p></dd>
+<dd><p>No. The photo, image, or PDF is read inside your browser and is never sent to a server. The last 10 scores (the notes as MusicXML, with the title, tempo, your part, and mix) are kept in your browser so you can open them again. See the <a href="/privacy/#partpracticeplayer">privacy policy</a>.</p></dd>
 <dt id="time">How long does reading take?</dt>
 <dd><p>Roughly 10 to 60 seconds per page, depending on the device and the number of staves. A choral score with piano has many staves, so it is at the slow end. The screen stays on while it reads.</p></dd>
 <dt id="parts">How does it find the parts?</dt>
@@ -336,8 +338,8 @@
       </nav>
       <p class="meta">
         <span>Part Practice Player · © 2026 ktkwmr</span>
-        <a href="/partpracticeplayer/about/">About this site</a>
-        <a href="/partpracticeplayer/privacy/">Privacy policy</a>
+        <a href="/about/">About</a>
+        <a href="/privacy/#partpracticeplayer">Privacy policy</a>
         <a href="#" class="cookie-settings">Cookie settings</a>
         <a href="https://github.com/ktkwmr/PartPracticePlayer" rel="noopener">Source code on GitHub</a>
         <a href="https://github.com/ktkwmr/PartPracticePlayer/issues" rel="noopener">Feedback</a>

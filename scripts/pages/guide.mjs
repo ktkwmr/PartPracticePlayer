@@ -3,6 +3,7 @@ import { link, DEFAULT_BPM, MAX_FILES, BPM_RANGE } from "./parts.mjs";
 
 export default {
   slug: "guide",
+  modified: "2026-12-08",
   published: "2026-11-29",
   en: {
     title: "How to Practice Your Choir Part from a Photo of the Score (Guide)",

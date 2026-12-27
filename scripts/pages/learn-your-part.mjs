@@ -3,6 +3,7 @@ import { link } from "./parts.mjs";
 
 export default {
   slug: "learn-your-part",
+  modified: "2026-12-05",
   published: "2026-11-29",
   en: {
     title: "How to Learn Your Choir Part Fast (Even If You Can't Read Music)",
