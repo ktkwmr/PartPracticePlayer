@@ -240,9 +240,12 @@ def page_rows(multi_staffs):
         return [staffs]
     gaps = [staffs[i + 1].min_y - staffs[i].max_y for i in range(len(staffs) - 1)]
     ordered = sorted(gaps)
+    # On a photo taken at an angle the staves lean, so the space inside a system can come out as 0 or less;
+    # without a floor the jump from 0 to the next small gap would win over the one between two systems
+    floor = max(1.0, 0.25 * min(s.max_y - s.min_y for s in staffs))
     best, threshold = 1.0, None
     for i in range(len(ordered) - 1):
-        ratio = ordered[i + 1] / max(ordered[i], 1.0)
+        ratio = ordered[i + 1] / max(ordered[i], floor)
         if ratio > best:
             best, threshold = ratio, ordered[i + 1]
     if threshold is None or best < 1.3:
