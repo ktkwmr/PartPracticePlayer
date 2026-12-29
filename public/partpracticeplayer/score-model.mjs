@@ -629,15 +629,18 @@ export function fixLineStartOctaves(xml) {
 // rests are made triplets, not the plain chord. Where the reader also put one of those notes in a voice of its
 // own (the bass of measure 11), the notes of the staff are taken together, in the order written, when the
 // measure runs past the bar line. The voices that then add up to the measure are placed one after another
-// from the start. Only for what the reader wrote.
+// from the start. If that does not fit, plain notes with the same written value as the triplet note next to them
+// are tried too (the first of twelve triplet 8ths read as a plain 8th: every later note came 1/6 beat late).
+// Only for what the reader wrote.
 const tripletOf = (g) => {
   const tm = kids(g.els[0], "time-modification")[0];
   return tm && text(tm, "actual-notes") === "3" && text(tm, "normal-notes") === "2";
 };
-// The plain notes of a stream right next to a triplet note of 1/3 their length
-function plainInTriplets(stream) {
+// The plain notes of a stream right next to a triplet note of 1/3 their length (with same: or of 2/3, the same written value)
+function plainInTriplets(stream, same) {
   return stream.filter((g, i) => g.step && !kids(g.els[0], "time-modification").length && Number.isInteger(g.step * 2 / 3) &&
-    [stream[i - 1], stream[i + 1]].some((h) => h && tripletOf(h) && Math.abs(h.step * 3 - g.step) < 1e-6));
+    [stream[i - 1], stream[i + 1]].some((h) => h && tripletOf(h) &&
+      (Math.abs(h.step * 3 - g.step) < 1e-6 || (same && Math.abs(h.step * 3 - g.step * 2) < 1e-6))));
 }
 // The triplet groups of a stream (each step marked triplet or not), in the order written: each run of triplet
 // notes is cut into groups that add up to three of their shortest note. null if a run does not come out whole.
@@ -684,10 +687,11 @@ export function fixPlainTriplets(xml) {
       const { groups, tail } = measureGroups(m);
       const total = (vg) => vg.reduce((s, g) => s + g.step, 0);
       // Shorten the plain notes of a stream that is too long, if that makes it fit the measure exactly
-      const fit = (stream) => {
+      const fit = (stream) => fitWith(stream, false) || fitWith(stream, true);
+      const fitWith = (stream, same) => {
         const over = total(stream) - len;
         if (over < 1e-6) return false;
-        const cands = plainInTriplets(stream);
+        const cands = plainInTriplets(stream, same);
         if (!cands.length || cands.length > 12) return false;
         let best = null, bestScore = Infinity, tie = false;
         for (let mask = 1; mask < 1 << cands.length; mask++) {
@@ -737,6 +741,34 @@ export function fixPlainTriplets(xml) {
 // 8ths and quarters ("Sanpo", from measure 11). In each voice, the triplet notes outside a bracket are
 // grouped in the order written, and a group gets a bracket when its notes add up to two of its shortest
 // value (three 8ths, a quarter and an 8th, three quarters). A group that goes past that is left alone.
+// homr also closes a bracket after three notes whatever their lengths: quarter-8th three times became
+// (quarter 8th quarter) (8th quarter 8th). Where a bracket does not hold a whole triplet, the brackets of that
+// run of triplet notes are taken off first, if the run can be cut into whole groups.
+const tupletMarks = (g) => g.els.flatMap((el) => Array.from(el.querySelectorAll("notations > tuplet")));
+function dropWrongBrackets(vg) {
+  let changed = false, run = [];
+  for (const g of [...vg, null]) {
+    if (g && tripletOf(g)) { run.push(g); continue; }
+    let wrong = false, open = null;
+    for (const x of run) {
+      const types = tupletMarks(x).map((t) => t.getAttribute("type"));
+      if (types.includes("start")) open = [];
+      if (open) open.push(x.step);
+      if (open && types.includes("stop")) {
+        // A whole triplet is 3, 6, 12 … of its shortest note (6: dotted 8th, 16th, 8th)
+        const n = open.reduce((a, b) => a + b, 0) / Math.min(...open) / 3;
+        if (Math.abs(Math.log2(n) - Math.round(Math.log2(n))) > 1e-6) wrong = true;
+        open = null;
+      }
+    }
+    if (wrong && tripletGroups(run.map((x) => ({ step: x.step, triplet: true })))) {
+      for (const x of run) for (const t of tupletMarks(x)) t.remove();
+      changed = true;
+    }
+    run = [];
+  }
+  return changed;
+}
 export function addTupletBrackets(xml) {
   if (!/<time-modification>/.test(xml)) return xml;
   const doc = new DOMParser().parseFromString(xml, "application/xml");
@@ -753,9 +785,10 @@ export function addTupletBrackets(xml) {
     if (!m.querySelector("time-modification")) continue;
     const { groups } = measureGroups(m);
     for (const vg of byKey(groups.filter((g) => g.step), (g) => g.voice + "/" + g.staff).values()) {
+      if (dropWrongBrackets(vg)) changed = true;
       let open = false, run = [];
       for (const g of vg) {
-        const marks = g.els.flatMap((el) => Array.from(el.querySelectorAll("notations > tuplet")).map((x) => x.getAttribute("type")));
+        const marks = tupletMarks(g).map((x) => x.getAttribute("type"));
         if (marks.includes("start")) open = true;
         const inBracket = open;
         if (marks.includes("stop")) open = false;

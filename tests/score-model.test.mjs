@@ -448,6 +448,38 @@ test("addTupletBrackets puts back the 3 of triplets written without it", () => {
   assert.equal(key(SM.parseScore(out)), key(SM.parseScore(xml)));
 });
 
+test("fixPlainTriplets makes an 8th read as plain in a run of triplet 8ths a triplet 8th", () => {
+  // Tenor recorder, measure 6 of a "Totoro" medley: twelve triplet 8ths, the first read as a plain one (50 of 48)
+  const t = (step) => tupNote(step, "eighth", 4, { tm: true });
+  const xml = tupScore(tupNote("B", "eighth", 6) + t("C").repeat(11) + bass);
+  const out = SM.addTupletBrackets(SM.fixPlainTriplets(xml));
+  const m = SM.parseScore(out);
+  assert.equal(m.measures[0].flagged, false);
+  assert.deepEqual(m.notes.filter((n) => n.track === 0).map((n) => [n.start, n.dur]), Array.from({ length: 12 }, (_, i) => [i * 8, 8]));
+  assert.equal((out.match(/<tuplet type="start"/g) || []).length, 4);
+  // Real plain 8ths next to triplets, in a measure that fits
+  const ok = tupScore(tupNote("B", "eighth", 6).repeat(2) + t("C").repeat(9) + bass);
+  assert.equal(SM.fixPlainTriplets(ok), ok);
+});
+
+test("addTupletBrackets redraws brackets that do not hold a whole triplet", () => {
+  // Measure 4 of the same score: a quarter, then quarter-8th three times, bracketed by homr three notes at a time
+  const q = (step, bracket) => tupNote(step, "quarter", 8, { tm: true, bracket });
+  const e = (step, bracket) => tupNote(step, "eighth", 4, { tm: true, bracket });
+  const kinds = (xml) => [...new DOMParser().parseFromString(xml, "application/xml").querySelectorAll("note")]
+    .filter((n) => n.querySelector("staff").textContent === "1")
+    .map((n) => [...n.querySelectorAll("tuplet")].map((x) => x.getAttribute("type")).join("") || "-");
+  const xml = tupScore(tupNote("B", "quarter", 12) + q("D", "start") + e("C") + q("B", "stop") + e("A", "start") + q("G") + e("B", "stop") + bass);
+  const out = SM.addTupletBrackets(xml);
+  assert.deepEqual(kinds(out), ["-", "start", "stop", "start", "stop", "start", "stop"]);
+  assert.equal(key(SM.parseScore(out)), key(SM.parseScore(xml)));
+  assert.equal(SM.addTupletBrackets(out), out);
+  // A dotted 8th, 16th and 8th under one 3 are a whole triplet
+  const dotted = tupScore(tupNote("C", "eighth", 6, { tm: true, bracket: "start" }) + tupNote("D", "16th", 2, { tm: true }) +
+    e("E", "stop") + tupNote("F", "half", 24) + tupNote("G", "quarter", 12) + bass);
+  assert.equal(SM.addTupletBrackets(dotted), dotted);
+});
+
 test("fixVoiceOverflow leaves measures it cannot fix", () => {
   // Fits the measure
   const full = tupScore(tupNote("C", "half", 24) + tupNote("D", "half", 24) + bass);
