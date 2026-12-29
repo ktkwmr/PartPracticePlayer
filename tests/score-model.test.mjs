@@ -426,6 +426,65 @@ test("fixPlainTriplets takes the notes of a staff together when the reader split
   assert.doesNotMatch(out, /<voice>6<\/voice>/);
 });
 
+test("fixPlainTriplets: whole measures of triplets read as plain notes", () => {
+  // Recorder score read on an iPhone, tenor: m. 1 twelve plain 8ths (72 of 48), m. 4 quarter + (quarter-8th) x3 (66 of 48)
+  const e = (step) => tupNote(step, "eighth", 6), q = (step) => tupNote(step, "quarter", 12);
+  const er = "<note><rest/><duration>6</duration><voice>1</voice><type>eighth</type><staff>1</staff></note>";
+  const t = (step) => tupNote(step, "eighth", 4, { tm: true });
+  const xml = tupScore(e("C") + er + e("C").repeat(5) + er + e("C").repeat(4) + bass,
+    q("B") + q("D") + e("C") + q("B") + e("A") + q("G") + e("B") + bass,
+    t("C") + t("C") + t("C") + q("D") + q("E") + q("F") + bass);
+  const out = SM.addTupletBrackets(SM.fixPlainTriplets(xml)), m = SM.parseScore(out);
+  assert.deepEqual(m.measures.map((x) => x.flagged), [false, false, false]);
+  const top = m.notes.filter((n) => n.track === 0);
+  assert.deepEqual(top.filter((n) => n.start < 96).map((n) => n.start), [0, 16, 24, 32, 40, 48, 64, 72, 80, 88]);
+  assert.deepEqual(top.filter((n) => n.start >= 96 && n.start < 192).map((n) => [n.start - 96, n.dur]),
+    [[0, 24], [24, 16], [40, 8], [48, 16], [64, 8], [72, 16], [88, 8]]);
+  assert.equal((out.match(/<tuplet type="start"/g) || []).length, 8);
+});
+
+test("fixPartTimes gives one part the time signature all the others have", () => {
+  const xml = (...times) => `<score-partwise>${times.map((b, i) => `<part id="P${i + 1}"><measure number="1"><attributes><divisions>1</divisions><time><beats>${b}</beats><beat-type>4</beat-type></time></attributes></measure></part>`).join("")}</score-partwise>`;
+  const beats = (x) => [...x.matchAll(/<beats>(\d)/g)].map((m) => m[1]).join("");
+  assert.equal(beats(SM.fixPartTimes(xml(4, 4, 6, 4))), "4444");
+  for (const same of [xml(4, 4, 4), xml(4, 6), xml(4, 6, 3)]) assert.equal(SM.fixPartTimes(same), same);
+});
+
+test("fixPlainTriplets leaves a measure alone when the triplets could be in several places", () => {
+  // Nine plain 8ths in 4/4: any beat could be the triplet
+  const t = (step) => tupNote(step, "eighth", 4, { tm: true });
+  const xml = tupScore(tupNote("C", "eighth", 6).repeat(9) + bass, t("C") + t("D") + t("E") + tupNote("F", "quarter", 12) + tupNote("G", "half", 24) + bass);
+  assert.equal(SM.fixPlainTriplets(xml), xml);
+  // Eleven plain 8ths (a note of twelve triplet 8ths was missed): kept inside the measure
+  const eleven = SM.fixPlainTriplets(tupScore(tupNote("C", "eighth", 6).repeat(11) + bass, t("C") + t("D") + t("E") + tupNote("F", "quarter", 12) + tupNote("G", "half", 24) + bass));
+  const m = SM.parseScore(eleven);
+  assert.equal(m.measures[0].flagged, false);
+  assert.deepEqual(m.notes.filter((n) => n.track === 0 && n.start < 96).map((n) => n.start), [0, 8, 16, 24, 32, 40, 48, 56, 64, 72, 84]);
+});
+
+test("buildXml writes the 3 of the triplets", () => {
+  const t = (step) => tupNote(step, "eighth", 4, { tm: true });
+  const xml = tupScore(t("C") + t("D") + t("E") + tupNote("F", "quarter", 12) + tupNote("G", "half", 24) + bass);
+  assert.equal((SM.buildXml(SM.parseScore(xml), xml).match(/<tuplet /g) || []).length, 2);
+});
+
+test("fixGraceTriplets makes two grace notes read as triplet 8ths grace notes again", () => {
+  // Sopranino recorder, m. 6 and 7: a quarter, two grace 16ths, three triplet 8ths, then two quarters or four 8ths
+  const t = (step) => tupNote(step, "eighth", 4, { tm: true }), q = (step) => tupNote(step, "quarter", 12);
+  const five = t("C") + t("D") + t("C") + t("B") + t("A");
+  const xml = tupScore(q("D") + five + q("G") + q("D") + bass, q("C") + five + tupNote("G", "eighth", 6).repeat(4) + bass);
+  const out = SM.addTupletBrackets(SM.fixPlainTriplets(SM.fixGraceTriplets(xml))), m = SM.parseScore(out);
+  assert.deepEqual(m.measures.map((x) => x.flagged), [false, false]);
+  assert.deepEqual(m.notes.filter((n) => n.track === 0).map((n) => [n.start, n.dur]),
+    [[0, 24], [24, 8], [32, 8], [40, 8], [48, 24], [72, 24], [96, 24], [120, 8], [128, 8], [136, 8], [144, 12], [156, 12], [168, 12], [180, 12]]);
+  assert.equal((out.match(/<grace\/>/g) || []).length, 4);
+  assert.equal((out.match(/<tuplet type="start"/g) || []).length, 2);
+  assert.equal(SM.fixGraceTriplets(out), out);
+  // Five triplet 8ths in a measure that is not two of them too long
+  const other = tupScore(five + t("G") + q("D") + q("E") + bass, q("D") + five + q("G") + bass);
+  assert.equal(SM.fixGraceTriplets(other), other);
+});
+
 test("addTupletBrackets puts back the 3 of triplets written without it", () => {
   const t = (step, type, dur) => tupNote(step, type, dur, { tm: true });
   const xml = tupScore(
