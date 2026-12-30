@@ -366,9 +366,9 @@
     .site-foot a:hover { text-decoration: underline; }
     .site-foot .meta { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; }
 
-    /* Links to two related apps on ktkwmr.com, right below the app (definitions: related-apps.json in ktkwmr/webapp-baseline, §9-18) */
-    .related { display: grid; grid-template-columns: repeat(2, minmax(0, 340px)); gap: 10px 12px; margin: 4px 0 0; }
-    @media (max-width: 600px) { .related { grid-template-columns: minmax(0, 1fr); } }
+    /* Links to two related apps and a random one on ktkwmr.com, right below the app (definitions: related-apps.json in ktkwmr/webapp-baseline, §9-18) */
+    .related { display: grid; grid-template-columns: repeat(3, minmax(0, 340px)); gap: 10px 12px; margin: 4px 0 0; }
+    @media (max-width: 860px) { .related { grid-template-columns: minmax(0, 1fr); } }
     .related a { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 9px 14px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--paper); color: var(--ink); text-decoration: none; touch-action: manipulation; transition: background-color .12s, border-color .12s, transform .1s ease-out; }
     .related a > span { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
     .related b { font-size: 14px; font-weight: 700; line-height: 1.4; }
@@ -528,11 +528,13 @@
       </section>
     </div>
     <div class="foot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg><span id="saveState" data-i18n="foot">Your score is read on this device and is never uploaded. Recent scores are kept in this browser.</span></div>
-    <!-- 関連アプリへのリンク（2 つ。同じタブ・同じ言語のページへ。定義の正本は ktkwmr/webapp-baseline の related-apps.json） -->
+    <!-- 関連アプリへのリンク（同じタブ・同じ言語のページへ）。1・2 つ目: つながりの強いアプリ（定義の正本は ktkwmr/webapp-baseline の related-apps.json）。3 つ目: /more-apps.js（ktkwmr/ktkwmr.com）がほかのアプリをランダムに 1 つ入れる。読めないときはアプリ一覧へのリンクのまま -->
     <nav class="related" aria-label="Related apps" data-i18n-attr="aria-label:rel.label">
       <a href="/sheetmusicplayer/" data-i18n-attr="href:rel.1.href"><span><b data-i18n="rel.1.text">Play a whole score as it is</b><small>Sheet Music Player</small></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></a>
-      <a href="/karaoketrainer/" data-i18n-attr="href:rel.2.href"><span><b data-i18n="rel.2.text">Check your pitch after learning your part</b><small>Karaoke Trainer</small></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></a>
+      <a href="/vocalladder/" data-i18n-attr="href:rel.2.href"><span><b data-i18n="rel.2.text">Warm up before you sing</b><small>Vocal Ladder</small></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></a>
+      <a href="https://ktkwmr.com/" data-more-app data-i18n-attr="href:rel.3.href"><span><b data-i18n="rel.3.text">See all the apps</b><small>ktkwmr.com</small></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></a>
     </nav>
+    <script src="/more-apps.js" defer></script>
   </main>
 
   <!-- サイトのフッター（ベースライン §9-14）。アプリの外へ出るリンクは新しいタブで開く -->
@@ -800,8 +802,10 @@
           "rel.label": "Related apps",
           "rel.1.text": "Play a whole score as it is",
           "rel.1.href": "/sheetmusicplayer/",
-          "rel.2.text": "Check your pitch after learning your part",
-          "rel.2.href": "/karaoketrainer/",
+          "rel.2.text": "Warm up before you sing",
+          "rel.2.href": "/vocalladder/",
+          "rel.3.text": "See all the apps",
+          "rel.3.href": "https://ktkwmr.com/",
           "home.url": "https://ktkwmr.com/",
           "foot.meta": "<span>Part Practice Player · © 2026 ktkwmr</span>\n<a href=\"/privacy/#partpracticeplayer\" target=\"_blank\" rel=\"noopener\">Privacy policy</a>\n<a href=\"/about/\" target=\"_blank\" rel=\"noopener\">About this site</a>\n<a href=\"#\" class=\"cookie-settings\">Cookie settings</a>\n<a href=\"https://github.com/ktkwmr/PartPracticePlayer\" target=\"_blank\" rel=\"noopener\">Source code on GitHub</a>\n<a href=\"https://github.com/ktkwmr/PartPracticePlayer/issues\" target=\"_blank\" rel=\"noopener\">Feedback</a>\n<a href=\"https://ktkwmr.com/\" target=\"_blank\" rel=\"noopener\">More apps by ktkwmr</a>",
           "foot.guidesTitle": "Guides",
@@ -989,8 +993,10 @@
           "rel.label": "関連アプリ",
           "rel.1.text": "楽譜全体をそのまま再生",
           "rel.1.href": "/sheetmusicplayer/ja/",
-          "rel.2.text": "音取りのあとで音程をチェック",
-          "rel.2.href": "/karaoketrainer/ja/",
+          "rel.2.text": "歌う前に発声練習",
+          "rel.2.href": "/vocalladder/ja/",
+          "rel.3.text": "アプリの一覧を見る",
+          "rel.3.href": "https://ktkwmr.com/ja/",
           "home.url": "https://ktkwmr.com/ja/",
           "foot.meta": "<span>Part Practice Player · © 2026 ktkwmr</span>\n<a href=\"/ja/privacy/#partpracticeplayer\" target=\"_blank\" rel=\"noopener\">プライバシーポリシー</a>\n<a href=\"/ja/about/\" target=\"_blank\" rel=\"noopener\">運営者情報</a>\n<a href=\"#\" class=\"cookie-settings\">Cookie の設定</a>\n<a href=\"https://github.com/ktkwmr/PartPracticePlayer\" target=\"_blank\" rel=\"noopener\">GitHub のソースコード</a>\n<a href=\"https://github.com/ktkwmr/PartPracticePlayer/issues\" target=\"_blank\" rel=\"noopener\">ご意見・ご質問</a>\n<a href=\"https://ktkwmr.com/ja/\" target=\"_blank\" rel=\"noopener\">ktkwmr のほかのアプリ</a>",
           "foot.guidesTitle": "ガイド",
