@@ -56,7 +56,7 @@ SEGNET = "segnet_308-3296ccd40960f90ca6ab9c035cca945675d30a0f"
 TRANSFORMER = "pytorch_model_396-f6feedb42ff90087d898b0941a55d040fa6b2903"
 PYODIDE_PACKAGES = ["numpy", "opencv-python", "pillow", "typing-extensions"]
 # Libraries used by the page itself (public/partpracticeplayer/vendor/)
-OSMD = "2.2.1"
+OSMD = "3.0.0"
 PDFJS = "5.4.394"  # 5.5+ uses Map.prototype.getOrInsertComputed, which current browsers do not have yet
 LAMEJS = "1.2.1"  # MP3 encoder (LGPL-3.0), loaded only when an MP3 is saved
 PART_SIZE = 24 * 1024 * 1024  # below Cloudflare's 25 MiB per-file limit
